@@ -6,7 +6,11 @@ function renderCharacterPreviews() {
     ['pre_hachiware', 'hachiware'],
     ['pre_chiikawa', 'chiikawa'],
     ['pre_usagi', 'usagi'],
-    ['pre_calcifer', 'calcifer']
+    ['pre_calcifer', 'calcifer'],
+    ['qc_hachiware', 'hachiware'],
+    ['qc_chiikawa', 'chiikawa'],
+    ['qc_usagi', 'usagi'],
+    ['qc_calcifer', 'calcifer']
   ];
   list.forEach(([id, key]) => {
     const pcv = $(id);
@@ -46,7 +50,7 @@ function selectCharacter(charKey) {
 
   document.querySelectorAll('[data-char-quick]').forEach(el => {
     const active = el.getAttribute('data-char-quick') === charKey;
-    el.className = `quick-char-btn ${active ? 'bg-yellow-400 text-[#1e293b]' : 'text-white hover:bg-white/20'}`;
+    el.className = `quick-char-btn ${active ? 'bg-yellow-400' : 'hover:bg-white/20'}`;
     el.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
 
@@ -72,14 +76,14 @@ function selectStageMode(stageNum, silent) {
   updateHeaderTitle();
   const totalM3 = (+CFG.m3w1 || 10) + (+CFG.m3w2 || 10) + (+CFG.m3w3 || 10);
   if (CFG.stageMode === 3) {
-    $('go').innerHTML = `<span>▶ Chơi Màn 3</span><span class="text-sm font-bold opacity-90">· ${totalM3} câu</span>`;
+    $('go').innerHTML = `${icon('play')}<span>Chơi Màn 3</span><span class="text-sm font-bold opacity-90">· ${totalM3} câu</span>`;
     $('hdrSub').textContent = `Màn 3 (${totalM3} câu): Kanji N5 – nghĩa Hán Việt, cách đọc & nghe chọn chữ!`;
   } else if (CFG.stageMode === 2) {
-    $('go').innerHTML = `<span>▶ Chơi Màn 2</span><span class="text-sm font-bold opacity-90">· ${totalM2} câu</span>`;
+    $('go').innerHTML = `${icon('play')}<span>Chơi Màn 2</span><span class="text-sm font-bold opacity-90">· ${totalM2} câu</span>`;
     $('hdrSub').textContent = `Màn 2 (${totalM2} câu): Bảo vệ vườn cà chua & củ cải, cuối màn Shisa đến thu mua!`;
   } else {
     const totalM1 = (+CFG.c1 || 10) + (+CFG.c2a || 8) + (+CFG.c2b || 8) + (+CFG.c3 || 6);
-    $('go').innerHTML = `<span>▶ Chơi Màn 1</span><span class="text-sm font-bold opacity-90">· ${totalM1} câu</span>`;
+    $('go').innerHTML = `${icon('play')}<span>Chơi Màn 1</span><span class="text-sm font-bold opacity-90">· ${totalM1} câu</span>`;
     $('hdrSub').textContent = `Màn 1: Nhổ củ cải trắng (46 chữ ${SCRIPT_INFO[curScript()].short}) & Bán nông sản cho Shisa!`;
   }
 }

@@ -40,8 +40,8 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span id="hdrBadge" class="hidden sm:inline px-2 py-0.5 rounded-md bg-[#fef08a] text-[#1e293b] border border-[#1e293b] text-xs font-black">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="hdrBadge" class="hidden lg:inline shrink-0 px-2 py-0.5 rounded-md bg-[#fef08a] text-[#1e293b] border border-[#1e293b] text-xs font-black">
               ひらがな GAME
             </span>
             <h1 class="text-sm sm:text-lg font-black tracking-tight text-white drop-shadow-[0_1.5px_0_rgba(30,41,59,0.85)] truncate" id="hdrTitle">
@@ -57,24 +57,24 @@
       <!-- Cụm nút điều khiển: tối thiểu 44×44px, có nhãn cho trình đọc màn hình -->
       <nav class="flex items-center gap-1.5 ml-auto" aria-label="Điều khiển">
         <button id="homeBtn" class="hidden hdr-btn bg-[#fef08a]" title="Về màn hình chính" aria-label="Về màn hình chính">
-          <span aria-hidden="true">🏠</span><span class="hidden md:inline">Màn hình chính</span>
+          <span data-icon="home" class="icon"></span><span class="hidden xl:inline">Màn hình chính</span>
         </button>
 
         <div class="quick-chars items-center bg-[#1e293b]/85 p-0.5 rounded-xl border-2 border-[#1e293b]" role="group" aria-label="Đổi nhân vật nhanh">
-          <button data-char-quick="hachiware" class="quick-char-btn" aria-label="Hachiware"><span aria-hidden="true">🐱</span></button>
-          <button data-char-quick="chiikawa" class="quick-char-btn" aria-label="Chiikawa"><span aria-hidden="true">🐹</span></button>
-          <button data-char-quick="usagi" class="quick-char-btn" aria-label="Usagi"><span aria-hidden="true">🐰</span></button>
-          <button data-char-quick="calcifer" class="quick-char-btn" aria-label="Calcifer"><span aria-hidden="true">🔥</span></button>
+          <button data-char-quick="hachiware" class="quick-char-btn" aria-label="Hachiware" title="Hachiware"><canvas id="qc_hachiware" width="100" height="92" class="w-8 h-[30px]" aria-hidden="true"></canvas></button>
+          <button data-char-quick="chiikawa" class="quick-char-btn" aria-label="Chiikawa" title="Chiikawa"><canvas id="qc_chiikawa" width="100" height="92" class="w-8 h-[30px]" aria-hidden="true"></canvas></button>
+          <button data-char-quick="usagi" class="quick-char-btn" aria-label="Usagi" title="Usagi"><canvas id="qc_usagi" width="100" height="92" class="w-8 h-[30px]" aria-hidden="true"></canvas></button>
+          <button data-char-quick="calcifer" class="quick-char-btn" aria-label="Calcifer" title="Calcifer"><canvas id="qc_calcifer" width="100" height="92" class="w-8 h-[30px]" aria-hidden="true"></canvas></button>
         </div>
 
         <button id="sfxBtn" class="hdr-btn bg-[#fef08a]" title="Bật/Tắt âm thanh" aria-label="Bật/Tắt âm thanh">
-          <span id="sfxIcon" aria-hidden="true">🔊</span>
+          <span id="sfxIcon" class="inline-flex"></span>
         </button>
         <button id="fsBtn" class="hdr-btn bg-[#e0f2fe]" title="Toàn màn hình" aria-label="Toàn màn hình">
-          <span aria-hidden="true">⛶</span>
+          <span data-icon="maximize" class="icon"></span>
         </button>
         <button id="topCfgBtn" class="hdr-btn bg-white" title="Cài đặt" aria-label="Cài đặt">
-          <span aria-hidden="true">⚙️</span><span class="hidden md:inline">Cài đặt</span>
+          <span data-icon="sliders" class="icon"></span><span class="hidden lg:inline">Cài đặt</span>
         </button>
       </nav>
     </header>
@@ -180,10 +180,10 @@
       <!-- NÚT BẮT ĐẦU (dính đáy màn hình trên điện thoại) -->
       <div class="cta-bar flex items-stretch gap-2 sm:gap-3 sm:justify-center">
         <button id="go" class="mario-btn flex-1 sm:flex-none bg-gradient-to-b from-[#22c55e] to-[#16a34a] text-white font-black text-base px-6 sm:px-10 py-3 rounded-2xl flex items-center justify-center gap-2 min-h-[52px]">
-          <span>▶ Chơi Màn 1</span>
+          <span>Chơi Màn 1</span>
         </button>
         <button id="cfgbtn" class="mario-btn bg-[#fef08a] text-[#1e293b] font-black text-sm px-4 py-3 rounded-2xl flex items-center justify-center gap-1.5 min-h-[52px] min-w-[52px]" aria-label="Tùy chỉnh câu hỏi">
-          <span aria-hidden="true">⚙️</span><span class="hidden sm:inline">Tùy chỉnh</span>
+          <span data-icon="sliders" class="icon"></span><span class="hidden sm:inline">Tùy chỉnh</span>
         </button>
       </div>
     </section>
@@ -229,8 +229,8 @@
             あ
           </div>
 
-          <button id="sp" class="hidden mario-btn bg-[#38bdf8] text-[#1e293b] px-3 py-1.5 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-1 shrink-0">
-            🔊 Nghe
+          <button id="sp" class="hidden mario-btn bg-[#38bdf8] text-[#1e293b] px-3 py-1.5 min-h-[44px] rounded-2xl font-black text-xs sm:text-sm flex items-center gap-1 shrink-0">
+            <span data-icon="volume-on" class="icon"></span>Nghe
           </button>
 
           <div class="q-veg-pill items-center gap-1 bg-[#fff1f2] border-2 border-[#1e293b] px-2 py-1 rounded-2xl shadow-xs animate-float" style="animation-delay: 0.4s">
@@ -271,147 +271,117 @@
           Shisa đã lái xe tải đến thu mua toàn bộ cà chua 🍅 và củ cải trắng 大根 từ khu vườn lớn của bạn!
         </p>
         <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mt-1">
-          <button id="btnReplaySame" class="mario-btn bg-gradient-to-b from-[#22c55e] to-[#16a34a] text-white font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl flex items-center gap-1.5">
-            🔄 Chơi lại màn này
+          <button id="btnReplaySame" class="mario-btn bg-gradient-to-b from-[#22c55e] to-[#16a34a] text-white font-black text-xs sm:text-sm px-5 py-2.5 min-h-[48px] rounded-xl flex items-center gap-1.5">
+            <span data-icon="replay" class="icon"></span>Chơi lại màn này
           </button>
-          <button id="btnSwitchStage" class="mario-btn bg-gradient-to-b from-[#fb7185] to-[#e11d48] text-white font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl flex items-center gap-1.5">
-            🍅 Chuyển sang Màn 2
+          <button id="btnSwitchStage" class="mario-btn bg-gradient-to-b from-[#fb7185] to-[#e11d48] text-white font-black text-xs sm:text-sm px-5 py-2.5 min-h-[48px] rounded-xl flex items-center gap-1.5">
+            Chuyển sang Màn 2
           </button>
-          <button id="btnBackMenu" class="mario-btn bg-[#fef08a] text-[#1e293b] font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl flex items-center gap-1.5">
-            🏠 Về màn hình mở đầu
+          <button id="btnBackMenu" class="mario-btn bg-[#fef08a] text-[#1e293b] font-black text-xs sm:text-sm px-5 py-2.5 min-h-[48px] rounded-xl flex items-center gap-1.5">
+            <span data-icon="home" class="icon"></span>Về màn hình chính
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL CÀI ĐẶT NỘI DUNG (2 TAB MÀN 1 & MÀN 2 - HIỂN THỊ CÂN ĐỐI TRÊN MỌI MÀN HÌNH) -->
-  <div id="st" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs p-2 sm:p-4 flex items-center justify-center">
-    <div class="w-full max-w-3xl max-h-[92dvh] rounded-2xl sm:rounded-3xl mario-frame bg-[#1e1b2e] text-white p-3.5 sm:p-5 flex flex-col justify-between gap-3 overflow-y-auto">
-      <div class="flex flex-wrap items-center justify-between border-b border-white/20 pb-2.5 gap-2 shrink-0">
-        <div class="flex items-center gap-2 flex-wrap">
-          <button id="tabCfg1" class="px-3.5 py-1.5 rounded-xl font-black text-xs border-2 border-white bg-[#e11d48] text-white flex items-center gap-1.5">
-            <span id="tabCfg1Label">🥕 Cài đặt Màn 1 (46 chữ)</span>
-          </button>
-          <button id="tabCfg2" class="px-3.5 py-1.5 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80">
-            🍅 Cài đặt Màn 2 (Biến âm • 45 câu)
-          </button>
-          <button id="tabCfg3" class="px-3.5 py-1.5 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80">
-            🏯 Cài đặt Màn 3 (Kanji N5)
-          </button>
+  <!-- BẢNG CÀI ĐẶT: bottom sheet trên điện thoại, hộp thoại giữa màn hình trên máy tính -->
+  <div id="st" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
+    <div class="cfg-sheet w-full sm:max-w-3xl flex flex-col bg-[#fffdf9] text-[#1e293b] rounded-t-3xl sm:rounded-3xl mario-frame overflow-hidden">
+      <header class="flex items-center justify-between gap-3 px-4 sm:px-5 pt-4 pb-3 border-b-2 border-slate-200 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="mode-icon !w-11 !h-11 text-[#7c3aed]"><span data-icon="sliders" class="icon"></span></span>
+          <div class="min-w-0">
+            <h2 id="cfgTitle" class="text-lg font-black leading-tight">Cài đặt câu hỏi</h2>
+            <p class="text-sm text-slate-600 font-semibold leading-tight">Lưu trên trình duyệt của máy này</p>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <span id="cfgMsg" class="text-xs font-bold text-amber-300"></span>
-          <button id="closeCfgX" class="mario-btn bg-rose-500 text-white px-3 py-1 rounded-xl text-xs font-black">✕ Đóng</button>
+        <button id="closeCfgX" type="button" class="hdr-btn bg-white" aria-label="Đóng cài đặt"><span data-icon="x" class="icon"></span></button>
+      </header>
+
+      <div class="px-4 sm:px-5 pt-3 shrink-0">
+        <div class="segmented" role="tablist" aria-label="Chọn màn để cài đặt">
+          <button id="tabCfg1" type="button" role="tab" aria-controls="cfgPanel1" class="seg-btn">Màn 1<span class="seg-sub">Chữ cái</span></button>
+          <button id="tabCfg2" type="button" role="tab" aria-controls="cfgPanel2" class="seg-btn">Màn 2<span class="seg-sub">Biến âm</span></button>
+          <button id="tabCfg3" type="button" role="tab" aria-controls="cfgPanel3" class="seg-btn">Màn 3<span class="seg-sub">Kanji N5</span></button>
         </div>
       </div>
 
-      <!-- NỘI DUNG TAB CÀI ĐẶT MÀN 1 -->
-      <div id="cfgPanel1" class="flex-1 min-h-0 flex flex-col justify-between gap-2.5">
-        <div id="nums" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 text-xs shrink-0"></div>
-
-        <div class="flex-1 min-h-0 flex flex-col justify-center">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <p class="text-xs font-bold text-pink-200">
-              Chọn các chữ <span id="gridScriptName">Hiragana</span> muốn ôn ở Màn 1 (tối thiểu 6 chữ):
-            </p>
-            <div class="flex gap-1.5">
-              <button id="all" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-black border border-white/40">Chọn hết (46)</button>
-              <button id="none" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-black border border-white/40">Bỏ hết</button>
-              <button id="rst" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#1e293b] text-xs font-black border border-white/40">Mặc định</button>
+      <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4">
+        <!-- MÀN 1 -->
+        <div id="cfgPanel1" role="tabpanel" aria-labelledby="tabCfg1" class="flex flex-col gap-5">
+          <section class="flex flex-col gap-2.5">
+            <h3 class="cfg-h">Lượt chơi & số câu</h3>
+            <div id="nums" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </section>
+          <section class="flex flex-col gap-2.5">
+            <div class="flex items-end justify-between gap-2 flex-wrap">
+              <div>
+                <h3 class="cfg-h">Chữ <span id="gridScriptName">Hiragana</span> muốn ôn</h3>
+                <p class="cfg-help">Đã chọn <b id="gridCount">46</b>/46 · tối thiểu 6 chữ</p>
+              </div>
+              <div class="flex gap-1.5">
+                <button id="all" type="button" class="chip-btn"><span data-icon="check-all" class="icon"></span>Chọn hết</button>
+                <button id="none" type="button" class="chip-btn"><span data-icon="eraser" class="icon"></span>Bỏ hết</button>
+              </div>
             </div>
-          </div>
-          <div id="grid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5 w-full"></div>
+            <div id="grid" class="kana-grid"></div>
+          </section>
+        </div>
+
+        <!-- MÀN 2 -->
+        <div id="cfgPanel2" role="tabpanel" aria-labelledby="tabCfg2" class="hidden flex flex-col gap-5">
+          <section class="flex flex-col gap-2.5">
+            <h3 class="cfg-h">Nhóm âm muốn ôn</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="cfg-check">
+                <input type="checkbox" id="chk_daku" checked>
+                <span class="min-w-0"><span class="cfg-check-title">Âm đục & bán đục (゛゜)</span><span class="cfg-check-sub jp-text">が ざ だ ば ぱ / ガ ザ ダ バ パ</span></span>
+              </label>
+              <label class="cfg-check">
+                <input type="checkbox" id="chk_yoon" checked>
+                <span class="min-w-0"><span class="cfg-check-title">Âm ghép (ゃ ゅ ょ nhỏ)</span><span class="cfg-check-sub jp-text">きゃ しゃ ちゃ / キャ シャ ジュース</span></span>
+              </label>
+              <label class="cfg-check">
+                <input type="checkbox" id="chk_choon" checked>
+                <span class="min-w-0"><span class="cfg-check-title">Trường âm (kéo dài)</span><span class="cfg-check-sub jp-text">おかあさん せんせい / コーヒー ケーキ</span></span>
+              </label>
+              <label class="cfg-check">
+                <input type="checkbox" id="chk_sokuon" checked>
+                <span class="min-w-0"><span class="cfg-check-title">Âm ngắt (っ) & âm mũi (ん)</span><span class="cfg-check-sub jp-text">きって しんぶん / ベッド パン</span></span>
+              </label>
+            </div>
+          </section>
+          <section class="flex flex-col gap-2.5">
+            <h3 class="cfg-h">Số câu mỗi đợt</h3>
+            <div id="m2nums" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </section>
+        </div>
+
+        <!-- MÀN 3 -->
+        <div id="cfgPanel3" role="tabpanel" aria-labelledby="tabCfg3" class="hidden flex flex-col gap-5">
+          <section class="flex flex-col gap-2.5">
+            <h3 class="cfg-h">Nhóm Kanji N5 muốn ôn</h3>
+            <div id="m3Groups" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </section>
+          <section class="flex flex-col gap-2.5">
+            <h3 class="cfg-h">Số câu mỗi đợt</h3>
+            <div id="m3nums" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </section>
         </div>
       </div>
 
-      <!-- NỘI DUNG TAB CÀI ĐẶT MÀN 2 -->
-      <div id="cfgPanel2" class="hidden flex-1 min-h-0 flex flex-col justify-around gap-3 py-1">
-        <div class="bg-white/10 border border-white/20 rounded-2xl p-3.5">
-          <h3 class="text-xs sm:text-sm font-black text-yellow-300 mb-2.5">
-            🍅 Chọn các nhóm âm tiết muốn ôn tập trong Màn 2 (Bảo vệ vườn rau lớn):
-          </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
-            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
-              <input type="checkbox" id="chk_daku" class="w-4 h-4 accent-pink-500" checked>
-              <div>
-                <div class="font-black text-white">1. Âm đục & Bán đục (゛ / ゜)</div>
-                <div class="text-[11px] text-pink-200">が・ざ・だ・ば・ぱ / ガ・ザ・ダ・バ・パ</div>
-              </div>
-            </label>
-            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
-              <input type="checkbox" id="chk_yoon" class="w-4 h-4 accent-pink-500" checked>
-              <div>
-                <div class="font-black text-white">2. Âm ghép (ゃ・ゅ・ょ nhỏ)</div>
-                <div class="text-[11px] text-pink-200">きゃ・しゃ・ちゃ / キャ・シャ・ジュース</div>
-              </div>
-            </label>
-            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
-              <input type="checkbox" id="chk_choon" class="w-4 h-4 accent-pink-500" checked>
-              <div>
-                <div class="font-black text-white">3. Trường âm (Kéo dài nguyên âm)</div>
-                <div class="text-[11px] text-pink-200">おかあさん, せんせい / コーヒー, ケーキ, スーパー (ー)</div>
-              </div>
-            </label>
-            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
-              <input type="checkbox" id="chk_sokuon" class="w-4 h-4 accent-pink-500" checked>
-              <div>
-                <div class="font-black text-white">4. Âm ngắt (っ nhỏ) & Âm mũi (ん)</div>
-                <div class="text-[11px] text-pink-200">きって, しんぶん / ベッド, サッカー, パン, ペンギン</div>
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-pink-100">Đợt 1 (Đọc âm đục/ghép):</span>
-            <input type="number" id="n_m2w1" min="2" max="60" value="15" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
-          </label>
-          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-pink-100">Đợt 2 (Trường âm/っ/ん):</span>
-            <input type="number" id="n_m2w2" min="2" max="60" value="15" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
-          </label>
-          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-pink-100">Đợt 3 (Nghe chọn từ):</span>
-            <input type="number" id="n_m2w3" min="2" max="60" value="15" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
-          </label>
-        </div>
-      </div>
-
-      <!-- NỘI DUNG TAB CÀI ĐẶT MÀN 3 (KANJI N5) -->
-      <div id="cfgPanel3" class="hidden flex-1 min-h-0 flex flex-col justify-around gap-3 py-1">
-        <div class="bg-white/10 border border-white/20 rounded-2xl p-3.5">
-          <h3 class="text-xs sm:text-sm font-black text-yellow-300 mb-2.5">
-            🏯 Chọn các nhóm Kanji N5 muốn ôn tập trong Màn 3:
-          </h3>
-          <div id="m3Groups" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm"></div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-pink-100">Đợt 1 (Kanji → nghĩa):</span>
-            <input type="number" id="n_m3w1" min="2" max="60" value="10" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
-          </label>
-          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-pink-100">Đợt 2 (Đọc từ Kanji):</span>
-            <input type="number" id="n_m3w2" min="2" max="60" value="10" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
-          </label>
-          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-pink-100">Đợt 3 (Nghe chọn Kanji):</span>
-            <input type="number" id="n_m3w3" min="2" max="60" value="10" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
-          </label>
-        </div>
-      </div>
-
-      <div class="flex justify-center pt-1 shrink-0">
-        <button id="save" class="mario-btn bg-gradient-to-b from-[#22c55e] to-[#16a34a] text-white font-black text-xs sm:text-sm px-6 py-2.5 rounded-xl w-full sm:w-auto">
-          💾 Lưu cài đặt & Quay lại
+      <footer class="cfg-footer flex items-center gap-2 px-4 sm:px-5 py-3 border-t-2 border-slate-200 bg-white shrink-0">
+        <button id="rst" type="button" class="chip-btn !min-h-[48px]" title="Khôi phục mặc định"><span data-icon="replay" class="icon"></span><span class="hidden sm:inline">Mặc định</span></button>
+        <p id="cfgMsg" role="status" aria-live="polite" class="flex-1 min-w-0 text-sm font-bold text-rose-600 leading-snug"></p>
+        <button id="save" type="button" class="mario-btn bg-gradient-to-b from-[#22c55e] to-[#16a34a] text-white font-black text-sm sm:text-base px-5 rounded-2xl min-h-[48px] inline-flex items-center gap-2">
+          <span data-icon="check" class="icon"></span>Lưu & áp dụng
         </button>
-      </div>
+      </footer>
     </div>
   </div>
 
+<script src="js/icons.js"></script>
 <script src="js/assets.js"></script>
 <script src="js/config.js"></script>
 <script src="js/data/hiragana.js"></script>

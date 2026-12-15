@@ -331,6 +331,7 @@ function start() {
   floatingTexts = [];
 
   document.body.classList.add('is-playing');
+  renderCharacterPreviews();
   $('ov').classList.add('hidden');
   $('st').classList.add('hidden');
   $('stageWrap').classList.remove('hidden');
@@ -365,7 +366,7 @@ $('btnBackMenu').onclick = () => $('homeBtn').onclick();
 $('sfxBtn').onclick = () => {
   CFG.sfx = !CFG.sfx;
   savec();
-  $('sfxIcon').textContent = CFG.sfx ? '🔊' : '🔇';
+  $('sfxIcon').innerHTML = icon(CFG.sfx ? 'volume-on' : 'volume-off');
   if (CFG.sfx) playMarioSfx('select');
 };
 
@@ -400,7 +401,13 @@ function ask() {
   $('quizBody').classList.remove('hidden');
   $('endBanner').classList.add('hidden');
 
-  $('big').textContent = cur.big;
+  if (cur.big === '🔊') {
+    $('big').innerHTML = icon('volume-on', 'icon icon-xl');
+    $('big').setAttribute('aria-label', 'Nghe lại phát âm');
+  } else {
+    $('big').textContent = cur.big;
+    $('big').removeAttribute('aria-label');
+  }
   $('big').onclick = () => {
     if (cur && cur.say) say(cur.say);
   };
@@ -431,9 +438,9 @@ function ask() {
     const vegIcon = OPT_VEG_ICONS[(i + idx) % OPT_VEG_ICONS.length];
     b.innerHTML = `
       <span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-lg bg-white border-2 border-[#1e293b] text-[#1e293b]">
-        ${idx + 1} ${vegIcon}
+        ${idx + 1}<span class="hidden sm:inline" aria-hidden="true">${vegIcon}</span>
       </span>
-      <span class="jp-text flex-1 text-center tracking-wide text-[#1e293b]">${op}</span>
+      <span class="jp-text flex-1 text-center tracking-wide text-[#1e293b] ${op.length > 9 ? 'text-sm sm:text-base leading-snug' : ''}">${op}</span>
     `;
     b.onclick = () => {
       b.blur();
@@ -559,10 +566,10 @@ function end(win) {
   }
 
   $('btnSwitchStage').innerHTML = {
-    1: '🍅 Chuyển sang Màn 2 (Bảo vệ vườn rau)',
-    2: '🏯 Chuyển sang Màn 3 (Kanji N5)',
-    3: '🥕 Chuyển sang Màn 1 (Nhổ củ cải)'
-  }[CFG.stageMode] || '🥕 Chuyển sang Màn 1 (Nhổ củ cải)';
+    1: 'Sang Màn 2 · Biến âm',
+    2: 'Sang Màn 3 · Kanji N5',
+    3: 'Về Màn 1 · Chữ cái'
+  }[CFG.stageMode] + icon('arrow-right');
 
   syncStageSizeAndHiDPI();
 }

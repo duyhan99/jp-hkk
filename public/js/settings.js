@@ -1,126 +1,193 @@
 /* ============================================================================================
-   8. BẢNG CÀI ĐẶT (SETTINGS PANEL) CHO MÀN 1 & MÀN 2
+   8. BẢNG CÀI ĐẶT (SETTINGS PANEL) CHO MÀN 1, 2 & 3
    ============================================================================================ */
 const NUM_FIELDS = [
-  ['lives', 'Số tim ❤️', 1, 9],
-  ['c1', 'Phần 1 (Chữ đơn)', 1, 30],
-  ['c2a', 'Phần 2 (Đọc cụm)', 1, 30],
-  ['c2b', 'Phần 2 (Nghe âm)', 1, 30],
-  ['c3', 'Phần 3 (Cụm dài)', 1, 30],
-  ['len3', 'Số chữ Phần 3', 3, 7],
-  ['rate', 'Tốc độ đọc (0.5-1.2)', 0.5, 1.2, 0.05]
+  ['lives', 'Số tim', 'Số lần được sai', 1, 9],
+  ['c1', 'Phần 1 · Chữ đơn', 'Đọc 1 chữ', 1, 30],
+  ['c2a', 'Phần 2 · Đọc cụm', 'Cụm 2–3 chữ', 1, 30],
+  ['c2b', 'Phần 2 · Nghe âm', 'Nghe chọn chữ', 1, 30],
+  ['c3', 'Phần 3 · Cụm dài', 'Đọc đoạn nhiều chữ', 1, 30],
+  ['len3', 'Độ dài Phần 3', 'Số chữ mỗi đoạn', 3, 7],
+  ['rate', 'Tốc độ đọc', '0.5 chậm – 1.2 nhanh', 0.5, 1.2, 0.05]
+];
+const M2_FIELDS = [
+  ['m2w1', 'Đợt 1 · Âm đục/ghép', 15],
+  ['m2w2', 'Đợt 2 · Trường âm/っ/ん', 15],
+  ['m2w3', 'Đợt 3 · Nghe chọn từ', 15]
+];
+const M3_FIELDS = [
+  ['m3w1', 'Đợt 1 · Kanji → nghĩa', 10],
+  ['m3w2', 'Đợt 2 · Đọc từ Kanji', 10],
+  ['m3w3', 'Đợt 3 · Nghe chọn Kanji', 10]
 ];
 
-function buildSettingsUI() {
-  const numsBox = $('nums');
-  numsBox.innerHTML = '';
-  NUM_FIELDS.forEach(([k, label, min, max, step]) => {
-    const lb = document.createElement('label');
-    lb.className = 'bg-white/10 border border-white/20 rounded-xl px-2 py-1.5 flex flex-col justify-between gap-1';
-    lb.innerHTML = `
-      <span class="text-[10px] font-bold text-pink-200 leading-tight">${label}</span>
-      <input type="number" id="inp_${k}" min="${min}" max="${max}" step="${step || 1}" value="${CFG[k]}"
-        class="w-full bg-white text-[#2b1810] font-black text-center rounded py-0.5 border border-[#2b1810]">
-    `;
-    numsBox.appendChild(lb);
+// Ô số có nút − / + (vùng chạm 44px), vẫn gõ được trực tiếp
+function stepperHTML(id, label, hint, value, min, max, step = 1) {
+  return `
+    <div class="stepper">
+      <label for="${id}" class="min-w-0">
+        <span class="stepper-label">${label}</span>
+        ${hint ? `<span class="stepper-hint">${hint}</span>` : ''}
+      </label>
+      <div class="stepper-ctrl">
+        <button type="button" class="stepper-btn" data-step="-1" data-for="${id}" aria-label="Giảm ${label}">−</button>
+        <input type="number" id="${id}" inputmode="decimal" min="${min}" max="${max}" step="${step}" value="${value}">
+        <button type="button" class="stepper-btn" data-step="1" data-for="${id}" aria-label="Tăng ${label}">+</button>
+      </div>
+    </div>`;
+}
+
+function bindSteppers(root) {
+  root.querySelectorAll('.stepper-btn').forEach(btn => {
+    btn.onclick = () => {
+      const inp = $(btn.dataset.for);
+      const st = parseFloat(inp.step) || 1;
+      const v = (parseFloat(inp.value) || 0) + st * +btn.dataset.step;
+      const clamped = Math.min(+inp.max, Math.max(+inp.min, v));
+      inp.value = st < 1 ? clamped.toFixed(2).replace(/0$/, '') : Math.round(clamped);
+    };
   });
+}
+
+// Bảng 50 âm: 5 cột, chèn ô trống ở hàng や và わ cho thẳng cột
+const GOJUON_LAYOUT = (() => {
+  const rows = [];
+  for (let r = 0; r < 7; r++) rows.push([0, 1, 2, 3, 4].map(c => r * 5 + c)); // あ〜ほ (0..34)
+  rows.push([35, -1, 36, -1, 37]); // や ゆ よ
+  rows.push([38, 39, 40, 41, 42]); // ら〜ろ
+  rows.push([43, -1, 44, -1, 45]); // わ を ん
+  return rows.flat();
+})();
+
+function setKanaBtn(b, on) {
+  b.dataset.on = on ? '1' : '0';
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function updateGridCount() {
+  const n = document.querySelectorAll('#grid button[data-on="1"]').length;
+  $('gridCount').textContent = n;
+  $('gridCount').parentElement.classList.toggle('text-rose-600', n < 6);
+}
+
+function buildSettingsUI() {
+  $('nums').innerHTML = NUM_FIELDS.map(([k, label, hint, min, max, step]) => stepperHTML(`inp_${k}`, label, hint, CFG[k], min, max, step)).join('');
+  $('m2nums').innerHTML = M2_FIELDS.map(([k, label, def]) => stepperHTML(`n_${k}`, label, '', CFG[k] || def, 2, 60)).join('');
+  $('m3nums').innerHTML = M3_FIELDS.map(([k, label, def]) => stepperHTML(`n_${k}`, label, '', CFG[k] || def, 2, 60)).join('');
+  bindSteppers($('st'));
 
   const grid = $('grid');
   grid.innerHTML = '';
   const activeSet = new Set(CFG.pool && CFG.pool.length >= 6 ? CFG.pool : H.map((_, idx) => idx));
   const scr = curScript();
   $('gridScriptName').textContent = SCRIPT_INFO[scr].short;
-  H.forEach(([jp, ro], idx) => {
+  GOJUON_LAYOUT.forEach(idx => {
+    if (idx < 0) {
+      const sp = document.createElement('span');
+      sp.setAttribute('aria-hidden', 'true');
+      grid.appendChild(sp);
+      return;
+    }
+    const [jp, ro] = H[idx];
     const label = scr === 'kata' ? toKata(jp) : scr === 'mix' ? `${jp}${toKata(jp)}` : jp;
     const b = document.createElement('button');
     b.type = 'button';
+    b.className = 'kana-btn';
     b.dataset.idx = idx;
-    const setBtnStyle = on => {
-      b.dataset.on = on ? '1' : '0';
-      b.className = `rounded-lg py-1 px-0.5 text-center border transition flex flex-col items-center justify-center leading-none ${
-        on
-          ? 'bg-[#ffd93d] text-[#2b1810] border-[#2b1810] font-black shadow-sm'
-          : 'bg-white/10 text-white/50 border-white/20 font-bold'
-      }`;
-    };
-    setBtnStyle(activeSet.has(idx));
-    b.innerHTML = `<span class="jp-text text-xs sm:text-sm">${label}</span><span class="text-[9px] opacity-80">${ro}</span>`;
-    b.onclick = () => setBtnStyle(b.dataset.on !== '1');
+    b.innerHTML = `<span class="jp-text kana-jp">${label}</span><span class="kana-ro">${ro}</span>`;
+    b.setAttribute('aria-label', `${label} (${ro})`);
+    setKanaBtn(b, activeSet.has(idx));
+    b.onclick = () => { setKanaBtn(b, b.dataset.on !== '1'); updateGridCount(); };
     grid.appendChild(b);
   });
+  updateGridCount();
 
   $('chk_daku').checked = !!CFG.m2_daku;
   $('chk_yoon').checked = !!CFG.m2_yoon;
   $('chk_choon').checked = !!CFG.m2_choon;
   $('chk_sokuon').checked = !!CFG.m2_sokuon;
-  $('n_m2w1').value = CFG.m2w1 || 15;
-  $('n_m2w2').value = CFG.m2w2 || 15;
-  $('n_m2w3').value = CFG.m2w3 || 15;
 
   // Màn 3: nhóm Kanji N5
-  const gBox = $('m3Groups');
-  gBox.innerHTML = '';
   const activeGroups = CFG.m3_groups && CFG.m3_groups.length ? CFG.m3_groups : Object.keys(KANJI_GROUPS);
-  Object.entries(KANJI_GROUPS).forEach(([g, label]) => {
+  $('m3Groups').innerHTML = Object.entries(KANJI_GROUPS).map(([g, label]) => {
     const list = KANJI_N5.filter(k => k.g === g);
-    const lb = document.createElement('label');
-    lb.className = 'flex items-center gap-2.5 bg-white/10 p-2 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15';
-    lb.innerHTML = `
-      <input type="checkbox" data-kgroup="${g}" class="w-4 h-4 accent-pink-500 shrink-0" ${activeGroups.includes(g) ? 'checked' : ''}>
-      <div class="min-w-0">
-        <div class="font-black text-white">${label} <span class="text-pink-200 font-bold">(${list.length} chữ)</span></div>
-        <div class="jp-text text-[12px] text-pink-200 truncate">${list.map(k => k.k).join(' ')}</div>
-      </div>`;
-    gBox.appendChild(lb);
-  });
-  $('n_m3w1').value = CFG.m3w1 || 10;
-  $('n_m3w2').value = CFG.m3w2 || 10;
-  $('n_m3w3').value = CFG.m3w3 || 10;
+    return `
+      <label class="cfg-check">
+        <input type="checkbox" data-kgroup="${g}" ${activeGroups.includes(g) ? 'checked' : ''}>
+        <span class="min-w-0">
+          <span class="cfg-check-title">${label} <span class="font-bold text-slate-500">· ${list.length} chữ</span></span>
+          <span class="cfg-check-sub jp-text truncate">${list.map(k => k.k).join(' ')}</span>
+        </span>
+      </label>`;
+  }).join('');
 }
 
 function switchCfgTab(tabNum) {
-  const ON = 'px-3 py-1 rounded-xl font-black text-xs border-2 border-white bg-[#ff3b7f] text-white flex items-center gap-1.5';
-  const OFF = 'px-3 py-1 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80 flex items-center gap-1.5';
   [1, 2, 3].forEach(n => {
-    $(`cfgPanel${n}`).classList.toggle('hidden', n !== tabNum);
-    $(`tabCfg${n}`).className = n === tabNum ? ON : OFF;
+    const on = n === tabNum;
+    $(`cfgPanel${n}`).classList.toggle('hidden', !on);
+    $(`tabCfg${n}`).setAttribute('aria-selected', on ? 'true' : 'false');
+    $(`tabCfg${n}`).tabIndex = on ? 0 : -1;
   });
 }
 
 $('tabCfg1').onclick = () => switchCfgTab(1);
 $('tabCfg2').onclick = () => switchCfgTab(2);
 $('tabCfg3').onclick = () => switchCfgTab(3);
+// Phím mũi tên trái/phải chuyển tab
+document.querySelector('#st [role="tablist"]').addEventListener('keydown', e => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const cur = [1, 2, 3].find(n => $(`tabCfg${n}`).getAttribute('aria-selected') === 'true') || 1;
+  const next = ((cur - 1 + (e.key === 'ArrowRight' ? 1 : 2)) % 3) + 1;
+  switchCfgTab(next);
+  $(`tabCfg${next}`).focus();
+});
+
+let cfgReturnFocus = null;
+function closeSettings() {
+  $('st').classList.add('hidden');
+  if (cfgReturnFocus && cfgReturnFocus.focus) cfgReturnFocus.focus();
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('st').classList.contains('hidden')) closeSettings();
+});
+$('st').addEventListener('click', e => {
+  if (e.target === $('st')) closeSettings();
+});
 
 function openSettings() {
   buildSettingsUI();
   switchCfgTab([1, 2, 3].includes(CFG.stageMode) ? CFG.stageMode : 1);
-  $('cfgMsg').textContent = '';
+  setCfgMsg('');
+  cfgReturnFocus = document.activeElement;
   $('st').classList.remove('hidden');
+  $('closeCfgX').focus();
+}
+
+function setCfgMsg(text, ok) {
+  const el = $('cfgMsg');
+  el.innerHTML = text ? `<span class="inline-flex items-center gap-1.5">${icon(ok ? 'check-circle' : 'alert')}${text}</span>` : '';
+  el.className = `flex-1 min-w-0 text-sm font-bold leading-snug ${ok ? 'text-emerald-700' : 'text-rose-600'}`;
 }
 
 $('cfgbtn').onclick = openSettings;
 $('topCfgBtn').onclick = openSettings;
-$('closeCfgX').onclick = () => $('st').classList.add('hidden');
+$('closeCfgX').onclick = closeSettings;
 
 $('all').onclick = () => {
-  document.querySelectorAll('#grid button').forEach(b => {
-    b.dataset.on = '1';
-    b.className = 'rounded-lg py-1 px-0.5 text-center border transition flex flex-col items-center justify-center leading-none bg-[#ffd93d] text-[#2b1810] border-[#2b1810] font-black shadow-sm';
-  });
+  document.querySelectorAll('#grid button').forEach(b => setKanaBtn(b, true));
+  updateGridCount();
 };
 
 $('none').onclick = () => {
-  document.querySelectorAll('#grid button').forEach(b => {
-    b.dataset.on = '0';
-    b.className = 'rounded-lg py-1 px-0.5 text-center border transition flex flex-col items-center justify-center leading-none bg-white/10 text-white/50 border-white/20 font-bold';
-  });
+  document.querySelectorAll('#grid button').forEach(b => setKanaBtn(b, false));
+  updateGridCount();
 };
 
 $('rst').onclick = () => {
   CFG = Object.assign({}, DEFAULT, { char: CFG.char, stageMode: CFG.stageMode, script: CFG.script });
   savec();
   buildSettingsUI();
-  $('cfgMsg').textContent = 'Đã khôi phục mặc định!';
+  setCfgMsg('Đã khôi phục mặc định', true);
 };
 
 $('save').onclick = () => {
@@ -129,10 +196,11 @@ $('save').onclick = () => {
     if (b.dataset.on === '1') sel.push(+b.dataset.idx);
   });
   if (sel.length < 6) {
-    $('cfgMsg').textContent = '⚠️ Vui lòng chọn ít nhất 6 chữ cái!';
+    switchCfgTab(1);
+    setCfgMsg('Màn 1 cần ít nhất 6 chữ');
     return;
   }
-  NUM_FIELDS.forEach(([k, , min, max]) => {
+  NUM_FIELDS.forEach(([k, , , min, max]) => {
     const val = parseFloat($(`inp_${k}`).value);
     if (!isNaN(val)) CFG[k] = Math.min(max, Math.max(min, val));
   });
@@ -158,7 +226,7 @@ $('save').onclick = () => {
 
   savec();
   selectStageMode(CFG.stageMode);
-  $('st').classList.add('hidden');
+  closeSettings();
   if (running) start();
 };
 

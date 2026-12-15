@@ -123,5 +123,5 @@ syncStageSizeAndHiDPI();
 selectCharacter(CFG.char || 'chiikawa');
 selectStageMode(CFG.stageMode || 1);
 selectScript(CFG.script || 'hira', true);
-$('sfxIcon').textContent = CFG.sfx ? '🔊' : '🔇';
+$('sfxIcon').innerHTML = icon(CFG.sfx ? 'volume-on' : 'volume-off');
 requestAnimationFrame(loop);

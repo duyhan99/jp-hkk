@@ -12,6 +12,7 @@ public/                  ← toàn bộ website (deploy thư mục này)
   assets/*.webp          ← ảnh Calcifer, Shisa, vườn rau
   vendor/                ← thư viện confetti (copy từ node_modules)
   js/
+    icons.js             ← bộ icon SVG (phong cách Lucide), dùng <span data-icon="tên">
     config.js            ← cài đặt mặc định, lời thoại nhân vật
     data/hiragana.js     ← 46 chữ + âm đục/ghép + từ vựng Hiragana
     data/katakana.js     ← Katakana, cặp chữ dễ nhầm, từ ngoại lai
