@@ -1,6 +1,8 @@
 # だいこん Kana World
 
-Game học **Hiragana, Katakana & Kanji N5** (Chiikawa, Calcifer & Shisa). Đây là bản tách file từ app nhúng trên Google Sites, thêm chế độ Katakana.
+Game học **Hiragana, Katakana & Kanji N5** (Chiikawa, Calcifer & Shisa). Đây là bản tách file từ app nhúng trên Google Sites, đã thêm Katakana và Kanji N5.
+
+Giải thích chi tiết cách code hoạt động: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Cấu trúc
 
