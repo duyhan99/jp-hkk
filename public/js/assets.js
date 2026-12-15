@@ -1,0 +1,38 @@
+// Polyfill an toàn cho roundRect trên các trình duyệt cũ
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    const radius = typeof r === 'number' ? r : (Array.isArray(r) ? r[0] : 0);
+    const rr = Math.min(radius, w / 2, h / 2);
+    this.moveTo(x + rr, y);
+    this.arcTo(x + w, y, x + w, y + h, rr);
+    this.arcTo(x + w, y + h, x, y + h, rr);
+    this.arcTo(x, y + h, x, y, rr);
+    this.arcTo(x, y, x + w, y, rr);
+    this.closePath();
+    return this;
+  };
+}
+
+/* ============================================================================================
+   0. HÌNH ẢNH ĐÍNH KÈM: CALCIFER, SHISA & VƯỜN RAU HATAKE.PNG (EMBEDDED BASE64)
+   ============================================================================================ */
+const IMG_CALCIFER_SRC = "assets/calcifer.webp";
+const IMG_SHISA_SRC = "assets/shisa.webp";
+const IMG_HATAKE_SRC = "assets/hatake.webp";
+const IMG_CALCIFER = new Image();
+IMG_CALCIFER.src = IMG_CALCIFER_SRC;
+
+const IMG_SHISA = new Image();
+IMG_SHISA.src = IMG_SHISA_SRC;
+
+const IMG_HATAKE = new Image();
+IMG_HATAKE.src = IMG_HATAKE_SRC;
+
+window.addEventListener('DOMContentLoaded', () => {
+  const m2Icon = document.getElementById('mode2HatakeIcon');
+  if (m2Icon) m2Icon.src = IMG_HATAKE_SRC;
+});
+
+IMG_CALCIFER.onload = () => {
+  if (typeof renderCharacterPreviews === 'function') renderCharacterPreviews();
+};

@@ -1,0 +1,18 @@
+{
+  "name": "daikon-kana",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Game học Hiragana & Katakana (static site, deploy Cloudflare Pages)",
+  "scripts": {
+    "build": "npm run build:css && npm run vendor",
+    "build:css": "tailwindcss -i src/tailwind.css -o public/css/tailwind.css --minify",
+    "watch:css": "tailwindcss -i src/tailwind.css -o public/css/tailwind.css --watch",
+    "vendor": "node -e \"require('fs').mkdirSync('public/vendor',{recursive:true});require('fs').copyFileSync('node_modules/canvas-confetti/dist/confetti.browser.js','public/vendor/confetti.browser.js')\"",
+    "dev": "npx --yes serve public -l 5173"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "canvas-confetti": "^1.9.4"
+  }
+}

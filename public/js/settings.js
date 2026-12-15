@@ -1,0 +1,140 @@
+/* ============================================================================================
+   8. BẢNG CÀI ĐẶT (SETTINGS PANEL) CHO MÀN 1 & MÀN 2
+   ============================================================================================ */
+const NUM_FIELDS = [
+  ['lives', 'Số tim ❤️', 1, 9],
+  ['c1', 'Phần 1 (Chữ đơn)', 1, 30],
+  ['c2a', 'Phần 2 (Đọc cụm)', 1, 30],
+  ['c2b', 'Phần 2 (Nghe âm)', 1, 30],
+  ['c3', 'Phần 3 (Cụm dài)', 1, 30],
+  ['len3', 'Số chữ Phần 3', 3, 7],
+  ['rate', 'Tốc độ đọc (0.5-1.2)', 0.5, 1.2, 0.05]
+];
+
+function buildSettingsUI() {
+  const numsBox = $('nums');
+  numsBox.innerHTML = '';
+  NUM_FIELDS.forEach(([k, label, min, max, step]) => {
+    const lb = document.createElement('label');
+    lb.className = 'bg-white/10 border border-white/20 rounded-xl px-2 py-1.5 flex flex-col justify-between gap-1';
+    lb.innerHTML = `
+      <span class="text-[10px] font-bold text-pink-200 leading-tight">${label}</span>
+      <input type="number" id="inp_${k}" min="${min}" max="${max}" step="${step || 1}" value="${CFG[k]}"
+        class="w-full bg-white text-[#2b1810] font-black text-center rounded py-0.5 border border-[#2b1810]">
+    `;
+    numsBox.appendChild(lb);
+  });
+
+  const grid = $('grid');
+  grid.innerHTML = '';
+  const activeSet = new Set(CFG.pool && CFG.pool.length >= 6 ? CFG.pool : H.map((_, idx) => idx));
+  H.forEach(([jp, ro], idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.idx = idx;
+    const setBtnStyle = on => {
+      b.dataset.on = on ? '1' : '0';
+      b.className = `rounded-lg py-1 px-0.5 text-center border transition flex flex-col items-center justify-center leading-none ${
+        on
+          ? 'bg-[#ffd93d] text-[#2b1810] border-[#2b1810] font-black shadow-sm'
+          : 'bg-white/10 text-white/50 border-white/20 font-bold'
+      }`;
+    };
+    setBtnStyle(activeSet.has(idx));
+    b.innerHTML = `<span class="jp-text text-xs sm:text-sm">${jp}</span><span class="text-[9px] opacity-80">${ro}</span>`;
+    b.onclick = () => setBtnStyle(b.dataset.on !== '1');
+    grid.appendChild(b);
+  });
+
+  $('chk_daku').checked = !!CFG.m2_daku;
+  $('chk_yoon').checked = !!CFG.m2_yoon;
+  $('chk_choon').checked = !!CFG.m2_choon;
+  $('chk_sokuon').checked = !!CFG.m2_sokuon;
+  $('n_m2w1').value = CFG.m2w1 || 15;
+  $('n_m2w2').value = CFG.m2w2 || 15;
+  $('n_m2w3').value = CFG.m2w3 || 15;
+}
+
+function switchCfgTab(tabNum) {
+  if (tabNum === 2) {
+    $('cfgPanel1').classList.add('hidden');
+    $('cfgPanel2').classList.remove('hidden');
+    $('tabCfg2').className = 'px-3 py-1 rounded-xl font-black text-xs border-2 border-white bg-[#ff3b7f] text-white';
+    $('tabCfg1').className = 'px-3 py-1 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80 flex items-center gap-1.5';
+  } else {
+    $('cfgPanel2').classList.add('hidden');
+    $('cfgPanel1').classList.remove('hidden');
+    $('tabCfg1').className = 'px-3 py-1 rounded-xl font-black text-xs border-2 border-white bg-[#ff3b7f] text-white flex items-center gap-1.5';
+    $('tabCfg2').className = 'px-3 py-1 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80';
+  }
+}
+
+$('tabCfg1').onclick = () => switchCfgTab(1);
+$('tabCfg2').onclick = () => switchCfgTab(2);
+
+function openSettings() {
+  buildSettingsUI();
+  switchCfgTab(CFG.stageMode === 2 ? 2 : 1);
+  $('cfgMsg').textContent = '';
+  $('st').classList.remove('hidden');
+}
+
+$('cfgbtn').onclick = openSettings;
+$('topCfgBtn').onclick = openSettings;
+$('closeCfgX').onclick = () => $('st').classList.add('hidden');
+
+$('all').onclick = () => {
+  document.querySelectorAll('#grid button').forEach(b => {
+    b.dataset.on = '1';
+    b.className = 'rounded-lg py-1 px-0.5 text-center border transition flex flex-col items-center justify-center leading-none bg-[#ffd93d] text-[#2b1810] border-[#2b1810] font-black shadow-sm';
+  });
+};
+
+$('none').onclick = () => {
+  document.querySelectorAll('#grid button').forEach(b => {
+    b.dataset.on = '0';
+    b.className = 'rounded-lg py-1 px-0.5 text-center border transition flex flex-col items-center justify-center leading-none bg-white/10 text-white/50 border-white/20 font-bold';
+  });
+};
+
+$('rst').onclick = () => {
+  CFG = Object.assign({}, DEFAULT, { char: CFG.char, stageMode: CFG.stageMode });
+  savec();
+  buildSettingsUI();
+  $('cfgMsg').textContent = 'Đã khôi phục mặc định!';
+};
+
+$('save').onclick = () => {
+  const sel = [];
+  document.querySelectorAll('#grid button').forEach(b => {
+    if (b.dataset.on === '1') sel.push(+b.dataset.idx);
+  });
+  if (sel.length < 6) {
+    $('cfgMsg').textContent = '⚠️ Vui lòng chọn ít nhất 6 chữ Hiragana!';
+    return;
+  }
+  NUM_FIELDS.forEach(([k, , min, max]) => {
+    const val = parseFloat($(`inp_${k}`).value);
+    if (!isNaN(val)) CFG[k] = Math.min(max, Math.max(min, val));
+  });
+  CFG.pool = sel.length === H.length ? null : sel;
+
+  CFG.m2_daku = $('chk_daku').checked;
+  CFG.m2_yoon = $('chk_yoon').checked;
+  CFG.m2_choon = $('chk_choon').checked;
+  CFG.m2_sokuon = $('chk_sokuon').checked;
+  if (!CFG.m2_daku && !CFG.m2_yoon && !CFG.m2_choon && !CFG.m2_sokuon) {
+    CFG.m2_daku = true;
+    $('chk_daku').checked = true;
+  }
+  CFG.m2w1 = Math.max(2, Math.min(60, parseInt($('n_m2w1').value, 10) || 15));
+  CFG.m2w2 = Math.max(2, Math.min(60, parseInt($('n_m2w2').value, 10) || 15));
+  CFG.m2w3 = Math.max(2, Math.min(60, parseInt($('n_m2w3').value, 10) || 15));
+
+  savec();
+  selectStageMode(CFG.stageMode);
+  $('st').classList.add('hidden');
+  if (running) start();
+};
+
+$('go').onclick = start;

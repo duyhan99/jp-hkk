@@ -1,0 +1,498 @@
+/* ============================================================================================
+   6. LOGIC TẠO CÂU HỎI CHO CẢ MÀN 1 VÀ MÀN 2 (KÈM BỘ CHIA BÀI KHÔNG TRÙNG LẶP Ở MÀN 2)
+   ============================================================================================ */
+const poolArr = () => {
+  const p = CFG.pool && CFG.pool.length >= 6 ? CFG.pool : H.map((_, k) => k);
+  return p.map(k => H[k]);
+};
+const sh = a => [...a].sort(() => Math.random() - 0.5);
+const pick = n => sh(poolArr()).slice(0, n);
+const fmt = a => a.map(x => x[1]).join('-');
+
+function distract(ch) {
+  const ans = fmt(ch), P = poolArr(), set = new Set();
+  let g = 0;
+  while (set.size < 3 && g++ < 200) {
+    const cp = ch.slice();
+    const n = Math.random() < 0.5 ? 1 : 2;
+    for (let k = 0; k < n; k++) {
+      cp[Math.floor(Math.random() * cp.length)] = P[Math.floor(Math.random() * P.length)];
+    }
+    const f = fmt(cp);
+    if (f !== ans) set.add(f);
+  }
+  return [...set];
+}
+
+function drawFromDeck(deckKey, buildPoolFn) {
+  if (!m2Decks[deckKey] || m2Decks[deckKey].length === 0) {
+    m2Decks[deckKey] = sh(buildPoolFn());
+  }
+  return m2Decks[deckKey].pop();
+}
+
+function mk(kind) {
+  if (kind === 'm2_read_syllable') {
+    const item = drawFromDeck('w1', () => {
+      let pool = [];
+      if (CFG.m2_daku) pool.push(...DAKU_POOL.map(x => ({ type: 'syl', data: x })));
+      if (CFG.m2_yoon) pool.push(...YOON_POOL.map(x => ({ type: 'syl', data: x })));
+      if (CFG.m2_daku || CFG.m2_yoon) {
+        pool.push(...DAKU_YOON_WORDS.map(w => ({ type: 'word', data: w })));
+      }
+      if (pool.length === 0) pool = [...DAKU_POOL, ...YOON_POOL].map(x => ({ type: 'syl', data: x }));
+      return pool;
+    });
+
+    if (item.type === 'word') {
+      const w = item.data;
+      return {
+        pr: '',
+        big: w.jp,
+        opts: sh([w.romaji, ...w.wrongR]),
+        ans: w.romaji,
+        say: w.jp
+      };
+    }
+
+    const s = item.data;
+    return {
+      pr: '',
+      big: s[0],
+      opts: sh([s[1], ...s[2]]),
+      ans: s[1],
+      say: s[0]
+    };
+  }
+
+  if (kind === 'm2_read_word') {
+    const w = drawFromDeck('w2', () => {
+      let pool = [];
+      if (CFG.m2_choon) pool.push(...CHOON_WORDS);
+      if (CFG.m2_sokuon) pool.push(...SOKUON_HATSUON_WORDS);
+      if (pool.length === 0) pool = [...CHOON_WORDS, ...SOKUON_HATSUON_WORDS];
+      return pool;
+    });
+    return {
+      pr: '',
+      big: w.jp,
+      opts: sh([w.romaji, ...w.wrongR]),
+      ans: w.romaji,
+      say: w.jp
+    };
+  }
+
+  if (kind === 'm2_listen_word') {
+    const item = drawFromDeck('w3', () => {
+      let pool = [];
+      if (CFG.m2_choon) pool.push(...CHOON_WORDS.map(w => ({ type: 'word', data: w })));
+      if (CFG.m2_sokuon) pool.push(...SOKUON_HATSUON_WORDS.map(w => ({ type: 'word', data: w })));
+      if (CFG.m2_daku || CFG.m2_yoon) {
+        pool.push(...DAKU_YOON_WORDS.map(w => ({ type: 'word', data: w })));
+      }
+      if (pool.length === 0) pool = [...CHOON_WORDS, ...SOKUON_HATSUON_WORDS].map(w => ({ type: 'word', data: w }));
+      return pool;
+    });
+
+    const w = item.data;
+    return {
+      pr: '',
+      big: '🔊',
+      opts: sh([w.jp, ...w.wrongJ]),
+      ans: w.jp,
+      say: w.jp
+    };
+  }
+
+  if (kind === 'r1') {
+    const ch = drawFromDeck('m1_r1', () => poolArr());
+    const o = sh(poolArr().filter(x => x[0] !== ch[0])).slice(0, 3).map(x => x[1]);
+    return {
+      pr: '',
+      big: ch[0],
+      opts: sh([ch[1], ...o]),
+      ans: ch[1],
+      say: ch[0]
+    };
+  }
+  if (kind === 'ls') {
+    const target = drawFromDeck('m1_ls', () => poolArr());
+    const distractors = sh(poolArr().filter(x => x[0] !== target[0])).slice(0, 3);
+    const ch = [target, ...distractors];
+    return {
+      pr: '',
+      big: '🔊',
+      opts: sh(ch.map(x => x[0])),
+      ans: target[0],
+      say: target[0],
+      hint: target[1]
+    };
+  }
+  const n = kind === 'rn' ? (Math.random() < 0.5 ? 2 : 3) : (+CFG.len3 || 5);
+  const ch = pick(n), ans = fmt(ch);
+  const jpStr = ch.map(x => x[0]).join('');
+  return {
+    pr: '',
+    big: jpStr,
+    opts: sh([ans, ...distract(ch)]),
+    ans,
+    say: jpStr
+  };
+}
+
+const QUESTION_VEG_PAIRS = [
+  ['🍅', '🥬'],
+  ['🥬', '🥕'],
+  ['🍅', '🥦'],
+  ['🌽', '🍆'],
+  ['🎃', '🥒'],
+  ['🍠', '🫑']
+];
+const OPT_VEG_ICONS = ['🍅', '🥬', '🥕', '🥦', '🌽', '🍆', '🥒', '🍠'];
+
+const MINI_DAIKON_SVG = `<svg viewBox="0 0 120 120" class="w-5 h-5 sm:w-6 sm:h-6 shrink-0 drop-shadow-sm"><g transform="translate(60,62) rotate(35) scale(0.95)"><path d="M-12,-34 L-20,-62 L-11,-65 L-4,-36 Z" fill="#8bc353" stroke="#3c3c3c" stroke-width="5" stroke-linejoin="round"/><path d="M2,-36 L14,-64 L23,-59 L9,-33 Z" fill="#8bc353" stroke="#3c3c3c" stroke-width="5" stroke-linejoin="round"/><path d="M-18,-30 C-16,-45 -10,-58 -6,-67 L3,-63 C-2,-52 -6,-40 -8,-29 Z" fill="#a3d96c" stroke="#3c3c3c" stroke-width="5" stroke-linejoin="round"/><path d="M-6,-32 C-2,-46 5,-58 11,-66 L20,-60 C13,-50 6,-39 2,-30 Z" fill="#a3d96c" stroke="#3c3c3c" stroke-width="5" stroke-linejoin="round"/><path d="M5,-28 C12,-39 20,-48 28,-54 L34,-45 C25,-38 17,-30 11,-22 Z" fill="#a3d96c" stroke="#3c3c3c" stroke-width="5" stroke-linejoin="round"/><path d="M-21,-24 C-12,-33 12,-33 21,-24 C27,-12 22,16 6,44 C2,51 -1,56 -4,59 C-7,62 -10,59 -8,54 C-6,49 -9,43 -14,32 C-24,10 -27,-12 -21,-24 Z" fill="#ffffff" stroke="#3c3c3c" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-19,-18 C-10,-26 10,-26 19,-18 C21,-10 20,-2 18,4 Q0,10 -18,4 C-20,-2 -21,-10 -19,-18 Z" fill="#e5f9d0"/></g></svg>`;
+
+function say(t) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = 'ja-JP';
+    u.rate = +CFG.rate || 0.75;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const v = voices.find(v => v.lang && v.lang.startsWith('ja'));
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function sayBubble(t, dur = 1.4) {
+  bub = { t, l: dur };
+}
+
+function addFloatingText(txt, x, y, col = '#ffd93d') {
+  floatingTexts.push({ txt, x, y, vy: -65, l: 1.1, col });
+}
+
+function showWalkPlaceholderQuiz() {
+  $('p').classList.remove('hidden');
+  $('quizBody').classList.remove('hidden');
+  $('endBanner').classList.add('hidden');
+  // Cả Màn 1 và Màn 2: Lược bỏ hoàn toàn phần tiêu đề và nghĩa/hướng dẫn trong khung câu hỏi
+  if ($('quizTopRow')) $('quizTopRow').classList.add('hidden');
+  if ($('quizKeyHint')) $('quizKeyHint').classList.add('hidden');
+  $('pr').classList.add('hidden');
+  $('wordMeaning').classList.add('hidden');
+  $('big').textContent = '・・・';
+  $('sp').classList.add('hidden');
+  const box = $('opts');
+  box.innerHTML = '';
+  for (let idx = 0; idx < 4; idx++) {
+    const b = document.createElement('button');
+    b.disabled = true;
+    b.className = 'q-block-btn bg-white rounded-2xl py-1.5 sm:py-2 px-3 font-black text-sm sm:text-lg flex items-center justify-between gap-2 opacity-60';
+    b.innerHTML = `
+      <span class="inline-flex items-center justify-center w-6 h-6 text-xs rounded-lg bg-white border-2 border-[#1e293b] text-[#1e293b]">
+        ${idx + 1}
+      </span>
+      <span class="jp-text flex-1 text-center tracking-wide text-slate-400">...</span>
+    `;
+    box.appendChild(b);
+  }
+  syncStageSizeAndHiDPI();
+}
+
+function start() {
+  ensureAudio();
+  playMarioSfx('jump');
+  ev = [];
+  let k = 0;
+  m2Decks = { w1: [], w2: [], w3: [] };
+
+  if (CFG.stageMode === 2) {
+    const thiefTypes = ['goomba_thief', 'mole_thief', 'crow_thief'];
+    for (const [s, kind, n] of [
+      [1, 'm2_read_syllable', +CFG.m2w1 || 15],
+      [2, 'm2_read_word', +CFG.m2w2 || 15],
+      [3, 'm2_listen_word', +CFG.m2w3 || 15]
+    ]) {
+      for (let j = 0; j < n; j++) {
+        ev.push({
+          x: 520,
+          s,
+          kind,
+          thiefType: thiefTypes[(k + j) % thiefTypes.length],
+          done: false
+        });
+        k++;
+      }
+    }
+    m2ThiefX = 760;
+    m2ThiefFly = 0;
+    m2StolenAnim = 0;
+    m2Projectile = null;
+  } else {
+    const obsTypes = ['pipe', 'goomba', 'koopa', 'pipe', 'goomba', 'brick'];
+    for (const [s, kind, n] of [
+      [1, 'r1', +CFG.c1 || 10],
+      [2, 'rn', +CFG.c2a || 8],
+      [2, 'ls', +CFG.c2b || 8],
+      [3, 'r5', +CFG.c3 || 6]
+    ]) {
+      for (let j = 0; j < n; j++) {
+        ev.push({
+          x: 420 + k * 460,
+          s,
+          kind,
+          obsType: obsTypes[k % obsTypes.length],
+          done: false
+        });
+        k++;
+      }
+    }
+    mx = 420 + k * 460 + 360;
+  }
+
+  i = 0;
+  cam = 0;
+  mode = 'walk';
+  lives = +CFG.lives || 3;
+  anim = 0;
+  hit = 0;
+  score = 0;
+  coins = 0;
+  sp = [];
+  floatingTexts = [];
+
+  document.body.classList.add('is-playing');
+  $('ov').classList.add('hidden');
+  $('st').classList.add('hidden');
+  $('stageWrap').classList.remove('hidden');
+  $('homeBtn').classList.remove('hidden');
+  showWalkPlaceholderQuiz();
+  syncStageSizeAndHiDPI();
+  running = true;
+
+  const info = CHAR_INFO[CFG.char] || CHAR_INFO.chiikawa;
+  sayBubble(info.startQuotes[Math.floor(Math.random() * info.startQuotes.length)], 1.8);
+}
+
+$('homeBtn').onclick = () => {
+  running = false;
+  mode = 'idle';
+  document.body.classList.remove('is-playing');
+  $('stageWrap').classList.add('hidden');
+  $('p').classList.add('hidden');
+  $('st').classList.add('hidden');
+  $('ov').classList.remove('hidden');
+  $('homeBtn').classList.add('hidden');
+  renderCharacterPreviews();
+};
+
+$('btnReplaySame').onclick = () => start();
+$('btnSwitchStage').onclick = () => {
+  selectStageMode(CFG.stageMode === 1 ? 2 : 1);
+  start();
+};
+$('btnBackMenu').onclick = () => $('homeBtn').onclick();
+
+$('sfxBtn').onclick = () => {
+  CFG.sfx = !CFG.sfx;
+  savec();
+  $('sfxIcon').textContent = CFG.sfx ? '🔊' : '🔇';
+  if (CFG.sfx) playMarioSfx('select');
+};
+
+if ($('fsBtn')) {
+  $('fsBtn').onclick = () => {
+    const docEl = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      return;
+    }
+    const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+    if (req) {
+      Promise.resolve(req.call(docEl)).catch(() => {
+        try {
+          const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+          window.open(URL.createObjectURL(blob), '_blank');
+        } catch (e) {}
+      });
+    }
+  };
+}
+
+/* ============================================================================================
+   7. HIỂN THỊ CÂU HỎI & XỬ LÝ TRẢ LỜI TRẮC NGHIỆM
+   ============================================================================================ */
+function ask() {
+  const e = ev[i];
+  cur = mk(e.kind);
+
+  $('p').classList.remove('hidden');
+  $('quizBody').classList.remove('hidden');
+  $('endBanner').classList.add('hidden');
+
+  $('big').textContent = cur.big;
+  $('big').onclick = () => {
+    if (cur && cur.say) say(cur.say);
+  };
+
+  const pair = QUESTION_VEG_PAIRS[i % QUESTION_VEG_PAIRS.length];
+  $('vegLeft').textContent = pair[0];
+  $('vegRight').textContent = pair[1];
+
+  // Cả Màn 1 và Màn 2: Lược bỏ hoàn toàn tiêu đề và nghĩa/hướng dẫn trong khung câu hỏi, chỉ để lại câu hỏi và đáp án
+  if ($('quizTopRow')) $('quizTopRow').classList.add('hidden');
+  if ($('quizKeyHint')) $('quizKeyHint').classList.add('hidden');
+  $('pr').classList.add('hidden');
+  $('wordMeaning').classList.add('hidden');
+
+  if (cur.big === '🔊' && cur.say) {
+    $('sp').classList.remove('hidden');
+    $('sp').onclick = () => say(cur.say);
+    setTimeout(() => say(cur.say), 80);
+  } else {
+    $('sp').classList.add('hidden');
+  }
+
+  const box = $('opts');
+  box.innerHTML = '';
+  cur.opts.forEach((op, idx) => {
+    const b = document.createElement('button');
+    b.className = 'q-block-btn bg-white rounded-2xl py-1.5 sm:py-2 px-3 font-black text-sm sm:text-lg flex items-center justify-between gap-2';
+    const vegIcon = OPT_VEG_ICONS[(i + idx) % OPT_VEG_ICONS.length];
+    b.innerHTML = `
+      <span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-lg bg-white border-2 border-[#1e293b] text-[#1e293b]">
+        ${idx + 1} ${vegIcon}
+      </span>
+      <span class="jp-text flex-1 text-center tracking-wide text-[#1e293b]">${op}</span>
+    `;
+    b.onclick = () => {
+      b.blur();
+      choose(op, b);
+    };
+    box.appendChild(b);
+  });
+  syncStageSizeAndHiDPI();
+}
+
+function spawnSparkles(x, y, col = '#fde047', count = 16) {
+  for (let k = 0; k < count; k++) {
+    const ang = (Math.PI * 2 * k) / count + Math.random() * 0.3;
+    const spd = 65 + Math.random() * 125;
+    sp.push({
+      x,
+      y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 40,
+      l: 0.55 + Math.random() * 0.35,
+      col
+    });
+  }
+}
+
+function choose(op, btn) {
+  if (mode !== 'quiz') return;
+  const info = CHAR_INFO[CFG.char] || CHAR_INFO.chiikawa;
+
+  if (op === cur.ans) {
+    btn.classList.add('ok');
+    document.querySelectorAll('#opts button').forEach(b => (b.disabled = true));
+    playMarioSfx('coin');
+    playMarioSfx('kick');
+    if (cur.say) say(cur.say);
+
+    const pts = CFG.stageMode === 2 ? 150 : 100;
+    score += pts;
+    coins += 1;
+    sayBubble(info.okQuotes[Math.floor(Math.random() * info.okQuotes.length)], 1.3);
+
+    if (CFG.stageMode === 2) {
+      m2Projectile = { x: 280, y: GY - 34, targetX: m2ThiefX };
+      m2ThiefFly = 0.01;
+      spawnSparkles(m2ThiefX, GY - 28, '#4ade80', 18);
+      addFloatingText(`+${pts} 🍅 どろぼう退散!`, m2ThiefX - 40, GY - 65, '#4ade80');
+    } else {
+      const worldX = ev[i].x - 65;
+      const screenX = worldX - cam;
+      spawnSparkles(screenX, GY - 24, '#fde047', 18);
+      addFloatingText(`+${pts} 🪙 大根GET!`, screenX - 20, GY - 60, '#fde047');
+    }
+
+    setTimeout(() => {
+      mode = 'anim';
+      anim = 0;
+    }, 240);
+  } else {
+    btn.classList.add('bad');
+    btn.disabled = true;
+    playMarioSfx('bad');
+    lives--;
+    hit = 0.7;
+    sayBubble(info.badQuotes[Math.floor(Math.random() * info.badQuotes.length)], 1.4);
+
+    if (CFG.stageMode === 2) {
+      m2StolenAnim = 0.85;
+      addFloatingText('-1 ❤️ 畑が危ない!', 140, GY - 85, '#f87171');
+    } else {
+      addFloatingText('-1 ❤️ ざんねん!', PX, GY - 75, '#f87171');
+    }
+
+    if (lives <= 0) {
+      setTimeout(() => end(false), 450);
+    }
+  }
+}
+
+window.addEventListener('keydown', e => {
+  if (mode === 'quiz' && ['1', '2', '3', '4'].includes(e.key)) {
+    const idx = +e.key - 1;
+    const btns = document.querySelectorAll('#opts button');
+    if (btns[idx] && !btns[idx].disabled) btns[idx].click();
+  }
+});
+
+function fireConfetti() {
+  if (typeof window.confetti === 'function') {
+    try {
+      window.confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+    } catch (e) {}
+  }
+}
+
+function end(win) {
+  mode = win ? 'win' : 'over';
+  anim = 0;
+
+  $('p').classList.remove('hidden');
+  $('quizBody').classList.add('hidden');
+  $('endBanner').classList.remove('hidden');
+  $('endBanner').classList.add('flex');
+
+  const charName = (CHAR_INFO[CFG.char] || CHAR_INFO.chiikawa).name;
+  if (win) {
+    playMarioSfx('win');
+    fireConfetti();
+    coins += 10;
+    score += 1000;
+    $('endBadge').textContent = '🌺 SHISA LÁI XE ĐẾN THU MUA CÀ CHUA & CỦ CẢI!';
+    $('endBadge').className = 'px-3 py-0.5 rounded-full bg-yellow-400 border-2 border-[#2b1810] text-[#2b1810] font-black text-xs sm:text-sm shadow';
+    $('endTitle').textContent = `🎉 Hoàn thành xuất sắc cùng ${charName}! (Điểm: ${score} • 🪙 ${coins})`;
+    $('endDesc').textContent = CFG.stageMode === 2
+      ? `Bạn đã trả lời đúng toàn bộ ${ev.length} câu hỏi và bảo vệ khu vườn thành công! Shisa (シーサー) đã chạy xe tải đến thu mua cà chua 🍅 và củ cải trắng 大根 từ vườn của bạn!`
+      : `Bạn đã vượt qua ${ev.length} thử thách nhổ củ cải trắng! Shisa (シーサー) đã chạy xe tải đến tận vườn thu mua toàn bộ cà chua 🍅 và củ cải trắng 大根 của bạn!`;
+  } else {
+    $('endBadge').textContent = '💔 HẾT LƯỢT TIM BẢO VỆ VƯỜN';
+    $('endBadge').className = 'px-3 py-0.5 rounded-full bg-rose-500 border-2 border-[#2b1810] text-white font-black text-xs sm:text-sm shadow';
+    $('endTitle').textContent = `😢 Đừng bỏ cuộc nhé! Hãy thử lại cùng ${charName}!`;
+    $('endDesc').textContent = `Bạn đã hoàn thành ${i}/${ev.length} câu hỏi (Điểm: ${score}). Hãy bấm "Chơi lại màn này" để tiếp tục bảo vệ vườn rau và đón xe thu mua của Shisa nhé!`;
+  }
+
+  $('btnSwitchStage').innerHTML = CFG.stageMode === 1
+    ? '🍅 Chuyển sang Màn 2 (Bảo vệ vườn rau)'
+    : '🥕 Chuyển sang Màn 1 (Nhổ củ cải)';
+
+  syncStageSizeAndHiDPI();
+}

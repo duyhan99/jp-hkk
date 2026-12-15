@@ -1,0 +1,156 @@
+:root {
+  --font-main: "Nunito", "Be Vietnam Pro", "M PLUS Rounded 1c", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+  --font-jp: "M PLUS Rounded 1c", "Noto Sans JP", "Nunito", "Be Vietnam Pro", sans-serif;
+  --font-manga: "Dela Gothic One", "M PLUS Rounded 1c", "Noto Sans JP", sans-serif;
+  --ink: #1e293b;
+}
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: var(--font-main);
+  color: var(--ink);
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(rgba(148, 163, 184, 0.16) 1.2px, transparent 1.2px),
+    linear-gradient(180deg, #fff1f2 0%, #fffbeb 50%, #f0f9ff 100%);
+  background-size: 20px 20px, 100% 100%;
+}
+
+/* Khung viền truyện tranh rõ nét, sạch sẽ, dễ nhìn */
+.mario-frame {
+  border: 3px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink), 0 12px 24px rgba(30, 41, 59, 0.12);
+  position: relative;
+}
+.mario-card {
+  background-color: #ffffff;
+  border: 3px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink), 0 10px 20px rgba(30, 41, 59, 0.1);
+}
+.mario-btn {
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3.5px 0 var(--ink);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+  cursor: pointer;
+  position: relative;
+}
+.mario-btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow: 0 4.5px 0 var(--ink);
+}
+.mario-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* Ô hiển thị câu hỏi trung tâm rõ ràng, nổi bật */
+.manga-burst-box {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef08a 100%);
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink), inset 0 0 0 2px #ffffff;
+  position: relative;
+}
+
+/* Nút đáp án thống nhất 1 tone màu trắng tinh khiết, không hiển thị màu vàng gợi ý */
+.q-block-btn {
+  background: #ffffff;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3.5px 0 var(--ink);
+  color: var(--ink);
+  position: relative;
+  min-height: 42px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+@media (min-width: 640px) {
+  .q-block-btn {
+    min-height: 46px;
+  }
+}
+.q-block-btn:hover:not(:disabled),
+.q-block-btn:focus:not(:disabled) {
+  background: #ffffff;
+  transform: translateY(-1.5px);
+  box-shadow: 0 5px 0 var(--ink);
+}
+.q-block-btn:active:not(:disabled) {
+  background: #ffffff;
+  transform: translateY(2px);
+  box-shadow: 0 1.5px 0 var(--ink);
+}
+.q-block-btn.ok {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%) !important;
+  color: #fff !important;
+  border-color: var(--ink) !important;
+  box-shadow: 0 3px 0 var(--ink) !important;
+}
+.q-block-btn.bad {
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%) !important;
+  color: #fff !important;
+  border-color: var(--ink) !important;
+  opacity: 0.78;
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink) !important;
+}
+
+/* Thẻ chọn nhân vật & chọn màn chơi cân đối, dễ thao tác */
+.char-card, .mode-card {
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  transition: all 0.14s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.char-card:hover, .mode-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--ink);
+}
+.char-card.selected {
+  border-color: #e11d48;
+  box-shadow: 0 0 0 3px #fda4af, 0 5px 0 #9f1239;
+  transform: translateY(-2px);
+}
+.mode-card.selected {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px #7dd3fc, 0 5px 0 #0369a1;
+  transform: translateY(-2px);
+}
+
+.jp-text {
+  font-family: var(--font-jp);
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+.animate-float {
+  animation: floatSlow 2.4s ease-in-out infinite;
+}
+
+/* Khung Canvas luôn giữ chuẩn tỷ lệ 880:400 (11:5), tự động co giãn vừa khít chiều cao màn hình mà không cần cuộn */
+.stage-box {
+  width: 100%;
+  max-width: min(100%, max(260px, calc((100vh - 285px) * 2.2)));
+  max-width: min(100%, max(260px, calc((100dvh - 285px) * 2.2)));
+  aspect-ratio: 880 / 400;
+  height: auto;
+  margin: 0 auto;
+}
+body.is-playing {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  justify-content: center;
+}

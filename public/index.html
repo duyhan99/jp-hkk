@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>だいこん Hiragana – Super Chiikawa, Calcifer & Shisa Manga Edition</title>
+<!-- Google Fonts hỗ trợ đầy đủ Tiếng Việt & Tiếng Nhật phong cách Manga -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@800;900&family=Nunito:wght@700;800;900&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tailwind.css">
+<link rel="stylesheet" href="css/style.css">
+<!-- Canvas Confetti cho hiệu ứng pháo hoa chiến thắng -->
+<script src="vendor/confetti.browser.js" defer></script>
+</head>
+<body class="w-full min-h-screen min-h-[100dvh] px-2 sm:px-4 py-1.5 sm:py-2 flex flex-col items-center justify-start sm:justify-center">
+
+  <div id="appShell" class="w-full max-w-[920px] mx-auto flex flex-col gap-1.5 sm:gap-2">
+    <!-- THANH HEADER GỌN GÀNG, DỄ NHÌN TRÊN MỌI THIẾT BỊ & GOOGLE SITES -->
+    <header id="topHdr" class="shrink-0 flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-2xl bg-gradient-to-r from-[#ff477e] via-[#ff6b4a] to-[#f59e0b] mario-frame text-white">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border-2 border-[#1e293b] flex items-center justify-center shadow-sm p-1 shrink-0" title="Củ cải Daikon & Vườn rau">
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <g transform="translate(60,62) rotate(40) scale(0.95)">
+              <path d="M-12,-34 L-20,-62 L-11,-65 L-4,-36 Z" fill="#8bc353" stroke="#1e293b" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M2,-36 L14,-64 L23,-59 L9,-33 Z" fill="#8bc353" stroke="#1e293b" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M-18,-30 C-16,-45 -10,-58 -6,-67 L3,-63 C-2,-52 -6,-40 -8,-29 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M-6,-32 C-2,-46 5,-58 11,-66 L20,-60 C13,-50 6,-39 2,-30 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M5,-28 C12,-39 20,-48 28,-54 L34,-45 C25,-38 17,-30 11,-22 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="5" stroke-linejoin="round"/>
+              <clipPath id="radClipHdr">
+                <path d="M-21,-24 C-12,-33 12,-33 21,-24 C27,-12 22,16 6,44 C2,51 -1,56 -4,59 C-7,62 -10,59 -8,54 C-6,49 -9,43 -14,32 C-24,10 -27,-12 -21,-24 Z"/>
+              </clipPath>
+              <g clip-path="url(#radClipHdr)">
+                <rect x="-35" y="-40" width="70" height="110" fill="#ffffff"/>
+                <path d="M-32,-8 Q0,2 32,-8 L32,-40 L-32,-40 Z" fill="#f1fce4"/>
+                <path d="M-32,-17 Q0,-8 32,-17 L32,-40 L-32,-40 Z" fill="#e5f9d0"/>
+              </g>
+              <path d="M-21,-24 C-12,-33 12,-33 21,-24 C27,-12 22,16 6,44 C2,51 -1,56 -4,59 C-7,62 -10,59 -8,54 C-6,49 -9,43 -14,32 C-24,10 -27,-12 -21,-24 Z" fill="none" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md bg-[#fef08a] text-[#1e293b] border border-[#1e293b] text-[10px] sm:text-xs font-black">
+              ひらがな GAME
+            </span>
+            <h1 class="text-sm sm:text-lg font-black tracking-tight text-white drop-shadow-[0_1.5px_0_rgba(30,41,59,0.85)] truncate">
+              だいこん HIRAGANA WORLD
+            </h1>
+          </div>
+          <p id="hdrSub" class="text-[11px] sm:text-xs font-bold text-white/95 leading-tight truncate mt-0.5">
+            Chiikawa & Calcifer – Nhổ củ cải, Bảo vệ vườn rau & Bán cho Shisa!
+          </p>
+        </div>
+      </div>
+
+      <!-- Cụm nút điều khiển nhanh trên thanh Header -->
+      <div class="flex items-center gap-1.5 ml-auto flex-wrap">
+        <button id="homeBtn" class="hidden mario-btn bg-[#fef08a] text-[#1e293b] px-2.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1" title="Về màn hình mở đầu">
+          🏠 <span>Màn hình chính</span>
+        </button>
+
+        <div class="flex items-center bg-[#1e293b]/85 p-0.5 rounded-xl border-2 border-[#1e293b]" title="Đổi nhân vật nhanh">
+          <button data-char-quick="hachiware" class="quick-char-btn px-2 py-1 rounded-lg text-xs font-black transition flex items-center gap-1 hover:bg-white/20">
+            <span>🐱</span><span class="hidden lg:inline">Hachiware</span>
+          </button>
+          <button data-char-quick="chiikawa" class="quick-char-btn px-2 py-1 rounded-lg text-xs font-black transition flex items-center gap-1 hover:bg-white/20">
+            <span>🐹</span><span class="hidden lg:inline">Chiikawa</span>
+          </button>
+          <button data-char-quick="usagi" class="quick-char-btn px-2 py-1 rounded-lg text-xs font-black transition flex items-center gap-1 hover:bg-white/20">
+            <span>🐰</span><span class="hidden lg:inline">Usagi</span>
+          </button>
+          <button data-char-quick="calcifer" class="quick-char-btn px-2 py-1 rounded-lg text-xs font-black transition flex items-center gap-1 hover:bg-white/20">
+            <span>🔥</span><span class="hidden lg:inline">Calcifer</span>
+          </button>
+        </div>
+
+        <button id="sfxBtn" class="mario-btn bg-[#fef08a] text-[#1e293b] px-2.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1" title="Bật/Tắt âm thanh">
+          <span id="sfxIcon">🔊</span> <span class="hidden sm:inline">Âm thanh</span>
+        </button>
+
+        <button id="fsBtn" class="mario-btn bg-[#e0f2fe] text-[#1e293b] px-2.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1" title="Phóng to toàn màn hình (tiện lợi khi nhúng trên Google Sites)">
+          <span>⛶</span> <span class="hidden md:inline">Toàn màn hình</span>
+        </button>
+
+        <button id="topCfgBtn" class="mario-btn bg-white text-[#1e293b] px-2.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1">
+          ⚙️ <span class="hidden sm:inline">Cài đặt</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- GIAO DIỆN MỞ ĐẦU (#ov): THIẾT KẾ CÂN ĐỐI, RÕ RÀNG, DỄ NHÌN & DỄ THAO TÁC TRÊN ĐIỆN THOẠI, IPAD, MÁY TÍNH -->
+    <section id="ov" class="w-full rounded-2xl sm:rounded-3xl mario-card bg-[#fffdf9] p-3.5 sm:p-5 flex flex-col gap-3.5 sm:gap-4">
+      <!-- Tiêu đề mở đầu cân đối -->
+      <div class="text-center bg-gradient-to-r from-[#fff1f2] via-[#fef9c3] to-[#e0f2fe] border-2 border-[#1e293b] rounded-2xl px-3 py-2.5 sm:py-3">
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white text-[#e11d48] font-black text-[11px] sm:text-xs border-2 border-[#1e293b] shadow-xs">
+          <span>🌸 CHIIKAWA × CALCIFER × SHISA • HỌC HIRAGANA</span>
+        </div>
+        <h2 id="ovTitle" class="text-base sm:text-xl md:text-2xl font-black text-[#1e293b] leading-snug mt-1">
+          Chọn Nhân Vật & Màn Chơi Để Bắt Đầu!
+        </h2>
+        <p id="ovDesc" class="text-xs sm:text-sm text-slate-700 max-w-2xl mx-auto leading-relaxed mt-0.5 font-bold">
+          Vượt qua các câu hỏi Hiragana để chăm sóc vườn rau củ — cuối màn chơi <b class="text-[#d97706]">Shisa (シーサー)</b> sẽ lái xe tải đến thu mua cà chua và củ cải trắng!
+        </p>
+      </div>
+
+      <!-- BƯỚC 1: CHỌN NHÂN VẬT CHÍNH (4 THẺ CÂN ĐỐI, RÕ RÀNG) -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between flex-wrap gap-1 px-0.5">
+          <div class="flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-full bg-[#e11d48] text-white font-black text-xs flex items-center justify-center border-2 border-[#1e293b]">1</span>
+            <span class="text-xs sm:text-sm font-black text-[#1e293b]">
+              CHỌN NHÂN VẬT CỦA BẠN:
+            </span>
+          </div>
+          <span class="text-[11px] sm:text-xs font-extrabold text-slate-600">
+            Chạm vào thẻ để đổi nhân vật
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+          <!-- 1. HACHIWARE -->
+          <div data-char="hachiware" class="char-card rounded-2xl bg-gradient-to-b from-[#f0f9ff] to-[#e0f2fe] p-2.5 sm:p-3 text-[#1e293b] flex flex-col items-center text-center gap-1.5">
+            <span class="char-badge text-[10px] font-black px-2.5 py-0.5 rounded-full bg-sky-600 text-white border border-[#1e293b]">
+              Bạn thân 📷
+            </span>
+            <div class="w-16 h-14 sm:w-20 sm:h-16 bg-white/80 rounded-xl border border-sky-200 flex items-center justify-center p-1">
+              <canvas id="pre_hachiware" width="100" height="92" class="w-full h-full object-contain animate-float"></canvas>
+            </div>
+            <div>
+              <div class="font-black text-sm sm:text-base text-slate-900 leading-tight">Hachiware</div>
+              <div class="text-[11px] sm:text-xs font-bold text-sky-800 mt-0.5">ハチワレ</div>
+            </div>
+          </div>
+
+          <!-- 2. CHIIKAWA (MẶC ĐỊNH) -->
+          <div data-char="chiikawa" class="char-card selected rounded-2xl bg-gradient-to-b from-[#fff1f2] to-[#ffe4e6] p-2.5 sm:p-3 text-[#1e293b] flex flex-col items-center text-center gap-1.5">
+            <span class="char-badge text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#e11d48] text-white border border-[#1e293b]">
+              ✓ Đang chọn
+            </span>
+            <div class="w-16 h-14 sm:w-20 sm:h-16 bg-white/80 rounded-xl border border-pink-200 flex items-center justify-center p-1">
+              <canvas id="pre_chiikawa" width="100" height="92" class="w-full h-full object-contain animate-float"></canvas>
+            </div>
+            <div>
+              <div class="font-black text-sm sm:text-base text-slate-900 leading-tight">Chiikawa</div>
+              <div class="text-[11px] sm:text-xs font-bold text-rose-800 mt-0.5">ちいかわ</div>
+            </div>
+          </div>
+
+          <!-- 3. USAGI -->
+          <div data-char="usagi" class="char-card rounded-2xl bg-gradient-to-b from-[#fefce8] to-[#fef08a] p-2.5 sm:p-3 text-[#1e293b] flex flex-col items-center text-center gap-1.5">
+            <span class="char-badge text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-600 text-white border border-[#1e293b]">
+              Năng động ⚡
+            </span>
+            <div class="w-16 h-14 sm:w-20 sm:h-16 bg-white/80 rounded-xl border border-amber-200 flex items-center justify-center p-1">
+              <canvas id="pre_usagi" width="100" height="92" class="w-full h-full object-contain animate-float"></canvas>
+            </div>
+            <div>
+              <div class="font-black text-sm sm:text-base text-slate-900 leading-tight">Usagi</div>
+              <div class="text-[11px] sm:text-xs font-bold text-amber-900 mt-0.5">うさぎ</div>
+            </div>
+          </div>
+
+          <!-- 4. CALCIFER -->
+          <div data-char="calcifer" class="char-card rounded-2xl bg-gradient-to-b from-[#fff7ed] to-[#fed7aa] p-2.5 sm:p-3 text-[#1e293b] flex flex-col items-center text-center gap-1.5">
+            <span class="char-badge text-[10px] font-black px-2.5 py-0.5 rounded-full bg-orange-600 text-white border border-[#1e293b]">
+              Tinh linh lửa 🔥
+            </span>
+            <div class="w-16 h-14 sm:w-20 sm:h-16 bg-white/80 rounded-xl border border-orange-200 flex items-center justify-center p-1">
+              <canvas id="pre_calcifer" width="100" height="92" class="w-full h-full object-contain animate-float"></canvas>
+            </div>
+            <div>
+              <div class="font-black text-sm sm:text-base text-slate-900 leading-tight">Calcifer</div>
+              <div class="text-[11px] sm:text-xs font-bold text-orange-900 mt-0.5">カルシファー</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 2: CHỌN MÀN CHƠI (2 THẺ LỚN CÂN ĐỐI, DỄ ĐỌC) -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-1.5 px-0.5">
+          <span class="w-6 h-6 rounded-full bg-[#0284c7] text-white font-black text-xs flex items-center justify-center border-2 border-[#1e293b]">2</span>
+          <span class="text-xs sm:text-sm font-black text-[#1e293b]">
+            CHỌN CHẾ ĐỘ MÀN CHƠI:
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- MÀN 1: 46 CHỮ CÁI CƠ BẢN -->
+          <div data-stage-mode="1" class="mode-card selected rounded-2xl bg-gradient-to-br from-[#f0fdf4] to-[#dcfce7] p-3 sm:p-3.5 text-[#1e293b] flex items-center gap-3">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border-2 border-[#1e293b] flex items-center justify-center p-1.5 shadow-xs shrink-0">
+              <svg viewBox="0 0 120 120" class="w-full h-full">
+                <g transform="translate(60,62) rotate(38) scale(0.96)">
+                  <path d="M-12,-34 L-20,-62 L-11,-65 L-4,-36 Z" fill="#8bc353" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                  <path d="M2,-36 L14,-64 L23,-59 L9,-33 Z" fill="#8bc353" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                  <path d="M-18,-30 C-16,-45 -10,-58 -6,-67 L3,-63 C-2,-52 -6,-40 -8,-29 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                  <path d="M-6,-32 C-2,-46 5,-58 11,-66 L20,-60 C13,-50 6,-39 2,-30 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                  <path d="M5,-28 C12,-39 20,-48 28,-54 L34,-45 C25,-38 17,-30 11,-22 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                  <path d="M-21,-24 C-12,-33 12,-33 21,-24 C27,-12 22,16 6,44 C2,51 -1,56 -4,59 C-7,62 -10,59 -8,54 C-6,49 -9,43 -14,32 C-24,10 -27,-12 -21,-24 Z" fill="#ffffff" stroke="#1e293b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M-19,-18 C-10,-26 10,-26 19,-18 C21,-10 20,-2 18,4 Q0,10 -18,4 C-20,-2 -21,-10 -19,-18 Z" fill="#e5f9d0"/>
+                </g>
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-700 text-white">MÀN 1 • CƠ BẢN</span>
+                <span class="text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-white text-emerald-900 border border-emerald-400">46 chữ (あ〜ん)</span>
+              </div>
+              <div class="font-black text-sm sm:text-base text-slate-900 mt-1">
+                Nhổ Củ Cải & Bán Cho Shisa
+              </div>
+              <p class="text-xs font-semibold text-slate-700 leading-snug mt-0.5">
+                Đọc chữ đơn, ghép cụm chữ & nghe âm thanh để nhổ củ cải trắng.
+              </p>
+            </div>
+          </div>
+
+          <!-- MÀN 2: BẢO VỆ VƯỜN RAU -->
+          <div data-stage-mode="2" class="mode-card rounded-2xl bg-gradient-to-br from-[#fff1f2] to-[#ffe4e6] p-3 sm:p-3.5 text-[#1e293b] flex items-center gap-3">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border-2 border-[#1e293b] flex items-center justify-center p-1 shadow-xs shrink-0 overflow-hidden">
+              <img id="mode2HatakeIcon" alt="Vườn rau" class="w-full h-full object-contain">
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full bg-rose-700 text-white">MÀN 2 • 45 CÂU HỎI</span>
+                <span class="text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-white text-rose-900 border border-rose-400">Biến âm & Từ vựng</span>
+              </div>
+              <div class="font-black text-sm sm:text-base text-slate-900 mt-1">
+                Bảo Vệ Vườn Rau & Bán Cho Shisa
+              </div>
+              <p class="text-xs font-semibold text-slate-700 leading-snug mt-0.5">
+                Ôn tập Âm đục (゛゜), âm ghép (ゃゅょ), trường âm, âm ngắt (っ) & ん.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HÀNG NÚT BẮT ĐẦU CHƠI & CÀI ĐẶT TO RÕ, DỄ BẤM -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3 pt-1">
+        <button id="go" class="mario-btn bg-gradient-to-b from-[#22c55e] to-[#16a34a] text-white font-black text-sm sm:text-base px-7 py-3 rounded-2xl tracking-wide flex items-center justify-center gap-2 w-full sm:w-auto min-h-[48px]">
+          <span>▶ BẮT ĐẦU MÀN 1: NHỔ CỦ CẢI & BÁN CHO SHISA</span>
+        </button>
+        <button id="cfgbtn" class="mario-btn bg-[#fef08a] text-[#1e293b] font-black text-xs sm:text-sm px-5 py-3 rounded-2xl flex items-center justify-center gap-1.5 w-full sm:w-auto min-h-[48px]">
+          <span>⚙️ Tùy chỉnh câu hỏi Màn 1 & Màn 2</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- KHUNG SÂN KHẤU GAME CANVAS (TỶ LỆ CHUẨN 880:400, KHÔNG BIẾN DẠNG CHIỀU CAO) -->
+    <div id="stageWrap" class="hidden relative w-full flex items-center justify-center">
+      <div id="stageBox" class="stage-box relative rounded-2xl sm:rounded-3xl overflow-hidden mario-frame bg-[#5c94fc]">
+        <canvas id="cv" width="880" height="400" class="w-full h-full block"></canvas>
+      </div>
+    </div>
+
+    <!-- KHUNG CÂU HỎI & ĐÁP ÁN KHI CHƠI (#p): CÂN ĐỐI, VỪA KHÍT MÀN HÌNH KHÔNG CẦN CUỘN -->
+    <div id="p" class="hidden shrink-0 w-full mario-card rounded-2xl sm:rounded-3xl px-3 py-2 sm:px-5 sm:py-2.5 relative">
+      <div id="quizBody" class="flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2">
+        <!-- Hàng tiêu đề câu hỏi + Nghĩa từ vựng (ẩn ở Màn 1 để chỉ hiển thị câu hỏi và đáp án) -->
+        <div id="quizTopRow" class="flex flex-wrap items-center justify-center gap-1.5">
+          <span id="pr" class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-slate-100 border-2 border-[#1e293b] text-[#be123c] text-xs sm:text-sm font-black leading-snug">
+            ❓ Chữ Hiragana này đọc là gì?
+          </span>
+          <span id="wordMeaning" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#fef08a] border-2 border-[#1e293b] text-[#1e293b] text-[11px] sm:text-xs font-black leading-snug">
+            📘 Nghĩa: ...
+          </span>
+        </div>
+
+        <!-- Khung hiển thị câu hỏi chữ Hiragana lớn ở giữa -->
+        <div class="flex items-center justify-center gap-2.5 sm:gap-3.5">
+          <div class="flex items-center gap-1 bg-[#f0fdf4] border-2 border-[#1e293b] px-2 py-1 rounded-2xl shadow-xs animate-float">
+            <span id="vegLeft" class="text-lg sm:text-xl leading-none flex items-center justify-center">🍅</span>
+            <svg viewBox="0 0 120 120" class="w-5 h-5 sm:w-6 sm:h-6 shrink-0">
+              <g transform="translate(60,62) rotate(-25) scale(0.95)">
+                <path d="M-12,-34 L-20,-62 L-11,-65 L-4,-36 Z" fill="#8bc353" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M2,-36 L14,-64 L23,-59 L9,-33 Z" fill="#8bc353" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M-18,-30 C-16,-45 -10,-58 -6,-67 L3,-63 C-2,-52 -6,-40 -8,-29 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M-6,-32 C-2,-46 5,-58 11,-66 L20,-60 C13,-50 6,-39 2,-30 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M5,-28 C12,-39 20,-48 28,-54 L34,-45 C25,-38 17,-30 11,-22 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M-21,-24 C-12,-33 12,-33 21,-24 C27,-12 22,16 6,44 C2,51 -1,56 -4,59 C-7,62 -10,59 -8,54 C-6,49 -9,43 -14,32 C-24,10 -27,-12 -21,-24 Z" fill="#ffffff" stroke="#1e293b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M-19,-18 C-10,-26 10,-26 19,-18 C21,-10 20,-2 18,4 Q0,10 -18,4 C-20,-2 -21,-10 -19,-18 Z" fill="#e5f9d0"/>
+              </g>
+            </svg>
+          </div>
+
+          <div id="big" class="jp-text manga-burst-box min-w-[120px] sm:min-w-[175px] text-2xl sm:text-3xl md:text-4xl font-black tracking-wider text-[#1e293b] px-5 py-1.5 sm:px-7 sm:py-2 rounded-2xl leading-none flex items-center justify-center cursor-pointer select-none" title="Bấm để nghe phát âm">
+            あ
+          </div>
+
+          <button id="sp" class="hidden mario-btn bg-[#38bdf8] text-[#1e293b] px-3 py-1.5 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-1 shrink-0">
+            🔊 Nghe
+          </button>
+
+          <div class="flex items-center gap-1 bg-[#fff1f2] border-2 border-[#1e293b] px-2 py-1 rounded-2xl shadow-xs animate-float" style="animation-delay: 0.4s">
+            <svg viewBox="0 0 120 120" class="w-5 h-5 sm:w-6 sm:h-6 shrink-0">
+              <g transform="translate(60,62) rotate(30) scale(0.95)">
+                <path d="M-12,-34 L-20,-62 L-11,-65 L-4,-36 Z" fill="#8bc353" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M2,-36 L14,-64 L23,-59 L9,-33 Z" fill="#8bc353" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M-18,-30 C-16,-45 -10,-58 -6,-67 L3,-63 C-2,-52 -6,-40 -8,-29 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M-6,-32 C-2,-46 5,-58 11,-66 L20,-60 C13,-50 6,-39 2,-30 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M5,-28 C12,-39 20,-48 28,-54 L34,-45 C25,-38 17,-30 11,-22 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M-21,-24 C-12,-33 12,-33 21,-24 C27,-12 22,16 6,44 C2,51 -1,56 -4,59 C-7,62 -10,59 -8,54 C-6,49 -9,43 -14,32 C-24,10 -27,-12 -21,-24 Z" fill="#ffffff" stroke="#1e293b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M-19,-18 C-10,-26 10,-26 19,-18 C21,-10 20,-2 18,4 Q0,10 -18,4 C-20,-2 -21,-10 -19,-18 Z" fill="#e5f9d0"/>
+              </g>
+            </svg>
+            <span id="vegRight" class="text-lg sm:text-xl leading-none flex items-center justify-center">🥬</span>
+          </div>
+        </div>
+
+        <div id="quizKeyHint" class="text-[10px] sm:text-xs font-bold text-slate-600 leading-none">
+          Chạm vào đáp án đúng hoặc nhấn phím <kbd class="px-1 py-0.5 bg-[#fef08a] rounded border border-[#1e293b] text-[#1e293b] font-black">1</kbd> - <kbd class="px-1 py-0.5 bg-[#fef08a] rounded border border-[#1e293b] text-[#1e293b] font-black">4</kbd> trên bàn phím
+        </div>
+
+        <!-- 4 Ô đáp án to rõ, dễ thao tác -->
+        <div id="opts" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 w-full"></div>
+      </div>
+
+      <!-- BẢNG TỔNG KẾT CHIẾN THẮNG CUỐI MÀN -->
+      <div id="endBanner" class="hidden flex-col items-center justify-between gap-2.5 text-center py-2">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <span id="endBadge" class="px-3.5 py-1 rounded-full bg-[#fef08a] border-2 border-[#1e293b] text-[#1e293b] font-black text-xs sm:text-sm">
+            🌺 SHISA ĐẾN THU MUA CÀ CHUA & CỦ CẢI!
+          </span>
+          <h3 id="endTitle" class="text-base sm:text-lg font-black text-[#e11d48]">
+            🎉 Chúc mừng chiến thắng!
+          </h3>
+        </div>
+        <p id="endDesc" class="text-xs sm:text-sm font-bold text-slate-700 max-w-2xl">
+          Shisa đã lái xe tải đến thu mua toàn bộ cà chua 🍅 và củ cải trắng 大根 từ khu vườn lớn của bạn!
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mt-1">
+          <button id="btnReplaySame" class="mario-btn bg-gradient-to-b from-[#22c55e] to-[#16a34a] text-white font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl flex items-center gap-1.5">
+            🔄 Chơi lại màn này
+          </button>
+          <button id="btnSwitchStage" class="mario-btn bg-gradient-to-b from-[#fb7185] to-[#e11d48] text-white font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl flex items-center gap-1.5">
+            🍅 Chuyển sang Màn 2
+          </button>
+          <button id="btnBackMenu" class="mario-btn bg-[#fef08a] text-[#1e293b] font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl flex items-center gap-1.5">
+            🏠 Về màn hình mở đầu
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CÀI ĐẶT NỘI DUNG (2 TAB MÀN 1 & MÀN 2 - HIỂN THỊ CÂN ĐỐI TRÊN MỌI MÀN HÌNH) -->
+  <div id="st" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs p-2 sm:p-4 flex items-center justify-center">
+    <div class="w-full max-w-3xl max-h-[92dvh] rounded-2xl sm:rounded-3xl mario-frame bg-[#1e1b2e] text-white p-3.5 sm:p-5 flex flex-col justify-between gap-3 overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between border-b border-white/20 pb-2.5 gap-2 shrink-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="tabCfg1" class="px-3.5 py-1.5 rounded-xl font-black text-xs border-2 border-white bg-[#e11d48] text-white flex items-center gap-1.5">
+            <span>🥕 Cài đặt Màn 1 (46 chữ)</span>
+          </button>
+          <button id="tabCfg2" class="px-3.5 py-1.5 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80">
+            🍅 Cài đặt Màn 2 (Biến âm • 45 câu)
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="cfgMsg" class="text-xs font-bold text-amber-300"></span>
+          <button id="closeCfgX" class="mario-btn bg-rose-500 text-white px-3 py-1 rounded-xl text-xs font-black">✕ Đóng</button>
+        </div>
+      </div>
+
+      <!-- NỘI DUNG TAB CÀI ĐẶT MÀN 1 -->
+      <div id="cfgPanel1" class="flex-1 min-h-0 flex flex-col justify-between gap-2.5">
+        <div id="nums" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 text-xs shrink-0"></div>
+
+        <div class="flex-1 min-h-0 flex flex-col justify-center">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <p class="text-xs font-bold text-pink-200">
+              Chọn các chữ Hiragana muốn ôn ở Màn 1 (tối thiểu 6 chữ):
+            </p>
+            <div class="flex gap-1.5">
+              <button id="all" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-black border border-white/40">Chọn hết (46)</button>
+              <button id="none" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-black border border-white/40">Bỏ hết</button>
+              <button id="rst" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#1e293b] text-xs font-black border border-white/40">Mặc định</button>
+            </div>
+          </div>
+          <div id="grid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5 w-full"></div>
+        </div>
+      </div>
+
+      <!-- NỘI DUNG TAB CÀI ĐẶT MÀN 2 -->
+      <div id="cfgPanel2" class="hidden flex-1 min-h-0 flex flex-col justify-around gap-3 py-1">
+        <div class="bg-white/10 border border-white/20 rounded-2xl p-3.5">
+          <h3 class="text-xs sm:text-sm font-black text-yellow-300 mb-2.5">
+            🍅 Chọn các nhóm âm tiết muốn ôn tập trong Màn 2 (Bảo vệ vườn rau lớn):
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
+              <input type="checkbox" id="chk_daku" class="w-4 h-4 accent-pink-500" checked>
+              <div>
+                <div class="font-black text-white">1. Âm đục & Bán đục (゛ / ゜)</div>
+                <div class="text-[11px] text-pink-200">が・ざ・だ・ば・ぱ (ga, za, da, ba, pa...)</div>
+              </div>
+            </label>
+            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
+              <input type="checkbox" id="chk_yoon" class="w-4 h-4 accent-pink-500" checked>
+              <div>
+                <div class="font-black text-white">2. Âm ghép (ゃ・ゅ・ょ nhỏ)</div>
+                <div class="text-[11px] text-pink-200">きゃ・しゃ・ちゃ・にゃ・ひゃ・みゃ・りゃ...</div>
+              </div>
+            </label>
+            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
+              <input type="checkbox" id="chk_choon" class="w-4 h-4 accent-pink-500" checked>
+              <div>
+                <div class="font-black text-white">3. Trường âm (Kéo dài nguyên âm)</div>
+                <div class="text-[11px] text-pink-200">おかあさん, せんせい, くうき, おにいさん, ひこうき...</div>
+              </div>
+            </label>
+            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
+              <input type="checkbox" id="chk_sokuon" class="w-4 h-4 accent-pink-500" checked>
+              <div>
+                <div class="font-black text-white">4. Âm ngắt (っ nhỏ) & Âm mũi (ん)</div>
+                <div class="text-[11px] text-pink-200">きって, ざっし, がっこう, しんぶん, えんぴつ, りんご...</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
+            <span class="font-bold text-pink-100">Đợt 1 (Đọc âm đục/ghép):</span>
+            <input type="number" id="n_m2w1" min="2" max="60" value="15" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
+          </label>
+          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
+            <span class="font-bold text-pink-100">Đợt 2 (Trường âm/っ/ん):</span>
+            <input type="number" id="n_m2w2" min="2" max="60" value="15" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
+          </label>
+          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
+            <span class="font-bold text-pink-100">Đợt 3 (Nghe chọn từ):</span>
+            <input type="number" id="n_m2w3" min="2" max="60" value="15" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
+          </label>
+        </div>
+      </div>
+
+      <div class="flex justify-center pt-1 shrink-0">
+        <button id="save" class="mario-btn bg-gradient-to-b from-[#22c55e] to-[#16a34a] text-white font-black text-xs sm:text-sm px-6 py-2.5 rounded-xl w-full sm:w-auto">
+          💾 Lưu cài đặt & Quay lại
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script src="js/assets.js"></script>
+<script src="js/config.js"></script>
+<script src="js/data/hiragana.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/draw/veggies.js"></script>
+<script src="js/draw/scenery.js"></script>
+<script src="js/draw/characters.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/draw/stage.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
