@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>だいこん Hiragana – Super Chiikawa, Calcifer & Shisa Manga Edition</title>
+<title>だいこん Kana – Học Hiragana & Katakana cùng Chiikawa, Calcifer & Shisa</title>
 <!-- Google Fonts hỗ trợ đầy đủ Tiếng Việt & Tiếng Nhật phong cách Manga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,10 +41,10 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="px-2 py-0.5 rounded-md bg-[#fef08a] text-[#1e293b] border border-[#1e293b] text-[10px] sm:text-xs font-black">
+            <span id="hdrBadge" class="px-2 py-0.5 rounded-md bg-[#fef08a] text-[#1e293b] border border-[#1e293b] text-[10px] sm:text-xs font-black">
               ひらがな GAME
             </span>
-            <h1 class="text-sm sm:text-lg font-black tracking-tight text-white drop-shadow-[0_1.5px_0_rgba(30,41,59,0.85)] truncate">
+            <h1 class="text-sm sm:text-lg font-black tracking-tight text-white drop-shadow-[0_1.5px_0_rgba(30,41,59,0.85)] truncate" id="hdrTitle">
               だいこん HIRAGANA WORLD
             </h1>
           </div>
@@ -94,13 +94,13 @@
       <!-- Tiêu đề mở đầu cân đối -->
       <div class="text-center bg-gradient-to-r from-[#fff1f2] via-[#fef9c3] to-[#e0f2fe] border-2 border-[#1e293b] rounded-2xl px-3 py-2.5 sm:py-3">
         <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white text-[#e11d48] font-black text-[11px] sm:text-xs border-2 border-[#1e293b] shadow-xs">
-          <span>🌸 CHIIKAWA × CALCIFER × SHISA • HỌC HIRAGANA</span>
+          <span>🌸 CHIIKAWA × CALCIFER × SHISA • HỌC <span id="ovScriptTag">HIRAGANA</span></span>
         </div>
         <h2 id="ovTitle" class="text-base sm:text-xl md:text-2xl font-black text-[#1e293b] leading-snug mt-1">
           Chọn Nhân Vật & Màn Chơi Để Bắt Đầu!
         </h2>
         <p id="ovDesc" class="text-xs sm:text-sm text-slate-700 max-w-2xl mx-auto leading-relaxed mt-0.5 font-bold">
-          Vượt qua các câu hỏi Hiragana để chăm sóc vườn rau củ — cuối màn chơi <b class="text-[#d97706]">Shisa (シーサー)</b> sẽ lái xe tải đến thu mua cà chua và củ cải trắng!
+          Vượt qua các câu hỏi <span id="ovScriptName">Hiragana</span> để chăm sóc vườn rau củ — cuối màn chơi <b class="text-[#d97706]">Shisa (シーサー)</b> sẽ lái xe tải đến thu mua cà chua và củ cải trắng!
         </p>
       </div>
 
@@ -205,7 +205,7 @@
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-700 text-white">MÀN 1 • CƠ BẢN</span>
-                <span class="text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-white text-emerald-900 border border-emerald-400">46 chữ (あ〜ん)</span>
+                <span class="text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-white text-emerald-900 border border-emerald-400" id="m1CountBadge">46 chữ (あ〜ん)</span>
               </div>
               <div class="font-black text-sm sm:text-base text-slate-900 mt-1">
                 Nhổ Củ Cải & Bán Cho Shisa
@@ -230,9 +230,33 @@
                 Bảo Vệ Vườn Rau & Bán Cho Shisa
               </div>
               <p class="text-xs font-semibold text-slate-700 leading-snug mt-0.5">
-                Ôn tập Âm đục (゛゜), âm ghép (ゃゅょ), trường âm, âm ngắt (っ) & ん.
+                <span id="m2Desc">Ôn tập Âm đục (゛゜), âm ghép (ゃゅょ), trường âm, âm ngắt (っ) & ん.</span>
               </p>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 3: CHỌN BẢNG CHỮ (HIRAGANA / KATAKANA / TRỘN) -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-1.5 px-0.5">
+          <span class="w-6 h-6 rounded-full bg-[#7c3aed] text-white font-black text-xs flex items-center justify-center border-2 border-[#1e293b]">3</span>
+          <span class="text-xs sm:text-sm font-black text-[#1e293b]">
+            CHỌN BẢNG CHỮ:
+          </span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+          <div data-script="hira" class="script-card rounded-2xl bg-gradient-to-b from-[#fff1f2] to-[#ffe4e6] p-2 sm:p-2.5 text-center">
+            <div class="jp-text font-black text-xl sm:text-2xl leading-none">あいう</div>
+            <div class="font-black text-xs sm:text-sm mt-1">Hiragana</div>
+          </div>
+          <div data-script="kata" class="script-card rounded-2xl bg-gradient-to-b from-[#f5f3ff] to-[#ede9fe] p-2 sm:p-2.5 text-center">
+            <div class="jp-text font-black text-xl sm:text-2xl leading-none">アイウ</div>
+            <div class="font-black text-xs sm:text-sm mt-1">Katakana</div>
+          </div>
+          <div data-script="mix" class="script-card rounded-2xl bg-gradient-to-b from-[#fefce8] to-[#fef08a] p-2 sm:p-2.5 text-center">
+            <div class="jp-text font-black text-xl sm:text-2xl leading-none">あ＋ア</div>
+            <div class="font-black text-xs sm:text-sm mt-1">Trộn cả hai</div>
           </div>
         </div>
       </div>
@@ -351,7 +375,7 @@
       <div class="flex flex-wrap items-center justify-between border-b border-white/20 pb-2.5 gap-2 shrink-0">
         <div class="flex items-center gap-2 flex-wrap">
           <button id="tabCfg1" class="px-3.5 py-1.5 rounded-xl font-black text-xs border-2 border-white bg-[#e11d48] text-white flex items-center gap-1.5">
-            <span>🥕 Cài đặt Màn 1 (46 chữ)</span>
+            <span id="tabCfg1Label">🥕 Cài đặt Màn 1 (46 chữ)</span>
           </button>
           <button id="tabCfg2" class="px-3.5 py-1.5 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80">
             🍅 Cài đặt Màn 2 (Biến âm • 45 câu)
@@ -370,7 +394,7 @@
         <div class="flex-1 min-h-0 flex flex-col justify-center">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <p class="text-xs font-bold text-pink-200">
-              Chọn các chữ Hiragana muốn ôn ở Màn 1 (tối thiểu 6 chữ):
+              Chọn các chữ <span id="gridScriptName">Hiragana</span> muốn ôn ở Màn 1 (tối thiểu 6 chữ):
             </p>
             <div class="flex gap-1.5">
               <button id="all" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-black border border-white/40">Chọn hết (46)</button>
@@ -393,28 +417,28 @@
               <input type="checkbox" id="chk_daku" class="w-4 h-4 accent-pink-500" checked>
               <div>
                 <div class="font-black text-white">1. Âm đục & Bán đục (゛ / ゜)</div>
-                <div class="text-[11px] text-pink-200">が・ざ・だ・ば・ぱ (ga, za, da, ba, pa...)</div>
+                <div class="text-[11px] text-pink-200">が・ざ・だ・ば・ぱ / ガ・ザ・ダ・バ・パ</div>
               </div>
             </label>
             <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
               <input type="checkbox" id="chk_yoon" class="w-4 h-4 accent-pink-500" checked>
               <div>
                 <div class="font-black text-white">2. Âm ghép (ゃ・ゅ・ょ nhỏ)</div>
-                <div class="text-[11px] text-pink-200">きゃ・しゃ・ちゃ・にゃ・ひゃ・みゃ・りゃ...</div>
+                <div class="text-[11px] text-pink-200">きゃ・しゃ・ちゃ / キャ・シャ・ジュース</div>
               </div>
             </label>
             <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
               <input type="checkbox" id="chk_choon" class="w-4 h-4 accent-pink-500" checked>
               <div>
                 <div class="font-black text-white">3. Trường âm (Kéo dài nguyên âm)</div>
-                <div class="text-[11px] text-pink-200">おかあさん, せんせい, くうき, おにいさん, ひこうき...</div>
+                <div class="text-[11px] text-pink-200">おかあさん, せんせい / コーヒー, ケーキ, スーパー (ー)</div>
               </div>
             </label>
             <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
               <input type="checkbox" id="chk_sokuon" class="w-4 h-4 accent-pink-500" checked>
               <div>
                 <div class="font-black text-white">4. Âm ngắt (っ nhỏ) & Âm mũi (ん)</div>
-                <div class="text-[11px] text-pink-200">きって, ざっし, がっこう, しんぶん, えんぴつ, りんご...</div>
+                <div class="text-[11px] text-pink-200">きって, しんぶん / ベッド, サッカー, パン, ペンギン</div>
               </div>
             </label>
           </div>
@@ -447,6 +471,7 @@
 <script src="js/assets.js"></script>
 <script src="js/config.js"></script>
 <script src="js/data/hiragana.js"></script>
+<script src="js/data/katakana.js"></script>
 <script src="js/core.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/draw/veggies.js"></script>

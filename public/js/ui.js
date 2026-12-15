@@ -65,10 +65,10 @@ function selectCharacter(charKey) {
   sayBubble(info.startQuotes[0], 1.3);
 }
 
-function selectStageMode(stageNum) {
+function selectStageMode(stageNum, silent) {
   CFG.stageMode = +stageNum;
   savec();
-  playMarioSfx('select');
+  if (!silent) playMarioSfx('select');
 
   document.querySelectorAll('[data-stage-mode]').forEach(el => {
     el.classList.toggle('selected', +el.getAttribute('data-stage-mode') === CFG.stageMode);
@@ -80,9 +80,39 @@ function selectStageMode(stageNum) {
     $('hdrSub').textContent = `Màn 2 (${totalM2} câu): Bảo vệ vườn cà chua & củ cải, cuối màn Shisa đến thu mua!`;
   } else {
     $('go').innerHTML = '<span>▶ BẮT ĐẦU MÀN 1: NHỔ CỦ CẢI & BÁN CHO SHISA</span>';
-    $('hdrSub').textContent = 'Màn 1: Nhổ củ cải trắng (46 chữ Hiragana) & Bán nông sản cho Shisa!';
+    $('hdrSub').textContent = `Màn 1: Nhổ củ cải trắng (46 chữ ${SCRIPT_INFO[curScript()].short}) & Bán nông sản cho Shisa!`;
   }
 }
+
+// Chọn bảng chữ: 'hira' | 'kata' | 'mix'
+function selectScript(script, silent) {
+  if (!SCRIPT_INFO[script]) script = 'hira';
+  CFG.script = script;
+  savec();
+  if (!silent) playMarioSfx('select');
+
+  document.querySelectorAll('[data-script]').forEach(el => {
+    el.classList.toggle('selected', el.getAttribute('data-script') === script);
+  });
+
+  const info = SCRIPT_INFO[script];
+  const titles = { hira: 'HIRAGANA', kata: 'KATAKANA', mix: 'KANA' };
+  $('hdrBadge').textContent = `${info.jp} GAME`;
+  $('hdrTitle').textContent = `だいこん ${titles[script]} WORLD`;
+  $('ovScriptTag').textContent = info.short.toUpperCase();
+  $('ovScriptName').textContent = info.short;
+  $('m1CountBadge').textContent = { hira: '46 chữ (あ〜ん)', kata: '46 chữ (ア〜ン)', mix: '46 chữ (あ〜ん・ア〜ン)' }[script];
+  $('m2Desc').textContent = script === 'hira'
+    ? 'Ôn tập Âm đục (゛゜), âm ghép (ゃゅょ), trường âm, âm ngắt (っ) & ん.'
+    : script === 'kata'
+      ? 'Âm đục (゛゜), âm ghép (ャュョ), trường âm ー, âm ngắt (ッ) & ン qua từ ngoại lai.'
+      : 'Biến âm & từ vựng trộn cả Hiragana và Katakana (ー, ッ, ン...).';
+  selectStageMode(CFG.stageMode || 1, true);
+}
+
+document.querySelectorAll('[data-script]').forEach(el => {
+  el.addEventListener('click', () => selectScript(el.getAttribute('data-script')));
+});
 
 document.querySelectorAll('[data-char]').forEach(el => {
   el.addEventListener('click', () => selectCharacter(el.getAttribute('data-char')));

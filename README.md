@@ -1,0 +1,60 @@
+# だいこん Kana World
+
+Game học **Hiragana & Katakana** (Chiikawa, Calcifer & Shisa). Đây là bản tách file từ app nhúng trên Google Sites, thêm chế độ Katakana.
+
+## Cấu trúc
+
+```
+public/                  ← toàn bộ website (deploy thư mục này)
+  index.html             ← giao diện
+  css/style.css          ← CSS riêng của game
+  css/tailwind.css       ← CSS Tailwind ĐÃ BUILD (sinh tự động, đừng sửa tay)
+  assets/*.webp          ← ảnh Calcifer, Shisa, vườn rau
+  vendor/                ← thư viện confetti (copy từ node_modules)
+  js/
+    config.js            ← cài đặt mặc định, lời thoại nhân vật
+    data/hiragana.js     ← 46 chữ + âm đục/ghép + từ vựng Hiragana
+    data/katakana.js     ← Katakana, cặp chữ dễ nhầm, từ ngoại lai
+    core.js              ← canvas, trạng thái game, lưu localStorage
+    audio.js             ← âm thanh 8-bit
+    draw/*.js            ← vẽ rau củ, phong cảnh, nhân vật, sân khấu
+    ui.js                ← chọn nhân vật / màn / bảng chữ
+    quiz.js              ← tạo câu hỏi, xử lý trả lời
+    settings.js          ← bảng cài đặt
+    main.js              ← vòng lặp game
+src/tailwind.css         ← file nguồn Tailwind
+```
+
+Các file JS là script thường (không phải module) nạp theo thứ tự trong `index.html`, nên chúng dùng chung biến toàn cục.
+
+## Chạy trên máy
+
+```bash
+npm install
+npm run build      # build Tailwind CSS + copy confetti
+npm run dev        # mở http://localhost:5173
+```
+
+Thêm class Tailwind mới vào HTML/JS thì chạy lại `npm run build:css` (hoặc `npm run watch:css` khi đang sửa).
+
+## Thêm nội dung
+
+- **Từ vựng Katakana**: thêm object `{ jp, romaji, mean, wrongR, wrongJ }` vào `K_CHOON_WORDS`, `K_SOKUON_HATSUON_WORDS` hoặc `K_DAKU_YOON_WORDS` trong `public/js/data/katakana.js`. `wrongR` là 3 cách đọc sai, `wrongJ` là 3 cách viết sai (dùng cho dạng nghe).
+- **Cặp chữ dễ nhầm**: sửa `KATA_CONFUSE` (theo romaji).
+- Trường âm ー ghi romaji bằng nguyên âm đôi: コーヒー = `koohii`.
+
+## Deploy lên Cloudflare Pages
+
+1. Đẩy repo này lên GitHub.
+2. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → chọn repo.
+3. Cấu hình build:
+   - Framework preset: **None**
+   - Build command: `npm run build`
+   - Build output directory: `public`
+4. **Save and Deploy**. Mỗi lần push lên `main` sẽ tự deploy; nhánh khác có link xem thử riêng.
+
+Vẫn có thể giữ Google Sites: Insert → Embed → **By URL** → dán link `https://<tên>.pages.dev`.
+
+## Lưu ý
+
+Nhân vật Chiikawa/Calcifer và chướng ngại vật kiểu Mario là tài sản trí tuệ của bên khác. Dùng cá nhân/lớp học thì ổn, nhưng nếu public rộng hoặc thương mại hóa nên thay bằng nhân vật tự thiết kế.

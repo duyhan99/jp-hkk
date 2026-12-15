@@ -28,7 +28,10 @@ function buildSettingsUI() {
   const grid = $('grid');
   grid.innerHTML = '';
   const activeSet = new Set(CFG.pool && CFG.pool.length >= 6 ? CFG.pool : H.map((_, idx) => idx));
+  const scr = curScript();
+  $('gridScriptName').textContent = SCRIPT_INFO[scr].short;
   H.forEach(([jp, ro], idx) => {
+    const label = scr === 'kata' ? toKata(jp) : scr === 'mix' ? `${jp}${toKata(jp)}` : jp;
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.idx = idx;
@@ -41,7 +44,7 @@ function buildSettingsUI() {
       }`;
     };
     setBtnStyle(activeSet.has(idx));
-    b.innerHTML = `<span class="jp-text text-xs sm:text-sm">${jp}</span><span class="text-[9px] opacity-80">${ro}</span>`;
+    b.innerHTML = `<span class="jp-text text-xs sm:text-sm">${label}</span><span class="text-[9px] opacity-80">${ro}</span>`;
     b.onclick = () => setBtnStyle(b.dataset.on !== '1');
     grid.appendChild(b);
   });
@@ -98,7 +101,7 @@ $('none').onclick = () => {
 };
 
 $('rst').onclick = () => {
-  CFG = Object.assign({}, DEFAULT, { char: CFG.char, stageMode: CFG.stageMode });
+  CFG = Object.assign({}, DEFAULT, { char: CFG.char, stageMode: CFG.stageMode, script: CFG.script });
   savec();
   buildSettingsUI();
   $('cfgMsg').textContent = 'Đã khôi phục mặc định!';
@@ -110,7 +113,7 @@ $('save').onclick = () => {
     if (b.dataset.on === '1') sel.push(+b.dataset.idx);
   });
   if (sel.length < 6) {
-    $('cfgMsg').textContent = '⚠️ Vui lòng chọn ít nhất 6 chữ Hiragana!';
+    $('cfgMsg').textContent = '⚠️ Vui lòng chọn ít nhất 6 chữ cái!';
     return;
   }
   NUM_FIELDS.forEach(([k, , min, max]) => {

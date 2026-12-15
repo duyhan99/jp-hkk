@@ -31,14 +31,55 @@ function drawFromDeck(deckKey, buildPoolFn) {
   return m2Decks[deckKey].pop();
 }
 
+/* ---- Bảng chữ: 'hira' | 'kata' | 'mix' ---- */
+const SCRIPT_INFO = {
+  hira: { short: 'Hiragana', jp: 'ひらがな', sample: 'あ' },
+  kata: { short: 'Katakana', jp: 'カタカナ', sample: 'ア' },
+  mix: { short: 'Hiragana + Katakana', jp: 'ひら＋カタ', sample: 'あア' }
+};
+const curScript = () => (SCRIPT_INFO[CFG.script] ? CFG.script : 'hira');
+// Chọn bảng chữ cho 1 câu hỏi (chế độ Trộn: ngẫu nhiên từng câu)
+const pickScript = () => {
+  const s = curScript();
+  return s === 'mix' ? (Math.random() < 0.5 ? 'hira' : 'kata') : s;
+};
+const inScript = (str, s) => (s === 'kata' ? toKata(str) : str);
+
+// Đáp án nhiễu cho 1 chữ: ở Katakana ưu tiên các chữ dễ nhầm (シ/ツ, ソ/ン, ク/ケ...)
+function confusableFirst(target, s, n) {
+  const P = poolArr().filter(x => x[0] !== target[0]);
+  let picked = [];
+  if (s === 'kata' && KATA_CONFUSE[target[1]]) {
+    const want = sh(KATA_CONFUSE[target[1]]).slice(0, 2);
+    picked = H.filter(x => want.includes(x[1]));
+  }
+  const rest = sh(P.filter(x => !picked.includes(x)));
+  return [...picked, ...rest].slice(0, n);
+}
+
+// Danh sách từ vựng Màn 2 theo bảng chữ đang chọn
+function m2Words(group) {
+  const s = curScript();
+  const lists = {
+    dy: [DAKU_YOON_WORDS, K_DAKU_YOON_WORDS],
+    choon: [CHOON_WORDS, K_CHOON_WORDS],
+    soku: [SOKUON_HATSUON_WORDS, K_SOKUON_HATSUON_WORDS]
+  }[group];
+  if (s === 'hira') return lists[0];
+  if (s === 'kata') return lists[1];
+  return [...lists[0], ...lists[1]];
+}
+
 function mk(kind) {
+  const S = pickScript();
+
   if (kind === 'm2_read_syllable') {
     const item = drawFromDeck('w1', () => {
       let pool = [];
       if (CFG.m2_daku) pool.push(...DAKU_POOL.map(x => ({ type: 'syl', data: x })));
       if (CFG.m2_yoon) pool.push(...YOON_POOL.map(x => ({ type: 'syl', data: x })));
       if (CFG.m2_daku || CFG.m2_yoon) {
-        pool.push(...DAKU_YOON_WORDS.map(w => ({ type: 'word', data: w })));
+        pool.push(...m2Words('dy').map(w => ({ type: 'word', data: w })));
       }
       if (pool.length === 0) pool = [...DAKU_POOL, ...YOON_POOL].map(x => ({ type: 'syl', data: x }));
       return pool;
@@ -46,98 +87,64 @@ function mk(kind) {
 
     if (item.type === 'word') {
       const w = item.data;
-      return {
-        pr: '',
-        big: w.jp,
-        opts: sh([w.romaji, ...w.wrongR]),
-        ans: w.romaji,
-        say: w.jp
-      };
+      return { pr: '', big: w.jp, opts: sh([w.romaji, ...w.wrongR]), ans: w.romaji, say: w.jp };
     }
 
     const s = item.data;
-    return {
-      pr: '',
-      big: s[0],
-      opts: sh([s[1], ...s[2]]),
-      ans: s[1],
-      say: s[0]
-    };
+    const jp = inScript(s[0], S);
+    return { pr: '', big: jp, opts: sh([s[1], ...s[2]]), ans: s[1], say: jp };
   }
 
   if (kind === 'm2_read_word') {
     const w = drawFromDeck('w2', () => {
       let pool = [];
-      if (CFG.m2_choon) pool.push(...CHOON_WORDS);
-      if (CFG.m2_sokuon) pool.push(...SOKUON_HATSUON_WORDS);
-      if (pool.length === 0) pool = [...CHOON_WORDS, ...SOKUON_HATSUON_WORDS];
+      if (CFG.m2_choon) pool.push(...m2Words('choon'));
+      if (CFG.m2_sokuon) pool.push(...m2Words('soku'));
+      if (pool.length === 0) pool = [...m2Words('choon'), ...m2Words('soku')];
       return pool;
     });
-    return {
-      pr: '',
-      big: w.jp,
-      opts: sh([w.romaji, ...w.wrongR]),
-      ans: w.romaji,
-      say: w.jp
-    };
+    return { pr: '', big: w.jp, opts: sh([w.romaji, ...w.wrongR]), ans: w.romaji, say: w.jp };
   }
 
   if (kind === 'm2_listen_word') {
     const item = drawFromDeck('w3', () => {
       let pool = [];
-      if (CFG.m2_choon) pool.push(...CHOON_WORDS.map(w => ({ type: 'word', data: w })));
-      if (CFG.m2_sokuon) pool.push(...SOKUON_HATSUON_WORDS.map(w => ({ type: 'word', data: w })));
+      if (CFG.m2_choon) pool.push(...m2Words('choon').map(w => ({ type: 'word', data: w })));
+      if (CFG.m2_sokuon) pool.push(...m2Words('soku').map(w => ({ type: 'word', data: w })));
       if (CFG.m2_daku || CFG.m2_yoon) {
-        pool.push(...DAKU_YOON_WORDS.map(w => ({ type: 'word', data: w })));
+        pool.push(...m2Words('dy').map(w => ({ type: 'word', data: w })));
       }
-      if (pool.length === 0) pool = [...CHOON_WORDS, ...SOKUON_HATSUON_WORDS].map(w => ({ type: 'word', data: w }));
+      if (pool.length === 0) pool = [...m2Words('choon'), ...m2Words('soku')].map(w => ({ type: 'word', data: w }));
       return pool;
     });
 
     const w = item.data;
-    return {
-      pr: '',
-      big: '🔊',
-      opts: sh([w.jp, ...w.wrongJ]),
-      ans: w.jp,
-      say: w.jp
-    };
+    return { pr: '', big: '🔊', opts: sh([w.jp, ...w.wrongJ]), ans: w.jp, say: w.jp };
   }
 
   if (kind === 'r1') {
     const ch = drawFromDeck('m1_r1', () => poolArr());
-    const o = sh(poolArr().filter(x => x[0] !== ch[0])).slice(0, 3).map(x => x[1]);
-    return {
-      pr: '',
-      big: ch[0],
-      opts: sh([ch[1], ...o]),
-      ans: ch[1],
-      say: ch[0]
-    };
+    const o = confusableFirst(ch, S, 3).map(x => x[1]);
+    const jp = inScript(ch[0], S);
+    return { pr: '', big: jp, opts: sh([ch[1], ...o]), ans: ch[1], say: jp };
   }
   if (kind === 'ls') {
     const target = drawFromDeck('m1_ls', () => poolArr());
-    const distractors = sh(poolArr().filter(x => x[0] !== target[0])).slice(0, 3);
-    const ch = [target, ...distractors];
+    const ch = [target, ...confusableFirst(target, S, 3)];
+    const ans = inScript(target[0], S);
     return {
       pr: '',
       big: '🔊',
-      opts: sh(ch.map(x => x[0])),
-      ans: target[0],
-      say: target[0],
+      opts: sh(ch.map(x => inScript(x[0], S))),
+      ans,
+      say: ans,
       hint: target[1]
     };
   }
   const n = kind === 'rn' ? (Math.random() < 0.5 ? 2 : 3) : (+CFG.len3 || 5);
   const ch = pick(n), ans = fmt(ch);
-  const jpStr = ch.map(x => x[0]).join('');
-  return {
-    pr: '',
-    big: jpStr,
-    opts: sh([ans, ...distract(ch)]),
-    ans,
-    say: jpStr
-  };
+  const jpStr = inScript(ch.map(x => x[0]).join(''), S);
+  return { pr: '', big: jpStr, opts: sh([ans, ...distract(ch)]), ans, say: jpStr };
 }
 
 const QUESTION_VEG_PAIRS = [
@@ -315,8 +322,8 @@ if ($('fsBtn')) {
     if (req) {
       Promise.resolve(req.call(docEl)).catch(() => {
         try {
-          const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
-          window.open(URL.createObjectURL(blob), '_blank');
+          // Đang bị nhúng trong iframe không cho fullscreen: mở trang ở tab mới
+          window.open(location.href, '_blank');
         } catch (e) {}
       });
     }

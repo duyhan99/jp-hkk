@@ -9,7 +9,8 @@ const DEFAULT = {
   c2b: 8,
   c3: 6,
   len3: 5,
-  pool: null, // null = tất cả 46 chữ Hiragana
+  pool: null, // null = tất cả 46 chữ (chỉ số dùng chung cho Hiragana & Katakana)
+  script: 'hira', // 'hira' | 'kata' | 'mix' (Trộn Hiragana + Katakana)
   // Cài đặt Màn 2 (Tăng số lượng câu hỏi: 15 câu mỗi đợt = 45 câu mặc định!)
   stageMode: 1, // 1: Nhổ củ cải ra chợ | 2: Bảo vệ vườn cà chua & rau cải
   m2_daku: true,
@@ -28,7 +29,7 @@ const DEFAULT = {
 const STG_M1 = [
   'Màn 1 - Phần 1: Vườn Củ Cải Mùa Thu Hoạch (Đọc 1 chữ cái)',
   'Màn 1 - Phần 2: Xe Củ Cải Đi Chợ (Đọc cụm 2-3 chữ & Nghe âm)',
-  'Màn 1 - Phần 3: Gần Đến Chợ (Đọc đoạn 5 chữ cái Hiragana)'
+  'Màn 1 - Phần 3: Gần Đến Chợ (Đọc đoạn 5 chữ cái)'
 ];
 
 const STG_M2 = [
