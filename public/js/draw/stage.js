@@ -764,7 +764,7 @@ function drawHUD(ctx) {
   ctx.fillText(`${hearts}   🪙 ${coins}   ★ ${score}`, 22, 32);
 
   // Khung HUD tiến trình bên phải kiểu Manga Chapter Box
-  const curStageArr = CFG.stageMode === 2 ? STG_M2 : STG_M1;
+  const curStageArr = CFG.stageMode === 3 ? STG_M3 : CFG.stageMode === 2 ? STG_M2 : STG_M1;
   const curEv = ev[Math.min(i, Math.max(0, ev.length - 1))];
   const stgIdx = curEv ? curEv.s - 1 : 0;
   const stageTitle = curStageArr[stgIdx] || curStageArr[0];
@@ -806,7 +806,7 @@ function drawHUD(ctx) {
 
   // Bong bóng thoại nhân vật kiểu Manga (吹き出し) có đuôi nhọn và bóng đen đậm
   if (bub.l > 0 && bub.t) {
-    const bx = CFG.stageMode === 2 ? 262 : PX;
+    const bx = CFG.stageMode >= 2 ? 262 : PX;
     const by = GY - 96;
     ctx.font = '900 13.5px ' + FF;
     const bw = ctx.measureText(bub.t).width + 26;

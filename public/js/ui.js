@@ -75,13 +75,31 @@ function selectStageMode(stageNum, silent) {
   });
 
   const totalM2 = (+CFG.m2w1 || 15) + (+CFG.m2w2 || 15) + (+CFG.m2w3 || 15);
-  if (CFG.stageMode === 2) {
+  updateHeaderTitle();
+  const totalM3 = (+CFG.m3w1 || 10) + (+CFG.m3w2 || 10) + (+CFG.m3w3 || 10);
+  if (CFG.stageMode === 3) {
+    $('go').innerHTML = `<span>🏯 BẮT ĐẦU MÀN 3: KANJI N5 (${totalM3} CÂU)</span>`;
+    $('hdrSub').textContent = `Màn 3 (${totalM3} câu): Kanji N5 – nghĩa Hán Việt, cách đọc & nghe chọn chữ!`;
+  } else if (CFG.stageMode === 2) {
     $('go').innerHTML = `<span>🛡️ BẮT ĐẦU MÀN 2: BẢO VỆ VƯỜN RAU (${totalM2} CÂU)</span>`;
     $('hdrSub').textContent = `Màn 2 (${totalM2} câu): Bảo vệ vườn cà chua & củ cải, cuối màn Shisa đến thu mua!`;
   } else {
     $('go').innerHTML = '<span>▶ BẮT ĐẦU MÀN 1: NHỔ CỦ CẢI & BÁN CHO SHISA</span>';
     $('hdrSub').textContent = `Màn 1: Nhổ củ cải trắng (46 chữ ${SCRIPT_INFO[curScript()].short}) & Bán nông sản cho Shisa!`;
   }
+}
+
+// Tiêu đề header theo màn chơi & bảng chữ đang chọn
+function updateHeaderTitle() {
+  if (CFG.stageMode === 3) {
+    $('hdrBadge').textContent = '漢字 GAME';
+    $('hdrTitle').textContent = 'だいこん KANJI N5 WORLD';
+    return;
+  }
+  const script = curScript();
+  const titles = { hira: 'HIRAGANA', kata: 'KATAKANA', mix: 'KANA' };
+  $('hdrBadge').textContent = `${SCRIPT_INFO[script].jp} GAME`;
+  $('hdrTitle').textContent = `だいこん ${titles[script]} WORLD`;
 }
 
 // Chọn bảng chữ: 'hira' | 'kata' | 'mix'
@@ -96,9 +114,6 @@ function selectScript(script, silent) {
   });
 
   const info = SCRIPT_INFO[script];
-  const titles = { hira: 'HIRAGANA', kata: 'KATAKANA', mix: 'KANA' };
-  $('hdrBadge').textContent = `${info.jp} GAME`;
-  $('hdrTitle').textContent = `だいこん ${titles[script]} WORLD`;
   $('ovScriptTag').textContent = info.short.toUpperCase();
   $('ovScriptName').textContent = info.short;
   $('m1CountBadge').textContent = { hira: '46 chữ (あ〜ん)', kata: '46 chữ (ア〜ン)', mix: '46 chữ (あ〜ん・ア〜ン)' }[script];

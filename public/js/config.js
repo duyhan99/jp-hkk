@@ -20,6 +20,11 @@ const DEFAULT = {
   m2w1: 15,
   m2w2: 15,
   m2w3: 15,
+  // Cài đặt Màn 3 (Kanji N5)
+  m3_groups: ['num', 'time', 'ppl', 'act', 'nat', 'pos', 'body'],
+  m3w1: 10,
+  m3w2: 10,
+  m3w3: 10,
   // Chung
   rate: 0.75,
   char: 'chiikawa',
@@ -30,6 +35,12 @@ const STG_M1 = [
   'Màn 1 - Phần 1: Vườn Củ Cải Mùa Thu Hoạch (Đọc 1 chữ cái)',
   'Màn 1 - Phần 2: Xe Củ Cải Đi Chợ (Đọc cụm 2-3 chữ & Nghe âm)',
   'Màn 1 - Phần 3: Gần Đến Chợ (Đọc đoạn 5 chữ cái)'
+];
+
+const STG_M3 = [
+  'Màn 3 - Đợt 1: Kanji Nghĩa Là Gì? (Âm Hán Việt & nghĩa)',
+  'Màn 3 - Đợt 2: Đọc Từ Kanji (Chọn cách đọc đúng)',
+  'Màn 3 - Đợt 3: Nghe Chọn Kanji (Nghe phát âm, chọn chữ đúng)'
 ];
 
 const STG_M2 = [

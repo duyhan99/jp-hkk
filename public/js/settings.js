@@ -56,28 +56,44 @@ function buildSettingsUI() {
   $('n_m2w1').value = CFG.m2w1 || 15;
   $('n_m2w2').value = CFG.m2w2 || 15;
   $('n_m2w3').value = CFG.m2w3 || 15;
+
+  // Màn 3: nhóm Kanji N5
+  const gBox = $('m3Groups');
+  gBox.innerHTML = '';
+  const activeGroups = CFG.m3_groups && CFG.m3_groups.length ? CFG.m3_groups : Object.keys(KANJI_GROUPS);
+  Object.entries(KANJI_GROUPS).forEach(([g, label]) => {
+    const list = KANJI_N5.filter(k => k.g === g);
+    const lb = document.createElement('label');
+    lb.className = 'flex items-center gap-2.5 bg-white/10 p-2 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15';
+    lb.innerHTML = `
+      <input type="checkbox" data-kgroup="${g}" class="w-4 h-4 accent-pink-500 shrink-0" ${activeGroups.includes(g) ? 'checked' : ''}>
+      <div class="min-w-0">
+        <div class="font-black text-white">${label} <span class="text-pink-200 font-bold">(${list.length} chữ)</span></div>
+        <div class="jp-text text-[12px] text-pink-200 truncate">${list.map(k => k.k).join(' ')}</div>
+      </div>`;
+    gBox.appendChild(lb);
+  });
+  $('n_m3w1').value = CFG.m3w1 || 10;
+  $('n_m3w2').value = CFG.m3w2 || 10;
+  $('n_m3w3').value = CFG.m3w3 || 10;
 }
 
 function switchCfgTab(tabNum) {
-  if (tabNum === 2) {
-    $('cfgPanel1').classList.add('hidden');
-    $('cfgPanel2').classList.remove('hidden');
-    $('tabCfg2').className = 'px-3 py-1 rounded-xl font-black text-xs border-2 border-white bg-[#ff3b7f] text-white';
-    $('tabCfg1').className = 'px-3 py-1 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80 flex items-center gap-1.5';
-  } else {
-    $('cfgPanel2').classList.add('hidden');
-    $('cfgPanel1').classList.remove('hidden');
-    $('tabCfg1').className = 'px-3 py-1 rounded-xl font-black text-xs border-2 border-white bg-[#ff3b7f] text-white flex items-center gap-1.5';
-    $('tabCfg2').className = 'px-3 py-1 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80';
-  }
+  const ON = 'px-3 py-1 rounded-xl font-black text-xs border-2 border-white bg-[#ff3b7f] text-white flex items-center gap-1.5';
+  const OFF = 'px-3 py-1 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80 flex items-center gap-1.5';
+  [1, 2, 3].forEach(n => {
+    $(`cfgPanel${n}`).classList.toggle('hidden', n !== tabNum);
+    $(`tabCfg${n}`).className = n === tabNum ? ON : OFF;
+  });
 }
 
 $('tabCfg1').onclick = () => switchCfgTab(1);
 $('tabCfg2').onclick = () => switchCfgTab(2);
+$('tabCfg3').onclick = () => switchCfgTab(3);
 
 function openSettings() {
   buildSettingsUI();
-  switchCfgTab(CFG.stageMode === 2 ? 2 : 1);
+  switchCfgTab([1, 2, 3].includes(CFG.stageMode) ? CFG.stageMode : 1);
   $('cfgMsg').textContent = '';
   $('st').classList.remove('hidden');
 }
@@ -133,6 +149,12 @@ $('save').onclick = () => {
   CFG.m2w1 = Math.max(2, Math.min(60, parseInt($('n_m2w1').value, 10) || 15));
   CFG.m2w2 = Math.max(2, Math.min(60, parseInt($('n_m2w2').value, 10) || 15));
   CFG.m2w3 = Math.max(2, Math.min(60, parseInt($('n_m2w3').value, 10) || 15));
+
+  const groups = [...document.querySelectorAll('[data-kgroup]')].filter(x => x.checked).map(x => x.dataset.kgroup);
+  CFG.m3_groups = groups.length ? groups : Object.keys(KANJI_GROUPS);
+  CFG.m3w1 = Math.max(2, Math.min(60, parseInt($('n_m3w1').value, 10) || 10));
+  CFG.m3w2 = Math.max(2, Math.min(60, parseInt($('n_m3w2').value, 10) || 10));
+  CFG.m3w3 = Math.max(2, Math.min(60, parseInt($('n_m3w3').value, 10) || 10));
 
   savec();
   selectStageMode(CFG.stageMode);

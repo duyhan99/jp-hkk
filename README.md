@@ -1,6 +1,6 @@
 # だいこん Kana World
 
-Game học **Hiragana & Katakana** (Chiikawa, Calcifer & Shisa). Đây là bản tách file từ app nhúng trên Google Sites, thêm chế độ Katakana.
+Game học **Hiragana, Katakana & Kanji N5** (Chiikawa, Calcifer & Shisa). Đây là bản tách file từ app nhúng trên Google Sites, thêm chế độ Katakana.
 
 ## Cấu trúc
 
@@ -15,6 +15,7 @@ public/                  ← toàn bộ website (deploy thư mục này)
     config.js            ← cài đặt mặc định, lời thoại nhân vật
     data/hiragana.js     ← 46 chữ + âm đục/ghép + từ vựng Hiragana
     data/katakana.js     ← Katakana, cặp chữ dễ nhầm, từ ngoại lai
+    data/kanji-n5.js     ← 102 Kanji N5 (Hán Việt, nghĩa, On/Kun, từ ví dụ)
     core.js              ← canvas, trạng thái game, lưu localStorage
     audio.js             ← âm thanh 8-bit
     draw/*.js            ← vẽ rau củ, phong cảnh, nhân vật, sân khấu
@@ -37,10 +38,19 @@ npm run dev        # mở http://localhost:5173
 
 Thêm class Tailwind mới vào HTML/JS thì chạy lại `npm run build:css` (hoặc `npm run watch:css` khi đang sửa).
 
+## Các màn chơi
+
+| Màn | Nội dung |
+|---|---|
+| 1 | 46 chữ cái (Hiragana / Katakana / Trộn): đọc chữ, đọc cụm, nghe chọn chữ |
+| 2 | Âm đục, âm ghép, trường âm, っ/ッ, ん/ン qua từ vựng |
+| 3 | Kanji N5: Kanji → Hán Việt & nghĩa, đọc từ Kanji, nghe chọn Kanji |
+
 ## Thêm nội dung
 
 - **Từ vựng Katakana**: thêm object `{ jp, romaji, mean, wrongR, wrongJ }` vào `K_CHOON_WORDS`, `K_SOKUON_HATSUON_WORDS` hoặc `K_DAKU_YOON_WORDS` trong `public/js/data/katakana.js`. `wrongR` là 3 cách đọc sai, `wrongJ` là 3 cách viết sai (dùng cho dạng nghe).
 - **Cặp chữ dễ nhầm**: sửa `KATA_CONFUSE` (theo romaji).
+- **Kanji**: thêm object vào `KANJI_N5` trong `public/js/data/kanji-n5.js`. Từ ví dụ dạng `['学校', 'がっこう', 'trường học', ['がくこう', ...]]`, phần tử thứ 4 (không bắt buộc) là các cách đọc sai hay gặp, sẽ được ưu tiên làm đáp án nhiễu. Chữ trông giống nhau khai báo trong `KANJI_SIMILAR`. Muốn làm N4 có thể tạo file `kanji-n4.js` cùng cấu trúc.
 - Trường âm ー ghi romaji bằng nguyên âm đôi: コーヒー = `koohii`.
 
 ## Deploy lên Cloudflare Pages

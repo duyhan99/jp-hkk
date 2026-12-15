@@ -234,6 +234,24 @@
               </p>
             </div>
           </div>
+          <!-- MÀN 3: KANJI N5 -->
+          <div data-stage-mode="3" class="mode-card sm:col-span-2 rounded-2xl bg-gradient-to-br from-[#f5f3ff] to-[#ede9fe] p-3 sm:p-3.5 text-[#1e293b] flex items-center gap-3">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border-2 border-[#1e293b] flex items-center justify-center shadow-xs shrink-0">
+              <span class="jp-text font-black text-3xl sm:text-4xl text-[#7c3aed] leading-none">漢</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full bg-violet-700 text-white">MÀN 3 • KANJI N5</span>
+                <span class="text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-white text-violet-900 border border-violet-400" id="m3CountBadge">102 chữ Kanji</span>
+              </div>
+              <div class="font-black text-sm sm:text-base text-slate-900 mt-1">
+                Kanji N5: Bảo Vệ Vườn Rau Bằng Chữ Hán
+              </div>
+              <p class="text-xs font-semibold text-slate-700 leading-snug mt-0.5">
+                Kanji → âm Hán Việt & nghĩa, đọc từ Kanji (学校 = がっこう), nghe chọn chữ đúng. Phân biệt chữ dễ nhầm 人/入, 日/目, 間/聞...
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -244,6 +262,7 @@
           <span class="text-xs sm:text-sm font-black text-[#1e293b]">
             CHỌN BẢNG CHỮ:
           </span>
+          <span class="text-[10px] sm:text-[11px] font-bold text-slate-500">(cho Màn 1 & Màn 2)</span>
         </div>
         <div class="grid grid-cols-3 gap-2 sm:gap-3">
           <div data-script="hira" class="script-card rounded-2xl bg-gradient-to-b from-[#fff1f2] to-[#ffe4e6] p-2 sm:p-2.5 text-center">
@@ -267,7 +286,7 @@
           <span>▶ BẮT ĐẦU MÀN 1: NHỔ CỦ CẢI & BÁN CHO SHISA</span>
         </button>
         <button id="cfgbtn" class="mario-btn bg-[#fef08a] text-[#1e293b] font-black text-xs sm:text-sm px-5 py-3 rounded-2xl flex items-center justify-center gap-1.5 w-full sm:w-auto min-h-[48px]">
-          <span>⚙️ Tùy chỉnh câu hỏi Màn 1 & Màn 2</span>
+          <span>⚙️ Tùy chỉnh câu hỏi Màn 1, 2 & 3</span>
         </button>
       </div>
     </section>
@@ -380,6 +399,9 @@
           <button id="tabCfg2" class="px-3.5 py-1.5 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80">
             🍅 Cài đặt Màn 2 (Biến âm • 45 câu)
           </button>
+          <button id="tabCfg3" class="px-3.5 py-1.5 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80">
+            🏯 Cài đặt Màn 3 (Kanji N5)
+          </button>
         </div>
         <div class="flex items-center gap-2">
           <span id="cfgMsg" class="text-xs font-bold text-amber-300"></span>
@@ -460,6 +482,31 @@
         </div>
       </div>
 
+      <!-- NỘI DUNG TAB CÀI ĐẶT MÀN 3 (KANJI N5) -->
+      <div id="cfgPanel3" class="hidden flex-1 min-h-0 flex flex-col justify-around gap-3 py-1">
+        <div class="bg-white/10 border border-white/20 rounded-2xl p-3.5">
+          <h3 class="text-xs sm:text-sm font-black text-yellow-300 mb-2.5">
+            🏯 Chọn các nhóm Kanji N5 muốn ôn tập trong Màn 3:
+          </h3>
+          <div id="m3Groups" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
+            <span class="font-bold text-pink-100">Đợt 1 (Kanji → nghĩa):</span>
+            <input type="number" id="n_m3w1" min="2" max="60" value="10" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
+          </label>
+          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
+            <span class="font-bold text-pink-100">Đợt 2 (Đọc từ Kanji):</span>
+            <input type="number" id="n_m3w2" min="2" max="60" value="10" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
+          </label>
+          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
+            <span class="font-bold text-pink-100">Đợt 3 (Nghe chọn Kanji):</span>
+            <input type="number" id="n_m3w3" min="2" max="60" value="10" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
+          </label>
+        </div>
+      </div>
+
       <div class="flex justify-center pt-1 shrink-0">
         <button id="save" class="mario-btn bg-gradient-to-b from-[#22c55e] to-[#16a34a] text-white font-black text-xs sm:text-sm px-6 py-2.5 rounded-xl w-full sm:w-auto">
           💾 Lưu cài đặt & Quay lại
@@ -472,6 +519,7 @@
 <script src="js/config.js"></script>
 <script src="js/data/hiragana.js"></script>
 <script src="js/data/katakana.js"></script>
+<script src="js/data/kanji-n5.js"></script>
 <script src="js/core.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/draw/veggies.js"></script>

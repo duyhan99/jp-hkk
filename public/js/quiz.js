@@ -70,7 +70,67 @@ function m2Words(group) {
   return [...lists[0], ...lists[1]];
 }
 
+/* ---- MÀN 3: KANJI N5 ---- */
+const kanjiPool = () => {
+  const gs = Object.keys(KANJI_GROUPS).filter(g => CFG.m3_groups && CFG.m3_groups.includes(g));
+  const use = gs.length ? gs : Object.keys(KANJI_GROUPS);
+  return KANJI_N5.filter(k => use.includes(k.g));
+};
+const kanjiWordPool = () => {
+  const ks = new Set(kanjiPool().map(k => k.k));
+  return KANJI_WORDS.filter(w => ks.has(w.k));
+};
+const similarOf = ch => {
+  const out = new Set();
+  KANJI_SIMILAR.forEach(grp => { if (grp.includes(ch)) grp.forEach(x => x !== ch && out.add(x)); });
+  return [...out];
+};
+const kanjiLabel = kj => `${kj.hv} · ${kj.mean}`;
+
+// Lấy n phần tử khác nhau theo thứ tự ưu tiên của các danh sách, bỏ trùng theo keyFn
+function pickDistinct(lists, n, keyFn, exclude) {
+  const seen = new Set(exclude), out = [];
+  for (const list of lists) {
+    for (const x of sh(list)) {
+      const key = keyFn(x);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(x);
+      if (out.length >= n) return out;
+    }
+  }
+  return out;
+}
+
+function mkKanji(kind) {
+  if (kind === 'k_mean') {
+    const kj = drawFromDeck('k1', kanjiPool);
+    const sim = KANJI_N5.filter(x => similarOf(kj.k).includes(x.k));
+    const same = KANJI_N5.filter(x => x.g === kj.g && x.k !== kj.k);
+    const others = KANJI_N5.filter(x => x.k !== kj.k);
+    const wrong = pickDistinct([sim, same, others], 3, kanjiLabel, [kanjiLabel(kj)]).map(kanjiLabel);
+    const word = kj.w[0];
+    return { pr: '', big: kj.k, opts: sh([kanjiLabel(kj), ...wrong]), ans: kanjiLabel(kj), say: word[1] };
+  }
+  if (kind === 'k_read') {
+    const w = drawFromDeck('k2', kanjiWordPool);
+    const near = KANJI_WORDS.filter(x => x.jp !== w.jp && Math.abs(x.kana.length - w.kana.length) <= 1);
+    const wrong = pickDistinct([w.wrong, near.filter(x => x.g === w.g).map(x => x.kana), near.map(x => x.kana)], 3, x => x, [w.kana]);
+    return { pr: '', big: w.jp, opts: sh([w.kana, ...wrong]), ans: w.kana, say: w.kana };
+  }
+  // k_listen: nghe cách đọc, chọn từ viết bằng Kanji
+  const w = drawFromDeck('k3', kanjiWordPool);
+  const chars = [...w.jp];
+  const simChars = chars.flatMap(similarOf);
+  const share = KANJI_WORDS.filter(x => x.jp !== w.jp && [...x.jp].some(c => chars.includes(c) || simChars.includes(c)));
+  const same = KANJI_WORDS.filter(x => x.jp !== w.jp && x.g === w.g);
+  const okKana = x => x.kana !== w.kana;
+  const wrong = pickDistinct([share.filter(okKana), same.filter(okKana), KANJI_WORDS.filter(okKana)], 3, x => x.jp, [w.jp]).map(x => x.jp);
+  return { pr: '', big: '🔊', opts: sh([w.jp, ...wrong]), ans: w.jp, say: w.kana };
+}
+
 function mk(kind) {
+  if (kind.startsWith('k_')) return mkKanji(kind);
   const S = pickScript();
 
   if (kind === 'm2_read_syllable') {
@@ -216,13 +276,12 @@ function start() {
   let k = 0;
   m2Decks = { w1: [], w2: [], w3: [] };
 
-  if (CFG.stageMode === 2) {
+  if (CFG.stageMode >= 2) {
     const thiefTypes = ['goomba_thief', 'mole_thief', 'crow_thief'];
-    for (const [s, kind, n] of [
-      [1, 'm2_read_syllable', +CFG.m2w1 || 15],
-      [2, 'm2_read_word', +CFG.m2w2 || 15],
-      [3, 'm2_listen_word', +CFG.m2w3 || 15]
-    ]) {
+    const waves = CFG.stageMode === 3
+      ? [[1, 'k_mean', +CFG.m3w1 || 10], [2, 'k_read', +CFG.m3w2 || 10], [3, 'k_listen', +CFG.m3w3 || 10]]
+      : [[1, 'm2_read_syllable', +CFG.m2w1 || 15], [2, 'm2_read_word', +CFG.m2w2 || 15], [3, 'm2_listen_word', +CFG.m2w3 || 15]];
+    for (const [s, kind, n] of waves) {
       for (let j = 0; j < n; j++) {
         ev.push({
           x: 520,
@@ -298,7 +357,7 @@ $('homeBtn').onclick = () => {
 
 $('btnReplaySame').onclick = () => start();
 $('btnSwitchStage').onclick = () => {
-  selectStageMode(CFG.stageMode === 1 ? 2 : 1);
+  selectStageMode(CFG.stageMode % 3 + 1);
   start();
 };
 $('btnBackMenu').onclick = () => $('homeBtn').onclick();
@@ -411,12 +470,12 @@ function choose(op, btn) {
     playMarioSfx('kick');
     if (cur.say) say(cur.say);
 
-    const pts = CFG.stageMode === 2 ? 150 : 100;
+    const pts = CFG.stageMode === 3 ? 200 : CFG.stageMode === 2 ? 150 : 100;
     score += pts;
     coins += 1;
     sayBubble(info.okQuotes[Math.floor(Math.random() * info.okQuotes.length)], 1.3);
 
-    if (CFG.stageMode === 2) {
+    if (CFG.stageMode >= 2) {
       m2Projectile = { x: 280, y: GY - 34, targetX: m2ThiefX };
       m2ThiefFly = 0.01;
       spawnSparkles(m2ThiefX, GY - 28, '#4ade80', 18);
@@ -440,7 +499,7 @@ function choose(op, btn) {
     hit = 0.7;
     sayBubble(info.badQuotes[Math.floor(Math.random() * info.badQuotes.length)], 1.4);
 
-    if (CFG.stageMode === 2) {
+    if (CFG.stageMode >= 2) {
       m2StolenAnim = 0.85;
       addFloatingText('-1 ❤️ 畑が危ない!', 140, GY - 85, '#f87171');
     } else {
@@ -487,7 +546,9 @@ function end(win) {
     $('endBadge').textContent = '🌺 SHISA LÁI XE ĐẾN THU MUA CÀ CHUA & CỦ CẢI!';
     $('endBadge').className = 'px-3 py-0.5 rounded-full bg-yellow-400 border-2 border-[#2b1810] text-[#2b1810] font-black text-xs sm:text-sm shadow';
     $('endTitle').textContent = `🎉 Hoàn thành xuất sắc cùng ${charName}! (Điểm: ${score} • 🪙 ${coins})`;
-    $('endDesc').textContent = CFG.stageMode === 2
+    $('endDesc').textContent = CFG.stageMode === 3
+      ? `Bạn đã vượt qua ${ev.length} câu hỏi Kanji N5 và bảo vệ khu vườn thành công! Shisa (シーサー) đã chạy xe tải đến thu mua cà chua 🍅 và củ cải trắng 大根 của bạn!`
+      : CFG.stageMode === 2
       ? `Bạn đã trả lời đúng toàn bộ ${ev.length} câu hỏi và bảo vệ khu vườn thành công! Shisa (シーサー) đã chạy xe tải đến thu mua cà chua 🍅 và củ cải trắng 大根 từ vườn của bạn!`
       : `Bạn đã vượt qua ${ev.length} thử thách nhổ củ cải trắng! Shisa (シーサー) đã chạy xe tải đến tận vườn thu mua toàn bộ cà chua 🍅 và củ cải trắng 大根 của bạn!`;
   } else {
@@ -497,9 +558,11 @@ function end(win) {
     $('endDesc').textContent = `Bạn đã hoàn thành ${i}/${ev.length} câu hỏi (Điểm: ${score}). Hãy bấm "Chơi lại màn này" để tiếp tục bảo vệ vườn rau và đón xe thu mua của Shisa nhé!`;
   }
 
-  $('btnSwitchStage').innerHTML = CFG.stageMode === 1
-    ? '🍅 Chuyển sang Màn 2 (Bảo vệ vườn rau)'
-    : '🥕 Chuyển sang Màn 1 (Nhổ củ cải)';
+  $('btnSwitchStage').innerHTML = {
+    1: '🍅 Chuyển sang Màn 2 (Bảo vệ vườn rau)',
+    2: '🏯 Chuyển sang Màn 3 (Kanji N5)',
+    3: '🥕 Chuyển sang Màn 1 (Nhổ củ cải)'
+  }[CFG.stageMode] || '🥕 Chuyển sang Màn 1 (Nhổ củ cải)';
 
   syncStageSizeAndHiDPI();
 }
