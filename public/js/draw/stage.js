@@ -543,6 +543,33 @@ function drawStage1NearMarketDecor(ctx, x, gy, isFirstInPart3) {
   ctx.restore();
 }
 
+// Núi và dải bụi hoa/cây anh đào của Màn 1 từ ảnh dải lặp đã xuất sẵn (tools/bake-scenery.js).
+// Mỗi lớp cuộn với tốc độ riêng; ảnh được dán lặp lại theo chu kỳ (460px cho núi, 1020px cho bụi hoa).
+function drawStage1Parallax(ctx) {
+  const MH = 330;
+  // Chỉ dán các bản sao đang nằm trong khung nhìn 880px
+  const mOff = (cam * 0.35) % 460;
+  for (let x = -mOff; x < LOGICAL_W; x += 460) ctx.drawImage(IMG_S1_MOUNTAINS, x, 0, 460, MH);
+  const bOff = (cam * 0.55) % 1020;
+  for (let x = -bOff; x < LOGICAL_W; x += 1020) ctx.drawImage(IMG_S1_BUSHES, x, 0, 1020, MH);
+}
+
+// Bản vẽ trực tiếp (dự phòng khi ảnh chưa tải xong, và là nguồn để xuất ảnh)
+function drawStage1ParallaxLive(ctx) {
+  for (let m = -1; m < 6; m++) {
+    const mxPos = m * 460 - (cam * 0.35) % 460;
+    drawIrasutoyaMountain(ctx, mxPos + 180, GY, 0.88);
+  }
+  for (let s = -1; s < 8; s++) {
+    const sxPos = s * 340 - (cam * 0.55) % 340;
+    drawFlowerBush(ctx, sxPos + 18, GY, 0.66, s);
+    drawBushSimple1(ctx, sxPos + 90, GY, 0.72);
+    drawFlowerBush(ctx, sxPos + 162, GY, 0.7, s + 1);
+    drawSakuraTree(ctx, sxPos + 230, GY, 0.78);
+    drawBushSimple1(ctx, sxPos + 298, GY, 0.64);
+  }
+}
+
 function drawStage1Scene(ctx) {
   const skyGrad = ctx.createLinearGradient(0, 0, 0, GY);
   skyGrad.addColorStop(0, '#5c94fc');
@@ -562,18 +589,8 @@ function drawStage1Scene(ctx) {
     ctx.fill();
   }
 
-  for (let m = -1; m < 6; m++) {
-    const mxPos = m * 460 - (cam * 0.35) % 460;
-    drawIrasutoyaMountain(ctx, mxPos + 180, GY, 0.88);
-  }
-  for (let s = -1; s < 8; s++) {
-    const sxPos = s * 340 - (cam * 0.55) % 340;
-    drawFlowerBush(ctx, sxPos + 18, GY, 0.66, s);
-    drawBushSimple1(ctx, sxPos + 90, GY, 0.72);
-    drawFlowerBush(ctx, sxPos + 162, GY, 0.7, s + 1);
-    drawSakuraTree(ctx, sxPos + 230, GY, 0.78);
-    drawBushSimple1(ctx, sxPos + 298, GY, 0.64);
-  }
+  if (window.USE_BAKED_STAGE1 !== false && stage1BakedReady()) drawStage1Parallax(ctx);
+  else drawStage1ParallaxLive(ctx);
 
   // Nền đất & luống vườn rau Màn 1 theo phong cách game Super Mario
   drawMarioStage1GardenGround(ctx, cam, GY);
@@ -674,13 +691,34 @@ function drawStage1Scene(ctx) {
   ctx.globalAlpha = 1;
 }
 
-function drawStage2Scene(ctx) {
+// Nền Màn 2/3 từ ảnh đã xuất sẵn; chỉ mây, sóng, khói vẽ bằng canvas vì chúng chuyển động.
+// Thứ tự lớp giữ nguyên như bản vẽ trực tiếp: trời → mây → núi…bãi cỏ → sóng → nhà & cây → khói.
+function drawStage2Backdrop(ctx) {
+  drawStage2Sky(ctx, GY);
+  drawStage2Clouds(ctx);
+  ctx.drawImage(IMG_STAGE2_BG, 0, 0, 880, 400);
+  drawStage2Waves(ctx);
+  ctx.drawImage(IMG_STAGE2_FG, 0, 0, 880, 400);
+  ctx.save();
+  ctx.translate(415, 250);
+  ctx.scale(0.74, 0.74);
+  drawKayabukiSmoke(ctx);
+  ctx.restore();
+}
+
+// Bản vẽ trực tiếp (dự phòng khi ảnh chưa tải xong, và dùng để xuất ảnh)
+function drawStage2BackdropLive(ctx) {
   drawStage2HatakeLandscape(ctx, GY);
 
   drawKayabukiHouse(ctx, 415, 250, 0.74);
   drawAppleTree(ctx, 595, 252, 0.72);
   drawGreenTree(ctx, 735, 252, 0.76);
   drawSakuraTree(ctx, 275, 250, 0.68);
+}
+
+function drawStage2Scene(ctx) {
+  if (window.USE_BAKED_STAGE2 !== false && stage2BakedReady()) drawStage2Backdrop(ctx);
+  else drawStage2BackdropLive(ctx);
 
   // Cắm tấm bảng "🍅 やさい畑 🥬" ngay trên vườn rau lớn (không còn vườn cà chua nhỏ cạnh nhân vật chính)
   drawTomatoAndCabbageGarden(ctx, 258, lives, 128, 1.05);
