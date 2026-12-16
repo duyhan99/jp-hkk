@@ -4,8 +4,27 @@ const c = cv.getContext('2d');
 const LOGICAL_W = 880;
 const LOGICAL_H = 400;
 
+/* Chất lượng đồ họa tự thích ứng: 2 = cao, 1 = vừa (không trang trí phụ), 0 = thấp (1x + 30fps).
+   Tự hạ mức khi khung hình chậm và nhớ lại ở lần mở sau. Ép mức bằng ?quality=0|1|2 (không tự đổi). */
+const QUALITY_KEY = 'hira-quality';
+const QUALITY = { level: 2, locked: false, dprCap: 1.5, fps: 60, light: true, flora: true, charShade: true };
+function applyQuality(level) {
+  QUALITY.level = level;
+  QUALITY.dprCap = level >= 2 ? 1.5 : 1;
+  QUALITY.fps = level >= 1 ? 60 : 30;
+  QUALITY.light = level >= 1;
+  QUALITY.flora = level >= 2;
+  QUALITY.charShade = level >= 2;
+}
+(() => {
+  const forced = new URLSearchParams(location.search).get('quality');
+  if (forced !== null && ['0', '1', '2'].includes(forced)) { QUALITY.locked = true; applyQuality(+forced); return; }
+  try { const v = localStorage.getItem(QUALITY_KEY); if (v !== null && ['0', '1', '2'].includes(v)) applyQuality(+v); } catch (e) { /* bỏ qua */ }
+})();
+
 function syncStageSizeAndHiDPI() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  // Giới hạn theo mức chất lượng (cao 1.5, vừa/thấp 1): màn Retina vẫn đủ nét cho đồ họa dạng hoạt hình
+  const dpr = Math.min(window.devicePixelRatio || 1, QUALITY.dprCap);
   const targetCanvasW = Math.round(LOGICAL_W * dpr);
   const targetCanvasH = Math.round(LOGICAL_H * dpr);
 

@@ -81,3 +81,35 @@ for (const [stage, total] of [[1, 32], [2, 45], [3, 30]]) {
   });
 }
 });
+
+// Chất lượng tự thích ứng
+test('?quality=0 ép mức thấp: không tự đổi, vẽ 30fps, chơi được', async () => {
+  const g = await openGame();
+  try {
+    await g.page.goto(g.page.url().split('?')[0] + '?quality=0');
+    await g.page.waitForFunction(() => typeof start === 'function');
+    await g.page.evaluate(() => { selectStageMode(2); start(); });
+    await g.page.waitForFunction(() => document.querySelectorAll('#opts button:not([disabled])').length === 4);
+    const info = await g.page.evaluate(() => new Promise(r => {
+      let n = 0; const o = window.draw; window.draw = function () { n++; return o.apply(this, arguments); };
+      setTimeout(() => { window.draw = o; r({ level: QUALITY.level, locked: QUALITY.locked, fps: QUALITY.fps, frames: n }); }, 2000);
+    }));
+    assert.equal(info.level, 0);
+    assert.ok(info.locked);
+    assert.ok(info.frames >= 40 && info.frames <= 75, `khung/2s = ${info.frames}`); // ~60 (30fps)
+    assert.deepEqual(g.errors, []);
+  } finally { await g.close(); }
+});
+
+test('máy chậm (CPU giả lập chậm 8x) thì tự hạ chất lượng và nhớ lại', { timeout: 60000 }, async () => {
+  const g = await openGame({ width: 1000, height: 760 });
+  try {
+    const p = g.page;
+    const cdp = await p.context().newCDPSession(p);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 8 });
+    await p.evaluate(() => { selectStageMode(1); start(); });
+    await p.waitForFunction(() => QUALITY.level < 2, null, { timeout: 40000, polling: 500 });
+    assert.equal(await p.evaluate(() => localStorage.getItem('hira-quality')), String(await p.evaluate(() => QUALITY.level)));
+    assert.deepEqual(g.errors, []);
+  } finally { await g.close(); }
+});

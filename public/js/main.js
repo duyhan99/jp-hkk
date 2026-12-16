@@ -114,10 +114,32 @@ function draw() {
   c.restore();
 }
 
+// Theo dõi tốc độ khung hình: nếu trung bình > ~24ms (dưới ~42fps) sau khi khởi động thì hạ một mức chất lượng.
+const qWin = { n: 0, sum: 0 };
+function qualityWatch(gap) {
+  if (QUALITY.locked || QUALITY.level === 0) return;
+  if (mode === 'idle' || document.hidden || gap > 250) { qWin.n = 0; qWin.sum = 0; return; }
+  qWin.n++;
+  if (qWin.n > 20) qWin.sum += gap; // bỏ 20 khung đầu (khởi động, nạp ảnh)
+  if (qWin.n >= 60) {
+    const avg = qWin.sum / 40;
+    qWin.n = 0; qWin.sum = 0;
+    if (avg > 24) {
+      applyQuality(QUALITY.level - 1);
+      try { localStorage.setItem(QUALITY_KEY, String(QUALITY.level)); } catch (e) { /* bỏ qua */ }
+      syncStageSizeAndHiDPI();
+    }
+  }
+}
+
 function loop(ts) {
   if (!last) last = ts;
-  const dt = Math.min(0.05, (ts - last) / 1000);
+  const gap = ts - last;
+  // Mức thấp: giới hạn 30fps (bỏ qua khung rAF thừa)
+  if (QUALITY.fps === 30 && gap < 28) { requestAnimationFrame(loop); return; }
+  const dt = Math.min(0.05, gap / 1000);
   last = ts;
+  qualityWatch(gap);
 
   update(dt);
   draw();

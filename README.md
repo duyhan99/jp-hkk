@@ -11,6 +11,18 @@ Bật một lần: **Settings → Pages → Source: GitHub Actions**. Link: `htt
 Mọi đường dẫn trong game là tương đối nên chạy được dưới đường dẫn con. Repo Free cần ở chế độ **public** thì Pages mới hoạt động.
 (Vẫn deploy được lên Cloudflare Pages như mô tả ở trên.)
 
+## Chất lượng đồ họa tự thích ứng
+
+Game đo tốc độ khung hình. Nếu máy chậm thì tự hạ mức và nhớ lại (localStorage `hira-quality`):
+
+| Mức | Độ phân giải | FPS | Bỏ bớt |
+|---|---|---|---|
+| 2 (cao, mặc định) | tối đa 1.5x | 60 | không |
+| 1 (vừa) | 1x | 60 | lá phía trước, cỏ hoa, bóng nhân vật |
+| 0 (thấp) | 1x | 30 | thêm cả lớp ánh sáng |
+
+Ép một mức để thử: `?quality=0`, `?quality=1` hoặc `?quality=2` (không tự đổi). Muốn quay lại mức cao: xóa khóa `hira-quality` trong localStorage.
+
 ## Test
 
 ```bash

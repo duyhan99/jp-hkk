@@ -75,6 +75,42 @@ function drawMarioObstacle(ctx, x, gy, type = 'pipe', done = false) {
   ctx.restore();
 }
 
+/* Vẽ sẵn từng kiểu củ cải (theo cỡ + góc) thành ảnh nhỏ rồi dán lại: ~70 củ/khung hình thay vì vẽ lại hàng chục nét mỗi củ */
+const _radishSprites = {};
+const RADISH_BOX = 104;
+function drawRadishWithMounds(b, rowCfg, tilt) {
+  const o = RADISH_BOX / 2;
+  b.fillStyle = '#4e2a12';
+  b.strokeStyle = SOFT_EDGE;
+  b.lineWidth = 1.6;
+  b.beginPath();
+  b.ellipse(o, o + 3, rowCfg.moundRx, rowCfg.moundRy, 0, 0, Math.PI * 2);
+  b.fill();
+  b.stroke();
+  drawDaikonRadish(b, o, o - 2, rowCfg.scale, tilt, true);
+  b.fillStyle = '#6f3f1d';
+  b.lineWidth = 1.5;
+  b.beginPath();
+  b.ellipse(o, o + 4.5, rowCfg.moundRx * 0.85, rowCfg.moundRy * 0.58, 0, 0, Math.PI);
+  b.fill();
+  b.stroke();
+}
+function drawCachedRadish(ctx, x, y, rowCfg, tilt) {
+  const m = ctx.getTransform();
+  const sc = Math.hypot(m.a, m.b) || 1;
+  const key = rowCfg.scale + '|' + tilt + '|' + sc.toFixed(2);
+  let spr = _radishSprites[key];
+  if (!spr) {
+    spr = document.createElement('canvas');
+    spr.width = spr.height = Math.ceil(RADISH_BOX * sc);
+    const b = spr.getContext('2d');
+    b.scale(sc, sc);
+    drawRadishWithMounds(b, rowCfg, tilt);
+    _radishSprites[key] = spr;
+  }
+  ctx.drawImage(spr, x - RADISH_BOX / 2, y - RADISH_BOX / 2, RADISH_BOX, RADISH_BOX);
+}
+
 function drawMarioStage1GardenGround(ctx, camX, groundY) {
   ctx.save();
   const h = LOGICAL_H - groundY;
@@ -144,28 +180,10 @@ function drawMarioStage1GardenGround(ctx, camX, groundY) {
       const cx = rx + step * 0.5;
       const cy = rowCfg.y;
 
-      // Mô đất nâu sẫm tơi xốp ôm quanh gốc củ cải
-      ctx.fillStyle = '#4e2a12';
-      ctx.strokeStyle = SOFT_EDGE;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + 3, rowCfg.moundRx, rowCfg.moundRy, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Củ cải trắng Daikon mập mạp nhô lên khỏi luống đất cùng chùm lá xanh mướt
+      // Mô đất + củ cải + đất vồng phủ chân: vẽ sẵn thành một ảnh nhỏ rồi dán lại
       const tilt = ((worldCol + rIdx) % 3 - 1) * 0.08;
       const sway = Math.sin(T * 2.8 + worldCol * 0.7 + rIdx) * 0.8;
-      drawDaikonRadish(ctx, cx, cy - 2 + sway, rowCfg.scale, tilt, true);
-
-      // Đất vồng nhẹ phủ nửa dưới chân củ cải tạo cảm giác đang mọc trong luống đất
-      ctx.fillStyle = '#6f3f1d';
-      ctx.strokeStyle = SOFT_EDGE;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + 4.5, rowCfg.moundRx * 0.85, rowCfg.moundRy * 0.58, 0, 0, Math.PI);
-      ctx.fill();
-      ctx.stroke();
+      drawCachedRadish(ctx, cx, cy + sway, rowCfg, tilt);
 
       // Điểm xuyết cỏ non nhỏ xen giữa các gốc củ cải
       if (((worldCol + rIdx) % 2 + 2) % 2 === 0) {
@@ -806,20 +824,32 @@ function drawForegroundFlora(ctx) {
 }
 
 /* Chiều sâu kiểu 2.5D: ánh sáng ấm xiên, tối nhẹ ở đáy, lá nhiều tầng phía trước (không viền) */
+let _lightBuf = null;
 function drawSoftLighting(ctx) {
+  if (!QUALITY.light) return;
   ctx.save();
-  // ánh nắng ấm từ góc trên trái
-  const sun = ctx.createRadialGradient(120, -20, 10, 120, -20, 520);
-  sun.addColorStop(0, 'rgba(255, 244, 200, 0.34)');
-  sun.addColorStop(1, 'rgba(255, 244, 200, 0)');
-  ctx.fillStyle = sun;
-  ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-  // tối nhẹ ở đáy để đẩy chiều sâu
-  const vg = ctx.createLinearGradient(0, GY - 10, 0, LOGICAL_H);
-  vg.addColorStop(0, 'rgba(30, 70, 40, 0)');
-  vg.addColorStop(1, 'rgba(30, 70, 40, 0.22)');
-  ctx.fillStyle = vg;
-  ctx.fillRect(0, GY - 10, LOGICAL_W, LOGICAL_H - GY + 10);
+  // ánh nắng ấm + tối nhẹ ở đáy: lớp tĩnh, vẽ một lần rồi dán lại
+  const sc = Math.hypot(ctx.getTransform().a, ctx.getTransform().b) || 1;
+  if (!_lightBuf || _lightBuf._sc !== sc) {
+    _lightBuf = document.createElement('canvas');
+    _lightBuf._sc = sc;
+    _lightBuf.width = Math.ceil(LOGICAL_W * sc);
+    _lightBuf.height = Math.ceil(LOGICAL_H * sc);
+    const b = _lightBuf.getContext('2d');
+    b.scale(sc, sc);
+    const sun = b.createRadialGradient(120, -20, 10, 120, -20, 520);
+    sun.addColorStop(0, 'rgba(255, 244, 200, 0.34)');
+    sun.addColorStop(1, 'rgba(255, 244, 200, 0)');
+    b.fillStyle = sun;
+    b.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+    const vg = b.createLinearGradient(0, GY - 10, 0, LOGICAL_H);
+    vg.addColorStop(0, 'rgba(30, 70, 40, 0)');
+    vg.addColorStop(1, 'rgba(30, 70, 40, 0.22)');
+    b.fillStyle = vg;
+    b.fillRect(0, GY - 10, LOGICAL_W, LOGICAL_H - GY + 10);
+  }
+  ctx.drawImage(_lightBuf, 0, 0, LOGICAL_W, LOGICAL_H);
+  if (!QUALITY.flora) { ctx.restore(); return; }
   drawForegroundFlora(ctx);
   // lá phía trước ở hai góc dưới, đung đưa rất nhẹ
   const sway = REDUCE_MOTION ? 0 : Math.sin(T * 1.3) * 0.04;
@@ -904,7 +934,7 @@ function drawWinSign(ctx) {
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   // cánh hoa anh đào rơi
-  if (!REDUCE_MOTION) {
+  if (!REDUCE_MOTION && QUALITY.flora) {
     ctx.fillStyle = 'rgba(255, 183, 205, 0.9)';
     for (let k = 0; k < 14; k++) {
       const px = (k * 97 + winT * (18 + (k % 4) * 6)) % LOGICAL_W;

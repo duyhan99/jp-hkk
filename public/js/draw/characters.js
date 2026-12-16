@@ -547,7 +547,7 @@ function drawSelectedCharRaw(ctx, charKey, x, y, walk, jump, scale, showWeapon) 
 let _charBuf = null;
 const CHAR_BUF_W = 200, CHAR_BUF_H = 200, CHAR_BUF_FEET = 176;
 function drawSelectedChar(ctx, charKey, x, y, walk, jump, scale = 1.05, showWeapon = false) {
-  if (!ctx.getTransform || !document.createElement) return drawSelectedCharRaw(ctx, charKey, x, y, walk, jump, scale, showWeapon);
+  if (!QUALITY.charShade || !ctx.getTransform || !document.createElement) return drawSelectedCharRaw(ctx, charKey, x, y, walk, jump, scale, showWeapon);
   const m = ctx.getTransform();
   const sc = Math.hypot(m.a, m.b) || 1;
   const bw = Math.ceil(CHAR_BUF_W * sc), bh = Math.ceil(CHAR_BUF_H * sc);
