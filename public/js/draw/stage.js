@@ -826,6 +826,7 @@ function drawForegroundFlora(ctx) {
 /* Chiều sâu kiểu 2.5D: ánh sáng ấm xiên, tối nhẹ ở đáy, lá nhiều tầng phía trước (không viền) */
 let _lightBuf = null;
 function drawSoftLighting(ctx) {
+  if (!QUALITY.light) return;
   ctx.save();
   // ánh nắng ấm + tối nhẹ ở đáy: lớp tĩnh, vẽ một lần rồi dán lại
   const sc = Math.hypot(ctx.getTransform().a, ctx.getTransform().b) || 1;
@@ -848,6 +849,7 @@ function drawSoftLighting(ctx) {
     b.fillRect(0, GY - 10, LOGICAL_W, LOGICAL_H - GY + 10);
   }
   ctx.drawImage(_lightBuf, 0, 0, LOGICAL_W, LOGICAL_H);
+  if (!QUALITY.flora) { ctx.restore(); return; }
   drawForegroundFlora(ctx);
   // lá phía trước ở hai góc dưới, đung đưa rất nhẹ
   const sway = REDUCE_MOTION ? 0 : Math.sin(T * 1.3) * 0.04;
@@ -932,7 +934,7 @@ function drawWinSign(ctx) {
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   // cánh hoa anh đào rơi
-  if (!REDUCE_MOTION) {
+  if (!REDUCE_MOTION && QUALITY.flora) {
     ctx.fillStyle = 'rgba(255, 183, 205, 0.9)';
     for (let k = 0; k < 14; k++) {
       const px = (k * 97 + winT * (18 + (k % 4) * 6)) % LOGICAL_W;
