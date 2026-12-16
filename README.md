@@ -4,6 +4,17 @@ Game học **Hiragana, Katakana & Kanji N5** (Chiikawa, Calcifer & Shisa). Đây
 
 Giải thích chi tiết cách code hoạt động: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Test
+
+```bash
+npm install
+npx playwright install chromium   # lần đầu
+npm test            # đầy đủ (~2 phút): dữ liệu, câu hỏi, đúng/sai, chơi hết 3 màn
+npm run test:quick  # ~6 giây: bỏ phần chơi hết 3 màn
+```
+
+GitHub Actions tự chạy `npm test` mỗi lần push (`.github/workflows/test.yml`).
+
 ## Cấu trúc
 
 ```
