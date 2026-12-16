@@ -674,13 +674,34 @@ function drawStage1Scene(ctx) {
   ctx.globalAlpha = 1;
 }
 
-function drawStage2Scene(ctx) {
+// Nền Màn 2/3 từ ảnh đã xuất sẵn; chỉ mây, sóng, khói vẽ bằng canvas vì chúng chuyển động.
+// Thứ tự lớp giữ nguyên như bản vẽ trực tiếp: trời → mây → núi…bãi cỏ → sóng → nhà & cây → khói.
+function drawStage2Backdrop(ctx) {
+  drawStage2Sky(ctx, GY);
+  drawStage2Clouds(ctx);
+  ctx.drawImage(IMG_STAGE2_BG, 0, 0, 880, 400);
+  drawStage2Waves(ctx);
+  ctx.drawImage(IMG_STAGE2_FG, 0, 0, 880, 400);
+  ctx.save();
+  ctx.translate(415, 250);
+  ctx.scale(0.74, 0.74);
+  drawKayabukiSmoke(ctx);
+  ctx.restore();
+}
+
+// Bản vẽ trực tiếp (dự phòng khi ảnh chưa tải xong, và dùng để xuất ảnh)
+function drawStage2BackdropLive(ctx) {
   drawStage2HatakeLandscape(ctx, GY);
 
   drawKayabukiHouse(ctx, 415, 250, 0.74);
   drawAppleTree(ctx, 595, 252, 0.72);
   drawGreenTree(ctx, 735, 252, 0.76);
   drawSakuraTree(ctx, 275, 250, 0.68);
+}
+
+function drawStage2Scene(ctx) {
+  if (window.USE_BAKED_STAGE2 !== false && stage2BakedReady()) drawStage2Backdrop(ctx);
+  else drawStage2BackdropLive(ctx);
 
   // Cắm tấm bảng "🍅 やさい畑 🥬" ngay trên vườn rau lớn (không còn vườn cà chua nhỏ cạnh nhân vật chính)
   drawTomatoAndCabbageGarden(ctx, 258, lives, 128, 1.05);

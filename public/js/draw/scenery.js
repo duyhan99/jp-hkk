@@ -1,3 +1,6 @@
+/* Cờ dùng khi xuất ảnh nền (tools/bake-stage2.js): bỏ qua phần chuyển động để vẽ riêng bên ngoài */
+const BAKE = { skipSky: false, skipClouds: false, skipWaves: false, skipSmoke: false };
+
 /* ============================================================================================
    4. VẼ NÚI XANH, CÂY HOA SAKURA, BỤI CỎ, QUẦY CHỢ & BỐI CẢNH MÀN 2 (SÔNG, NHÀ TRANH, CÂY TÁO, CÂY XANH)
    ============================================================================================ */
@@ -188,6 +191,25 @@ function drawIrasutoyaMountain(ctx, cx, gy, scale = 1) {
   ctx.restore();
 }
 
+// Khói bếp của nhà tranh, toạ độ cục bộ của ngôi nhà (đã translate/scale)
+function drawKayabukiSmoke(ctx) {
+  // Khói bếp ấm áp bay lên từ mái nhà (Manga Cozy Smoke)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+  ctx.strokeStyle = '#1e1410';
+  ctx.lineWidth = 1.5;
+  for (let sm = 0; sm < 3; sm++) {
+    const phase = (T * 0.6 + sm * 0.33) % 1;
+    const sx = 34 + Math.sin(T * 2 + sm) * 6 + phase * 10;
+    const sy = -142 - phase * 28;
+    const sr = 5 + phase * 5;
+    ctx.globalAlpha = Math.max(0, 1 - phase);
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
 function drawKayabukiHouse(ctx, x, y, scale = 1) {
   ctx.save();
   ctx.translate(x, y);
@@ -349,21 +371,7 @@ function drawKayabukiHouse(ctx, x, y, scale = 1) {
   ctx.fill();
   ctx.stroke();
 
-  // Khói bếp ấm áp bay lên từ mái nhà (Manga Cozy Smoke)
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-  ctx.strokeStyle = '#1e1410';
-  ctx.lineWidth = 1.5;
-  for (let sm = 0; sm < 3; sm++) {
-    const phase = (T * 0.6 + sm * 0.33) % 1;
-    const sx = 34 + Math.sin(T * 2 + sm) * 6 + phase * 10;
-    const sy = -142 - phase * 28;
-    const sr = 5 + phase * 5;
-    ctx.globalAlpha = Math.max(0, 1 - phase);
-    ctx.beginPath();
-    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
+  if (!BAKE.skipSmoke) drawKayabukiSmoke(ctx);
 
   ctx.restore();
 }
@@ -557,7 +565,7 @@ function drawGreenTree(ctx, x, y, scale = 1) {
   ctx.restore();
 }
 
-function drawStage2HatakeLandscape(ctx, gy) {
+function drawStage2Sky(ctx, gy) {
   // 1. Bầu trời trong xanh tươi sáng kiểu Anime / Manga
   const skyGrad = ctx.createLinearGradient(0, 0, 0, gy);
   skyGrad.addColorStop(0, '#60a5fa');
@@ -565,7 +573,9 @@ function drawStage2HatakeLandscape(ctx, gy) {
   skyGrad.addColorStop(1, '#f0f9ff');
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, 880, gy);
+}
 
+function drawStage2Clouds(ctx) {
   // 2. Những đám mây bông xốp viền mực Manga có bóng đổ dịu bên dưới
   const hatakeClouds = [
     { x: 65, y: 66, w: 146, h: 26 },
@@ -594,6 +604,28 @@ function drawStage2HatakeLandscape(ctx, gy) {
     ctx.stroke();
     ctx.restore();
   });
+}
+
+// Sóng nước lấp lánh trên mặt sông (di chuyển theo thời gian T)
+function drawStage2Waves(ctx) {
+  const riverTopY = 222;
+  // Sóng nước và ánh sao lấp lánh trên mặt sông
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  for (let rx = 0; rx < 12; rx++) {
+    const waveX = (((rx * 82 - T * 26) % 960) + 960) % 960 - 40;
+    const waveY = riverTopY + 6 + (rx % 3) * 5.5;
+    ctx.beginPath();
+    ctx.moveTo(waveX, waveY);
+    ctx.quadraticCurveTo(waveX + 14, waveY - 2.5, waveX + 28, waveY);
+    ctx.stroke();
+  }
+}
+
+function drawStage2HatakeLandscape(ctx, gy) {
+  if (!BAKE.skipSky) drawStage2Sky(ctx, gy);
+  if (!BAKE.skipClouds) drawStage2Clouds(ctx);
 
   const riverTopY = 222;
   const riverH = 24;
@@ -717,18 +749,7 @@ function drawStage2HatakeLandscape(ctx, gy) {
   ctx.lineTo(880, bankTopY);
   ctx.stroke();
 
-  // Sóng nước và ánh sao lấp lánh trên mặt sông
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
-  ctx.lineWidth = 2.2;
-  ctx.lineCap = 'round';
-  for (let rx = 0; rx < 12; rx++) {
-    const waveX = (((rx * 82 - T * 26) % 960) + 960) % 960 - 40;
-    const waveY = riverTopY + 6 + (rx % 3) * 5.5;
-    ctx.beginPath();
-    ctx.moveTo(waveX, waveY);
-    ctx.quadraticCurveTo(waveX + 14, waveY - 2.5, waveX + 28, waveY);
-    ctx.stroke();
-  }
+  if (!BAKE.skipWaves) drawStage2Waves(ctx);
 
   // 6. Bờ kè đá cuội ven sông (Manga Riverbank Stones)
   ctx.fillStyle = '#fde68a';
