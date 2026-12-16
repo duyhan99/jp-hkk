@@ -687,3 +687,39 @@ body.is-playing .quick-chars { display: none; }
 
 /* Khung game: nền xanh không lộ xuống dưới viền mềm */
 .stage-box.mario-frame { background-clip: padding-box; border-color: rgba(255, 255, 255, 0.85); }
+
+/* ============================================================================================
+   TIẾN ĐỘ HỌC & ÔN CHỮ HAY SAI
+   ============================================================================================ */
+.prog-panel {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 18px;
+  border: 2px solid var(--edge);
+  background: linear-gradient(180deg, #fffdf7, #fff7e6);
+}
+@media (min-width: 640px) { .prog-panel { grid-template-columns: 1fr 1fr; align-items: start; } }
+.prog-bars { display: grid; gap: 0.45rem; }
+.prog-row { display: grid; grid-template-columns: 4.6rem 1fr 3.2rem; align-items: center; gap: 0.5rem; font-size: 0.8125rem; font-weight: 800; }
+.prog-label { color: var(--ink); }
+.prog-num { text-align: right; color: #475569; font-variant-numeric: tabular-nums; }
+.prog-track { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; display: block; }
+.prog-fill { display: block; height: 100%; border-radius: 999px; transition: width 0.5s var(--ease-out); }
+.prog-note { margin: 0.1rem 0 0; font-size: 0.75rem; font-weight: 700; color: #64748b; }
+.prog-weak { display: grid; gap: 0.6rem; }
+.weak-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.weak-chip {
+  display: inline-flex; align-items: baseline; gap: 0.3rem;
+  padding: 0.2rem 0.55rem; border-radius: 999px;
+  background: #fff1f2; border: 1.5px solid #fecdd3; color: #9f1239;
+  font-weight: 800; font-size: 0.75rem;
+}
+.weak-chip b { font-size: 1rem; }
+.weak-chip small { color: #be123c; font-weight: 800; }
+.weak-chip i { font-style: normal; color: #e11d48; }
+.prog-empty { margin: 0; font-size: 0.8125rem; font-weight: 700; color: #64748b; }
+.prog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.prog-actions .mario-btn:disabled { opacity: 0.45; box-shadow: none; filter: grayscale(0.5); cursor: not-allowed; }
+.prog-reset { margin-left: auto; min-height: 44px; padding: 0 0.5rem; background: none; border: 0; color: #94a3b8; font-size: 0.75rem; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.prog-reset:hover { color: #e11d48; }

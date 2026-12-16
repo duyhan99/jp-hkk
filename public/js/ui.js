@@ -59,6 +59,7 @@ function selectCharacter(charKey) {
 }
 
 function selectStageMode(stageNum, silent) {
+  REVIEW = null; // chọn màn thủ công thì thoát chế độ ôn tập
   CFG.stageMode = +stageNum;
   savec();
   if (!silent) playMarioSfx('select');
