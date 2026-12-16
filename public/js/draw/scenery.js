@@ -320,7 +320,7 @@ function drawKayabukiHouse(ctx, x, y, scale = 1) {
   ctx.fill();
 
   // Các đường vân rơm trên mái tranh
-  ctx.strokeStyle = '#451a03';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 1.6;
   [
     [-46, -104, -68, -66],
@@ -403,7 +403,7 @@ function drawIrasutoyaTreeTrunk(ctx) {
   ctx.stroke();
 
   // Đường vân gỗ trên thân cây
-  ctx.strokeStyle = '#451a03';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.moveTo(-2, -44);

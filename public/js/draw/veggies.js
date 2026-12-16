@@ -164,7 +164,7 @@ function drawTomatoAndCabbageGarden(ctx, gy, remainingLives, xCenter = 128, scal
 
   // Hai cọc gỗ cắm sâu xuống luống vườn rau lớn
   ctx.fillStyle = '#78350f';
-  ctx.strokeStyle = '#18101c';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.8;
   [-24, 24].forEach(px => {
     ctx.beginPath();
@@ -175,7 +175,7 @@ function drawTomatoAndCabbageGarden(ctx, gy, remainingLives, xCenter = 128, scal
 
   // Bụi cỏ non & lá cà chua nhỏ ôm dưới chân cọc gỗ
   ctx.fillStyle = '#4ade80';
-  ctx.strokeStyle = '#18101c';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.2;
   [-24, 0, 24].forEach(gx => {
     ctx.beginPath();
@@ -190,8 +190,8 @@ function drawTomatoAndCabbageGarden(ctx, gy, remainingLives, xCenter = 128, scal
   ctx.translate(0, -48);
   ctx.rotate(-0.03 + Math.sin(T * 2.5) * 0.012);
 
-  // Đổ bóng khối Manga đen đậm phía sau bảng
-  ctx.fillStyle = '#18101c';
+  // Bóng mềm phía sau bảng
+  ctx.fillStyle = 'rgba(60, 40, 30, 0.22)';
   ctx.beginPath();
   ctx.roundRect(-64, -20, 134, 40, 9);
   ctx.fill();
@@ -201,7 +201,7 @@ function drawTomatoAndCabbageGarden(ctx, gy, remainingLives, xCenter = 128, scal
   boardGrad.addColorStop(0, '#fffbeb');
   boardGrad.addColorStop(1, '#fde68a');
   ctx.fillStyle = boardGrad;
-  ctx.strokeStyle = '#18101c';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 3.2;
   ctx.beginPath();
   ctx.roundRect(-67, -24, 134, 40, 9);

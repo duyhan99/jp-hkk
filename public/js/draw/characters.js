@@ -621,7 +621,7 @@ function drawShisaBuyerScene(ctx, gy, animTime, targetStopX = 520, gardenX = 122
   ctx.fill();
 
   ctx.fillStyle = '#fef3c7';
-  ctx.strokeStyle = '#2b1810';
+  ctx.strokeStyle = '#4a3128';
   ctx.lineWidth = 3.2;
   ctx.beginPath();
   ctx.roundRect(10, -58, 134, 40, 6);
@@ -649,7 +649,7 @@ function drawShisaBuyerScene(ctx, gy, animTime, targetStopX = 520, gardenX = 122
   ctx.fillText('🌺シーサー青果買取🍅', 22, -23);
 
   ctx.fillStyle = '#4ade80';
-  ctx.strokeStyle = '#2b1810';
+  ctx.strokeStyle = '#4a3128';
   ctx.lineWidth = 3.2;
   ctx.beginPath();
   ctx.moveTo(-90, -18);
@@ -757,7 +757,7 @@ function drawShisaBuyerScene(ctx, gy, animTime, targetStopX = 520, gardenX = 122
     ctx.fillText('💰', midX - 28, gy - 82 + coinBob);
     ctx.fillText('🪙', midX + 12, gy - 68 - coinBob);
     ctx.fillStyle = '#fef08a';
-    ctx.strokeStyle = '#2b1810';
+    ctx.strokeStyle = '#4a3128';
     ctx.lineWidth = 3.5;
     ctx.font = '900 15px ' + FF;
     ctx.strokeText('+1000¥ まいどあり!', midX - 55, gy - 108 + coinBob * 0.5);

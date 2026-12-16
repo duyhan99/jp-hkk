@@ -684,3 +684,6 @@ body.is-playing .quick-chars { display: none; }
   .q-block-btn.ok, .q-block-btn.bad { animation: none; }
   .q-block-btn.ok::after { display: none; }
 }
+
+/* Khung game: nền xanh không lộ xuống dưới viền mềm */
+.stage-box.mario-frame { background-clip: padding-box; border-color: rgba(255, 255, 255, 0.85); }

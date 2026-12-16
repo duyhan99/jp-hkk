@@ -719,6 +719,54 @@ function drawStage2Scene(ctx) {
   }
 }
 
+/* Cỏ và hoa dày ở rìa dưới, cuộn nhanh hơn nền (parallax) ở Màn 1 */
+const FLORA = (() => {
+  let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const a = [];
+  for (let k = 0; k < 46; k++) {
+    a.push({ x: (k / 46) * 1760 + r() * 20, h: 14 + r() * 14, blades: 3 + Math.floor(r() * 3),
+      flower: r() < 0.38 ? ['#ff9ebb', '#ffe27a', '#ffffff', '#c4b5fd'][Math.floor(r() * 4)] : null, ph: r() * 6 });
+  }
+  return a;
+})();
+function drawForegroundFlora(ctx) {
+  const off = CFG.stageMode === 1 ? (cam * 1.15) % 1760 : 0;
+  ctx.save();
+  FLORA.forEach(f => {
+    let x = f.x - off;
+    if (x < -30) x += 1760;
+    if (x > LOGICAL_W + 30) return;
+    const sw = REDUCE_MOTION ? 0 : Math.sin(T * 1.6 + f.ph) * 2;
+    for (let b = 0; b < f.blades; b++) {
+      const dx = (b - (f.blades - 1) / 2) * 5;
+      const g = ctx.createLinearGradient(0, LOGICAL_H, 0, LOGICAL_H - f.h);
+      g.addColorStop(0, '#2f8f3f');
+      g.addColorStop(1, '#9be36a');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(x + dx - 3, LOGICAL_H + 1);
+      ctx.quadraticCurveTo(x + dx + sw * 0.5, LOGICAL_H - f.h * 0.5, x + dx + dx * 0.5 + sw, LOGICAL_H - f.h + Math.abs(b - 1) * 2);
+      ctx.quadraticCurveTo(x + dx + 1, LOGICAL_H - f.h * 0.45, x + dx + 3, LOGICAL_H + 1);
+      ctx.fill();
+    }
+    if (f.flower) {
+      const fy = LOGICAL_H - f.h - 3;
+      ctx.fillStyle = f.flower;
+      for (let p = 0; p < 5; p++) {
+        const an = (p / 5) * Math.PI * 2 + 0.3;
+        ctx.beginPath();
+        ctx.arc(x + sw + Math.cos(an) * 3.2, fy + Math.sin(an) * 3.2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#ffd43b';
+      ctx.beginPath();
+      ctx.arc(x + sw, fy, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+  ctx.restore();
+}
+
 /* Chiều sâu kiểu 2.5D: ánh sáng ấm xiên, tối nhẹ ở đáy, lá nhiều tầng phía trước (không viền) */
 function drawSoftLighting(ctx) {
   ctx.save();
@@ -734,6 +782,7 @@ function drawSoftLighting(ctx) {
   vg.addColorStop(1, 'rgba(30, 70, 40, 0.22)');
   ctx.fillStyle = vg;
   ctx.fillRect(0, GY - 10, LOGICAL_W, LOGICAL_H - GY + 10);
+  drawForegroundFlora(ctx);
   // lá phía trước ở hai góc dưới, đung đưa rất nhẹ
   const sway = REDUCE_MOTION ? 0 : Math.sin(T * 1.3) * 0.04;
   const leaf = (x, y, rot, len, c1, c2) => {
@@ -987,16 +1036,16 @@ function drawHUD(ctx) {
     const leftX = bx - bw / 2;
     const topY = by - bh;
 
-    // Bóng đổ đen kiểu Manga
-    ctx.fillStyle = '#18101c';
+    // Bóng đổ mềm
+    ctx.fillStyle = 'rgba(60, 40, 30, 0.2)';
     ctx.beginPath();
     ctx.roundRect(leftX + 3, topY + 3, bw, bh, 14);
     ctx.fill();
 
     // Khung bong bóng thoại có đuôi trỏ xuống nhân vật
     ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#18101c';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(70, 45, 35, 0.5)';
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(leftX, topY, bw, bh, 14);
     ctx.fill();
@@ -1016,7 +1065,7 @@ function drawHUD(ctx) {
 
   sp.forEach(p => {
     ctx.fillStyle = p.col;
-    ctx.strokeStyle = '#18101c';
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
@@ -1030,9 +1079,10 @@ function drawHUD(ctx) {
     ctx.translate(ft.x, ft.y);
     ctx.rotate(-0.05);
     ctx.font = '900 17px "Dela Gothic One", "M PLUS Rounded 1c", ' + FF;
-    ctx.strokeStyle = '#18101c';
-    ctx.lineWidth = 5;
-    ctx.strokeText(ft.txt, 2, 2);
+    ctx.strokeStyle = 'rgba(50, 30, 25, 0.55)';
+    ctx.lineWidth = 4.5;
+    ctx.lineJoin = 'round';
+    ctx.strokeText(ft.txt, 1, 1.5);
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 2.5;
     ctx.strokeText(ft.txt, 0, 0);
