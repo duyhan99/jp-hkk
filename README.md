@@ -4,6 +4,13 @@ Game học **Hiragana, Katakana & Kanji N5** (Chiikawa, Calcifer & Shisa). Đây
 
 Giải thích chi tiết cách code hoạt động: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Deploy lên GitHub Pages
+
+Workflow `.github/workflows/pages.yml` tự build (`npm run build`) và đăng thư mục `public/` mỗi lần push lên `main`.
+Bật một lần: **Settings → Pages → Source: GitHub Actions**. Link: `https://<tên-github>.github.io/<tên-repo>/`.
+Mọi đường dẫn trong game là tương đối nên chạy được dưới đường dẫn con. Repo Free cần ở chế độ **public** thì Pages mới hoạt động.
+(Vẫn deploy được lên Cloudflare Pages như mô tả ở trên.)
+
 ## Test
 
 ```bash
