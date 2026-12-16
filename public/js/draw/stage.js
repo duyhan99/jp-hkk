@@ -760,13 +760,61 @@ function drawHUD(ctx) {
   ctx.roundRect(12, 10, 282, 35, 17.5);
   ctx.stroke();
 
-  let hearts = '';
-  for (let h = 0; h < (CFG.lives || 3); h++) {
-    hearts += h < lives ? '❤️' : '🖤';
-  }
+  // Tim / xu / sao vẽ riêng từng phần để tạo phản ứng nhẹ khi mất tim hoặc nhận xu
   ctx.font = '900 13.5px ' + FF;
+  ctx.textBaseline = 'alphabetic';
+  const total = CFG.lives || 3;
+  const hw = ctx.measureText('❤️').width + 1;
+  const hk = heartPulse > 0 && !REDUCE_MOTION ? heartPulse / 0.7 : 0; // 1 → 0
+  const shakeH = hk ? Math.sin(hk * 28) * 3 * hk : 0;
+  for (let h = 0; h < total; h++) {
+    const lost = h >= lives;
+    const justLost = lost && h === lives && hk > 0;
+    ctx.save();
+    ctx.translate(22 + h * hw + hw / 2 + (lost && !justLost ? 0 : shakeH * (lost ? 0 : 1)), 32 - 5);
+    if (justLost) {
+      const sc = 1 + 0.5 * hk;
+      ctx.scale(sc, sc);
+      ctx.globalAlpha = 0.4 + 0.6 * hk;
+      ctx.fillStyle = '#3b2f3f';
+      ctx.textAlign = 'center';
+      ctx.fillText('❤️', 0, 5);
+    } else {
+      ctx.fillStyle = '#3b2f3f';
+      ctx.textAlign = 'center';
+      ctx.fillText(lost ? '🖤' : '❤️', 0, 5);
+    }
+    ctx.restore();
+  }
+  ctx.textAlign = 'left';
+  const cx0 = 22 + total * hw + 12;
+  const cp = coinPulse > 0 && !REDUCE_MOTION ? Math.sin((1 - coinPulse / 0.55) * Math.PI) : 0;
+  const coinTxt = `🪙 ${coins}`;
+  const cwid = ctx.measureText(coinTxt).width;
+  ctx.save();
+  ctx.translate(cx0 + cwid / 2, 27);
+  ctx.scale(1 + 0.28 * cp, 1 + 0.28 * cp);
+  ctx.fillStyle = cp > 0.05 ? '#b45309' : '#3b2f3f';
+  ctx.textAlign = 'center';
+  ctx.fillText(coinTxt, 0, 5);
+  ctx.restore();
+  ctx.textAlign = 'left';
   ctx.fillStyle = '#3b2f3f';
-  ctx.fillText(`${hearts}   🪙 ${coins}   ★ ${score}`, 22, 32);
+  ctx.fillText(`★ ${score}`, cx0 + cwid + 14, 32);
+
+  // Xu bay từ chỗ hạ kẻ trộm / nhổ củ cải về HUD
+  coinFx.forEach(c => {
+    const k = Math.min(1, c.t / c.d), e = 1 - Math.pow(1 - k, 3);
+    const tx = cx0 + 8, ty = 27;
+    const x = c.x + (tx - c.x) * e;
+    const y = c.y + (ty - c.y) * e - Math.sin(k * Math.PI) * 38;
+    ctx.save();
+    ctx.globalAlpha = 1 - Math.max(0, k - 0.8) * 5;
+    ctx.font = '900 ' + (16 - 5 * k) + 'px ' + FF;
+    ctx.textAlign = 'center';
+    ctx.fillText('🪙', x, y);
+    ctx.restore();
+  });
 
   // Khung HUD tiến trình bên phải kiểu Manga Chapter Box
   const curStageArr = CFG.stageMode === 3 ? STG_M3 : CFG.stageMode === 2 ? STG_M2 : STG_M1;

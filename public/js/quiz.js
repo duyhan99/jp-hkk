@@ -325,6 +325,7 @@ function start() {
   lives = +CFG.lives || 3;
   anim = 0;
   hit = 0;
+  coinPulse = 0; heartPulse = 0; coinFx = [];
   score = 0;
   coins = 0;
   sp = [];
@@ -480,6 +481,11 @@ function choose(op, btn) {
     const pts = CFG.stageMode === 3 ? 200 : CFG.stageMode === 2 ? 150 : 100;
     score += pts;
     coins += 1;
+    coinPulse = 0.55;
+    if (!REDUCE_MOTION) {
+      const fx = CFG.stageMode >= 2 ? m2ThiefX : ev[i].x - 65 - cam;
+      coinFx.push({ x: fx, y: GY - 40, t: 0, d: 0.6 });
+    }
     sayBubble(info.okQuotes[Math.floor(Math.random() * info.okQuotes.length)], 1.3);
 
     if (CFG.stageMode >= 2) {
@@ -504,6 +510,7 @@ function choose(op, btn) {
     playMarioSfx('bad');
     lives--;
     hit = 0.7;
+    heartPulse = 0.7;
     sayBubble(info.badQuotes[Math.floor(Math.random() * info.badQuotes.length)], 1.4);
 
     if (CFG.stageMode >= 2) {

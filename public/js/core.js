@@ -40,6 +40,9 @@ const PX = 210;
 let CFG = load();
 let ev = [], i = 0, cam = 0, mode = 'idle', lives = 3, anim = 0, hit = 0, cur = null, mx = 2000;
 let T = 0, last = 0, score = 0, coins = 0, running = false;
+// Hiệu ứng HUD (chỉ để hiển thị, không ảnh hưởng điểm/tim/xu)
+let coinPulse = 0, heartPulse = 0, coinFx = [];
+const REDUCE_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let bub = { t: '', l: 0 };
 let sp = [];
 let floatingTexts = [];
