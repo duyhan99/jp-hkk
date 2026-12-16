@@ -5,6 +5,7 @@ function update(dt) {
   T += dt;
   if (bub.l > 0) bub.l = Math.max(0, bub.l - dt);
   if (hit > 0) hit = Math.max(0, hit - dt);
+  if (mode === 'win') winT += dt;
   if (coinPulse > 0) coinPulse = Math.max(0, coinPulse - dt);
   if (heartPulse > 0) heartPulse = Math.max(0, heartPulse - dt);
   if (coinFx.length) coinFx = coinFx.filter(c => (c.t += dt) < c.d);
@@ -106,6 +107,8 @@ function draw() {
   } else {
     drawStage1Scene(c);
   }
+  drawSoftLighting(c);
+  if (mode === 'win') drawWinSign(c);
   drawHUD(c);
 
   c.restore();

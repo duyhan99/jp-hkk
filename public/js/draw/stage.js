@@ -12,7 +12,7 @@ function drawMarioObstacle(ctx, x, gy, type = 'pipe', done = false) {
     pGrad.addColorStop(0.7, '#22c55e');
     pGrad.addColorStop(1, '#14532d');
     ctx.fillStyle = pGrad;
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 3;
     ctx.fillRect(-22, -48, 44, 48);
     ctx.strokeRect(-22, -48, 44, 48);
@@ -28,7 +28,7 @@ function drawMarioObstacle(ctx, x, gy, type = 'pipe', done = false) {
     ctx.ellipse(7, -4 - step * 0.3, 6.5, 4, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#fde68a';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 2.8;
     ctx.beginPath();
     ctx.roundRect(-10, -18, 20, 14, 5);
@@ -43,7 +43,7 @@ function drawMarioObstacle(ctx, x, gy, type = 'pipe', done = false) {
     ctx.stroke();
   } else if (type === 'koopa') {
     ctx.fillStyle = '#22c55e';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 2.8;
     ctx.beginPath();
     ctx.ellipse(0, -18, 20, 16, 0, 0, Math.PI * 2);
@@ -58,7 +58,7 @@ function drawMarioObstacle(ctx, x, gy, type = 'pipe', done = false) {
     const bounce = done ? 0 : Math.sin(T * 5) * 3;
     ctx.translate(0, -56 + bounce);
     ctx.fillStyle = done ? '#d6d3d1' : '#facc15';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.roundRect(-20, -20, 40, 40, 5);
@@ -96,7 +96,7 @@ function drawMarioStage1GardenGround(ctx, camX, groundY) {
   const scallopW = 18;
   const sOff = -(((camX % scallopW) + scallopW) % scallopW);
   ctx.fillStyle = '#16a34a';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2;
   ctx.beginPath();
   for (let sx = sOff - scallopW; sx < LOGICAL_W + scallopW; sx += scallopW) {
@@ -106,7 +106,7 @@ function drawMarioStage1GardenGround(ctx, camX, groundY) {
   ctx.stroke();
 
   // Đường viền mặt cỏ đậm nét
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(0, groundY);
@@ -146,7 +146,7 @@ function drawMarioStage1GardenGround(ctx, camX, groundY) {
 
       // Mô đất nâu sẫm tơi xốp ôm quanh gốc củ cải
       ctx.fillStyle = '#4e2a12';
-      ctx.strokeStyle = '#1e1410';
+      ctx.strokeStyle = SOFT_EDGE;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.ellipse(cx, cy + 3, rowCfg.moundRx, rowCfg.moundRy, 0, 0, Math.PI * 2);
@@ -160,7 +160,7 @@ function drawMarioStage1GardenGround(ctx, camX, groundY) {
 
       // Đất vồng nhẹ phủ nửa dưới chân củ cải tạo cảm giác đang mọc trong luống đất
       ctx.fillStyle = '#6f3f1d';
-      ctx.strokeStyle = '#1e1410';
+      ctx.strokeStyle = SOFT_EDGE;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.ellipse(cx, cy + 4.5, rowCfg.moundRx * 0.85, rowCfg.moundRy * 0.58, 0, 0, Math.PI);
@@ -196,7 +196,7 @@ function drawMarioStage1VeggiePatch(ctx, GY, currentLives, customX, scale) {
   // 1. Hàng rào cọc trắng phía sau vườn rau củ cải
   for (let fx = -64; fx <= 64; fx += 16) {
     ctx.fillStyle = '#fefce8';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(fx - 5, -6);
@@ -215,7 +215,7 @@ function drawMarioStage1VeggiePatch(ctx, GY, currentLives, customX, scale) {
 
   // 2. Luống đất tơi xốp nhô cao
   ctx.fillStyle = '#6b2c0e';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.roundRect(-76, -14, 152, 18, 8);
@@ -228,7 +228,7 @@ function drawMarioStage1VeggiePatch(ctx, GY, currentLives, customX, scale) {
     const bounce = Math.sin(T * 3.5 + idx) * 1.2;
     // Lá bắp cải ngoài
     ctx.fillStyle = '#16a34a';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(cx - 6, -15 + bounce, 9, 0, Math.PI * 2);
@@ -263,7 +263,7 @@ function drawMarioStage1VeggiePatch(ctx, GY, currentLives, customX, scale) {
 
     // Tán lá xanh đậm viền đen
     ctx.fillStyle = '#22c55e';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(vx, -38, 12, 0, Math.PI * 2);
@@ -299,7 +299,7 @@ function drawMarioStage1VeggiePatch(ctx, GY, currentLives, customX, scale) {
 
   // 5. Luống củ cải trắng phía trước vườn rau (thay cho hàng gạch đỏ cũ)
   ctx.fillStyle = '#5c3418';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(-74, -6, 148, 14, 7);
@@ -313,7 +313,7 @@ function drawMarioStage1VeggiePatch(ctx, GY, currentLives, customX, scale) {
 
   // 6. Bảng hiệu "🍄 やさい畑 🍅" thiết kế theo Khối Vàng Super Mario (? Block) cắm trên vườn rau
   ctx.fillStyle = '#15803d';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.2;
   ctx.fillRect(-5, -56, 10, 22);
   ctx.strokeRect(-5, -56, 10, 22);
@@ -349,7 +349,7 @@ function drawStage1HarvestRadishBed(ctx, x, gy, idx, isDone) {
 
   // Luống đất tơi xốp mùa thu hoạch củ cải
   ctx.fillStyle = '#5c2808';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(-48, -8, 96, 12, 6);
@@ -362,7 +362,7 @@ function drawStage1HarvestRadishBed(ctx, x, gy, idx, isDone) {
 
   // Rổ tre thu hoạch củ cải đặt cạnh luống
   ctx.fillStyle = '#d97706';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(42, -2);
@@ -408,7 +408,7 @@ function drawStage1DaikonCart(ctx, x, gy, radishCount, isMoving, stagePart = 1) 
   ctx.fill();
 
   // Càng xe gỗ & dây kéo nối trực tiếp từ xe kéo sang tay nhân vật chính
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 6;
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -425,7 +425,7 @@ function drawStage1DaikonCart(ctx, x, gy, radishCount, isMoving, stagePart = 1) 
 
   // Tay cầm ngang ở đầu càng xe kéo
   ctx.fillStyle = '#facc15';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(53, -28, 8, 7, 2);
@@ -445,7 +445,7 @@ function drawStage1DaikonCart(ctx, x, gy, radishCount, isMoving, stagePart = 1) 
 
   // Thùng xe kéo bằng gỗ
   ctx.fillStyle = '#b45309';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.roundRect(-38, -28, 74, 20, 4);
@@ -468,7 +468,7 @@ function drawStage1DaikonCart(ctx, x, gy, radishCount, isMoving, stagePart = 1) 
     ctx.translate(wx, -7);
     ctx.rotate(wheelAngle);
     ctx.fillStyle = '#78350f';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
@@ -495,7 +495,7 @@ function drawStage1NearMarketDecor(ctx, x, gy, isFirstInPart3) {
 
   // Cột gỗ treo đèn lồng đỏ báo hiệu sắp vào khu chợ
   ctx.fillStyle = '#78350f';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.2;
   ctx.fillRect(-4, -92, 8, 92);
   ctx.strokeRect(-4, -92, 8, 92);
@@ -510,7 +510,7 @@ function drawStage1NearMarketDecor(ctx, x, gy, isFirstInPart3) {
     ctx.save();
     ctx.translate(lx + swing, -70);
     ctx.fillStyle = '#ef4444';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.ellipse(0, 0, 10, 13, 0, 0, Math.PI * 2);
@@ -528,7 +528,7 @@ function drawStage1NearMarketDecor(ctx, x, gy, isFirstInPart3) {
 
   if (isFirstInPart3) {
     ctx.fillStyle = '#dc2626';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.roundRect(-62, -114, 124, 22, 5);
@@ -599,7 +599,7 @@ function drawStage1Scene(ctx) {
       ctx.save();
       ctx.translate(sx - 135, GY);
       ctx.fillStyle = '#78350f';
-      ctx.strokeStyle = '#1e1410';
+      ctx.strokeStyle = SOFT_EDGE;
       ctx.lineWidth = 2;
       ctx.fillRect(-3, -54, 6, 54);
       ctx.strokeRect(-3, -54, 6, 54);
@@ -717,6 +717,121 @@ function drawStage2Scene(ctx) {
     const curEv = ev[i];
     drawVeggieThief(ctx, m2ThiefX, GY + 6, curEv.thiefType, m2ThiefFly, m2StolenAnim);
   }
+}
+
+/* Chiều sâu kiểu 2.5D: ánh sáng ấm xiên, tối nhẹ ở đáy, lá nhiều tầng phía trước (không viền) */
+function drawSoftLighting(ctx) {
+  ctx.save();
+  // ánh nắng ấm từ góc trên trái
+  const sun = ctx.createRadialGradient(120, -20, 10, 120, -20, 520);
+  sun.addColorStop(0, 'rgba(255, 244, 200, 0.34)');
+  sun.addColorStop(1, 'rgba(255, 244, 200, 0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+  // tối nhẹ ở đáy để đẩy chiều sâu
+  const vg = ctx.createLinearGradient(0, GY - 10, 0, LOGICAL_H);
+  vg.addColorStop(0, 'rgba(30, 70, 40, 0)');
+  vg.addColorStop(1, 'rgba(30, 70, 40, 0.22)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, GY - 10, LOGICAL_W, LOGICAL_H - GY + 10);
+  // lá phía trước ở hai góc dưới, đung đưa rất nhẹ
+  const sway = REDUCE_MOTION ? 0 : Math.sin(T * 1.3) * 0.04;
+  const leaf = (x, y, rot, len, c1, c2) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot + sway);
+    const g = ctx.createLinearGradient(0, 0, 0, -len);
+    g.addColorStop(0, c1);
+    g.addColorStop(1, c2);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * 0.42, -len * 0.45, 0, -len);
+    ctx.quadraticCurveTo(-len * 0.42, -len * 0.45, 0, 0);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -len * 0.08);
+    ctx.lineTo(0, -len * 0.82);
+    ctx.stroke();
+    ctx.restore();
+  };
+  const H = LOGICAL_H, W = LOGICAL_W;
+  [[-4, H + 6, -0.55, 74], [26, H + 10, -0.15, 86], [58, H + 8, 0.35, 66], [8, H + 12, -1.0, 58]].forEach(l =>
+    leaf(l[0], l[1], l[2], l[3], '#2f9e44', '#8ae26a'));
+  [[W + 4, H + 6, 0.55, 76], [W - 28, H + 10, 0.15, 88], [W - 62, H + 8, -0.35, 64], [W - 6, H + 12, 1.0, 60]].forEach(l =>
+    leaf(l[0], l[1], l[2], l[3], '#2b8a3e', '#86d96a'));
+  ctx.restore();
+}
+
+/* Biển gỗ "ステージクリア!" rơi xuống + hào quang + cánh hoa khi hoàn thành màn (chỉ hiển thị) */
+function drawWinSign(ctx) {
+  const t = REDUCE_MOTION ? 1 : Math.min(1, winT / 0.55);
+  const ease = 1 - Math.pow(1 - t, 3);
+  const bounce = t < 1 ? Math.sin(t * Math.PI) * 6 : Math.sin(winT * 2) * 1.5 * (REDUCE_MOTION ? 0 : 1);
+  const cx = LOGICAL_W / 2, w = 300, h = 66;
+  const y = 54 - (1 - ease) * 120 + bounce;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, t * 1.6);
+  // hào quang vàng phía sau biển
+  const g = ctx.createRadialGradient(cx, y + h / 2, 10, cx, y + h / 2, 210);
+  g.addColorStop(0, 'rgba(255, 236, 150, 0.55)');
+  g.addColorStop(1, 'rgba(255, 236, 150, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(cx - 230, y - 90, 460, 260);
+  // biển gỗ
+  ctx.shadowColor = 'rgba(60, 30, 10, 0.4)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 6;
+  const wg = ctx.createLinearGradient(0, y, 0, y + h);
+  wg.addColorStop(0, '#c98a4b');
+  wg.addColorStop(1, '#9a5f2d');
+  ctx.fillStyle = wg;
+  ctx.beginPath();
+  ctx.roundRect(cx - w / 2, y, w, h, 14);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(255, 230, 190, 0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(cx - w / 2 + 3, y + 3, w - 6, h - 6, 11);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(90, 50, 20, 0.25)';
+  ctx.lineWidth = 1.2;
+  for (let k = 1; k < 4; k++) {
+    ctx.beginPath();
+    ctx.moveTo(cx - w / 2 + 14, y + (h / 4) * k);
+    ctx.lineTo(cx + w / 2 - 14, y + (h / 4) * k + (k % 2 ? 2 : -2));
+    ctx.stroke();
+  }
+  ctx.font = '900 30px "M PLUS Rounded 1c", "Noto Sans JP", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = 'rgba(110, 60, 20, 0.85)';
+  ctx.strokeText('ステージクリア!', cx, y + h / 2 + 1);
+  ctx.fillStyle = '#fff3c4';
+  ctx.fillText('ステージクリア!', cx, y + h / 2 + 1);
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  // cánh hoa anh đào rơi
+  if (!REDUCE_MOTION) {
+    ctx.fillStyle = 'rgba(255, 183, 205, 0.9)';
+    for (let k = 0; k < 14; k++) {
+      const px = (k * 97 + winT * (18 + (k % 4) * 6)) % LOGICAL_W;
+      const py = ((k * 53 + winT * (34 + (k % 3) * 12)) % (LOGICAL_H + 20)) - 10;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(winT * 1.5 + k);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 4.2, 2.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
 }
 
 function drawHUD(ctx) {

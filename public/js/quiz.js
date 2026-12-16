@@ -544,6 +544,7 @@ function fireConfetti() {
 
 function end(win) {
   mode = win ? 'win' : 'over';
+  winT = 0;
   anim = 0;
 
   $('p').classList.remove('hidden');

@@ -5,7 +5,7 @@ function drawMiniBlossom(ctx, x, y, r, petalCol = '#ff85a2', centerCol = '#fde04
   ctx.save();
   ctx.translate(x, y);
   ctx.fillStyle = petalCol;
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 1.35;
   for (let p = 0; p < 5; p++) {
     const ang = (p * Math.PI * 2) / 5 - Math.PI / 2;
@@ -40,7 +40,7 @@ function drawIrasutoyaMountain(ctx, cx, gy, scale = 1) {
   mtGrad.addColorStop(0.6, '#65a30d');
   mtGrad.addColorStop(1, '#4d7c0f');
   ctx.fillStyle = mtGrad;
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.8;
   ctx.lineJoin = 'round';
 
@@ -93,7 +93,7 @@ function drawIrasutoyaMountain(ctx, cx, gy, scale = 1) {
   ctx.restore();
 
   // Viền ngoài toàn bộ ngọn núi bằng nét mực đen Manga
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.8;
   ctx.beginPath();
   ctx.moveTo(-188, 0);
@@ -119,7 +119,7 @@ function drawIrasutoyaMountain(ctx, cx, gy, scale = 1) {
   ];
 
   ctx.fillStyle = '#15803d';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.moveTo(-198, 2);
@@ -151,7 +151,7 @@ function drawIrasutoyaMountain(ctx, cx, gy, scale = 1) {
     if (idx % 2 === 1) {
       // Bụi hoa dưới chân núi
       ctx.fillStyle = '#4ade80';
-      ctx.strokeStyle = '#1e1410';
+      ctx.strokeStyle = SOFT_EDGE;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.ellipse(bx, by + 1, rx * 0.82, ry * 0.75, 0, Math.PI, 0, false);
@@ -165,7 +165,7 @@ function drawIrasutoyaMountain(ctx, cx, gy, scale = 1) {
       drawMiniBlossom(ctx, bx + rx * 0.4, by - ry * 0.38, 4.6, pCol, cCol);
     } else {
       // Bụi cỏ non Manga đan xen
-      ctx.strokeStyle = '#1e1410';
+      ctx.strokeStyle = SOFT_EDGE;
       ctx.lineWidth = 3.2;
       ctx.lineCap = 'round';
       [-6, 0, 6].forEach((gx, gIdx) => {
@@ -195,7 +195,7 @@ function drawKayabukiHouse(ctx, x, y, scale = 1) {
 
   // 1. Nền móng đá cổ truyền (石垣) viền mực Manga
   ctx.fillStyle = '#94a3b8';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.roundRect(-80, -8, 160, 10, 3);
@@ -210,7 +210,7 @@ function drawKayabukiHouse(ctx, x, y, scale = 1) {
 
   // 2. Tường vữa trắng Shikkui & hiên gỗ Engawa (縁側)
   ctx.fillStyle = '#fffbeb';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.6;
   ctx.fillRect(-74, -58, 148, 52);
   ctx.strokeRect(-74, -58, 148, 52);
@@ -241,7 +241,7 @@ function drawKayabukiHouse(ctx, x, y, scale = 1) {
 
   // Bậc thềm gỗ Engawa phía dưới cửa Shoji
   ctx.fillStyle = '#92400e';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.2;
   ctx.fillRect(-74, -18, 78, 12);
   ctx.strokeRect(-74, -18, 78, 12);
@@ -285,7 +285,7 @@ function drawKayabukiHouse(ctx, x, y, scale = 1) {
   roofGrad.addColorStop(0.45, '#b45309');
   roofGrad.addColorStop(1, '#78350f');
   ctx.fillStyle = roofGrad;
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.8;
   ctx.lineJoin = 'round';
 
@@ -336,7 +336,7 @@ function drawKayabukiHouse(ctx, x, y, scale = 1) {
 
   // Đỉnh nóc mái gỗ truyền thống (棟 / 千木)
   ctx.fillStyle = '#fde68a';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.roundRect(-56, -135, 112, 14, 5);
@@ -351,7 +351,7 @@ function drawKayabukiHouse(ctx, x, y, scale = 1) {
 
   // Khói bếp ấm áp bay lên từ mái nhà (Manga Cozy Smoke)
   ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 1.5;
   for (let sm = 0; sm < 3; sm++) {
     const phase = (T * 0.6 + sm * 0.33) % 1;
@@ -371,7 +371,7 @@ function drawKayabukiHouse(ctx, x, y, scale = 1) {
 function drawIrasutoyaTreeTrunk(ctx) {
   // Thân cây gỗ phong cách Manga có viền mực đen đậm & vân vỏ cây
   ctx.fillStyle = '#92400e';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.8;
   ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -423,7 +423,7 @@ function drawAppleTree(ctx, x, y, scale = 1) {
   // 1. Tầng lá bóng đổ phía dưới (Manga Dark Shadow Foliage)
   const backPuffs = [[-38, -68, 19], [-24, -56, 19], [-8, -50, 17], [10, -50, 17], [26, -56, 19], [38, -68, 19]];
   ctx.fillStyle = '#15803d';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.8;
   backPuffs.forEach(([fx, fy, r]) => {
     ctx.beginPath();
@@ -438,7 +438,7 @@ function drawAppleTree(ctx, x, y, scale = 1) {
     [-10, -134, 18], [10, -134, 18], [26, -126, 18], [38, -114, 18],
     [45, -98, 18], [42, -82, 18], [-24, -70, 19], [24, -70, 19], [0, -72, 21]
   ];
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.8;
   mainPuffs.forEach(([px, py, r]) => {
     ctx.beginPath();
@@ -482,7 +482,7 @@ function drawAppleTree(ctx, x, y, scale = 1) {
     ctx.save();
     ctx.translate(ax, ay);
     ctx.fillStyle = '#ef4444';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.ellipse(0, 0, 8.8, 8.2, 0, 0, Math.PI * 2);
@@ -524,7 +524,7 @@ function drawGreenTree(ctx, x, y, scale = 1) {
   tiers.forEach(t => {
     // Tán lá viền mực đen đậm
     ctx.fillStyle = t.mid;
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 2.8;
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -578,7 +578,7 @@ function drawStage2HatakeLandscape(ctx, gy) {
     ctx.save();
     ctx.translate(driftX, cl.y);
     ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 2.2;
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -607,7 +607,7 @@ function drawStage2HatakeLandscape(ctx, gy) {
   mtGrad.addColorStop(0.65, '#65a30d');
   mtGrad.addColorStop(1, '#4d7c0f');
   ctx.fillStyle = mtGrad;
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.6;
   ctx.lineJoin = 'round';
 
@@ -652,7 +652,7 @@ function drawStage2HatakeLandscape(ctx, gy) {
 
   // 4. Bụi cây & bụi hoa đan xen dưới chân núi ven sông (có viền mực đen Manga)
   ctx.fillStyle = '#15803d';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.moveTo(0, riverTopY);
@@ -708,7 +708,7 @@ function drawStage2HatakeLandscape(ctx, gy) {
   ctx.fillStyle = riverGrad;
   ctx.fillRect(0, riverTopY, 880, riverH);
 
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.moveTo(0, riverTopY);
@@ -733,7 +733,7 @@ function drawStage2HatakeLandscape(ctx, gy) {
   // 6. Bờ kè đá cuội ven sông (Manga Riverbank Stones)
   ctx.fillStyle = '#fde68a';
   ctx.fillRect(0, bankTopY, 880, bankH);
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 1.8;
   for (let sx = 0; sx < 880; sx += 28) {
     ctx.fillStyle = (sx / 28) % 2 === 0 ? '#e2e8f0' : '#cbd5e1';
@@ -768,7 +768,7 @@ function drawSakuraTree(ctx, x, y, scale = 1) {
 
   // 1. Thân cây hoa Anh Đào (桜) cổ thụ viền mực đen Manga
   ctx.fillStyle = '#5c3418';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.8;
   ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -798,7 +798,7 @@ function drawSakuraTree(ctx, x, y, scale = 1) {
   ];
 
   // Vẽ viền mực đen bao quanh đám mây hoa Sakura
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 3;
   sakuraPuffs.forEach(([px, py, r]) => {
     ctx.beginPath();
@@ -844,7 +844,7 @@ function drawBushSimple1(ctx, x, y, s = 1) {
 
   // Tán bụi cỏ xanh phong cách Manga có viền mực đen đậm & 3 lớp sáng tối
   ctx.fillStyle = '#15803d';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.8;
   ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -874,7 +874,7 @@ function drawBushSimple1(ctx, x, y, s = 1) {
   ctx.fill();
 
   // Các ngọn cỏ nhọn vươn lên kiểu Manga
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.2;
   ctx.lineCap = 'round';
   [[-38, -20, -44, -29], [2, -32, 0, -42], [36, -20, 43, -28]].forEach(([x1, y1, x2, y2]) => {
@@ -894,7 +894,7 @@ function drawFlowerBush(ctx, x, y, s = 1, variant = 0) {
 
   // 1. Tán lá bụi hoa phong cách Manga có viền mực đen đậm & bóng đổ
   ctx.fillStyle = '#15803d';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.8;
   ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -957,7 +957,7 @@ function drawIchibaYataiStall(ctx, x, gy, scale = 1) {
 
   // Tấm vách gỗ phía sau quầy hàng
   ctx.fillStyle = '#4a2c11';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.4;
   ctx.fillRect(-84, -148, 168, 92);
   ctx.strokeRect(-84, -148, 168, 92);
@@ -1023,7 +1023,7 @@ function drawIchibaYataiStall(ctx, x, gy, scale = 1) {
     ctx.save();
     ctx.translate(lx + swing, -130);
     ctx.fillStyle = '#ef4444';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.ellipse(0, 0, 11, 14, 0, 0, Math.PI * 2);
@@ -1068,7 +1068,7 @@ function drawIchibaYataiStall(ctx, x, gy, scale = 1) {
 
   // Bảng hiệu gỗ lớn trên nóc quầy chợ: "🥬 新鮮！やさい市場 🍅"
   ctx.fillStyle = '#fef3c7';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.roundRect(-78, -208, 156, 24, 6);
@@ -1081,7 +1081,7 @@ function drawIchibaYataiStall(ctx, x, gy, scale = 1) {
 
   // Mặt bàn gỗ nghiêng trưng bày các khay rau củ đa dạng
   ctx.fillStyle = '#854d0e';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(-96, -34);
@@ -1116,7 +1116,7 @@ function drawIchibaYataiStall(ctx, x, gy, scale = 1) {
   // Khay 3 (Giữa): Bắp cải xanh (キャベツ) & Súp lơ xanh (ブロッコリー)
   [[-6, -47], [6, -47], [0, -56]].forEach(([bx, by], bIdx) => {
     ctx.fillStyle = bIdx === 2 ? '#15803d' : '#22c55e';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.arc(bx, by, 7.2, 0, Math.PI * 2);
@@ -1140,7 +1140,7 @@ function drawIchibaYataiStall(ctx, x, gy, scale = 1) {
     ctx.fill();
     // Củ cà rốt cam
     ctx.fillStyle = '#f97316';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(-4.5, -6);
@@ -1158,7 +1158,7 @@ function drawIchibaYataiStall(ctx, x, gy, scale = 1) {
     ctx.translate(ex, ey);
     ctx.rotate(rot);
     ctx.fillStyle = eIdx === 2 ? '#eab308' : '#6b21a8';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.ellipse(0, 0, 5.2, 7.8, 0, 0, Math.PI * 2);
@@ -1179,7 +1179,7 @@ function drawIchibaYataiStall(ctx, x, gy, scale = 1) {
 
   // Thân quầy gỗ bên dưới kèm bảng giá và biểu ngữ chợ rau
   ctx.fillStyle = '#5c3818';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.roundRect(-96, -35, 192, 35, 4);
@@ -1189,7 +1189,7 @@ function drawIchibaYataiStall(ctx, x, gy, scale = 1) {
   // Các thẻ bảng giá nhỏ cắm trước từng khay rau củ (¥100 / 特価)
   [[-70, '大根 ¥100'], [-35, 'トマト'], [0, 'キャベツ'], [35, 'にんじん'], [70, 'なす ¥80']].forEach(([px, label]) => {
     ctx.fillStyle = '#fffbeb';
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 1.4;
     ctx.fillRect(px - 15, -39, 30, 11);
     ctx.strokeRect(px - 15, -39, 30, 11);
@@ -1210,7 +1210,7 @@ function drawIchibaYataiStall(ctx, x, gy, scale = 1) {
 
   // Rổ tre đựng củ cải và bí ngô đặt thêm bên cạnh chân quầy cho sinh động
   ctx.fillStyle = '#d97706';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(-118, -20, 22, 20, 4);

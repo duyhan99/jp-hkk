@@ -256,7 +256,7 @@ function drawVeggieThief(ctx, x, gy, thiefType = 'goomba_thief', flyProg = 0, st
   ctx.rotate(rot);
 
   const step = Math.sin(T * 10) * 4;
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.8;
   ctx.lineJoin = 'round';
 
@@ -374,7 +374,7 @@ function drawVeggieThief(ctx, x, gy, thiefType = 'goomba_thief', flyProg = 0, st
     ctx.fill();
     ctx.stroke();
 
-    ctx.strokeStyle = '#1e1410';
+    ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(-14, -33); ctx.lineTo(-4, -28);
@@ -394,7 +394,7 @@ function drawVeggieThief(ctx, x, gy, thiefType = 'goomba_thief', flyProg = 0, st
   }
 
   ctx.fillStyle = '#16a34a';
-  ctx.strokeStyle = '#1e1410';
+  ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.roundRect(-19, -44, 38, 8, 4);

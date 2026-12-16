@@ -2,7 +2,7 @@
    5. VẼ 4 NHÂN VẬT: CHIIKAWA, HACHIWARE, USAGI & CALCIFER (THAY HARU-CHAN)
    ============================================================================================ */
 function drawChiikawaFace(ctx, yOff = -42, isUsagi = false, isHachi = false) {
-  const lineCol = '#1e1410';
+  const lineCol = '#3a281f';
   ctx.strokeStyle = lineCol;
   ctx.fillStyle = lineCol;
 
@@ -24,7 +24,27 @@ function drawChiikawaFace(ctx, yOff = -42, isUsagi = false, isHachi = false) {
     ctx.stroke();
   }
 
-  [-10, 10].forEach(ex => {
+  // Biểu cảm: chớp mắt định kỳ, mắt cười khi đúng, giọt nước mắt khi sai (chỉ hiển thị)
+  const blink = !REDUCE_MOTION && ((T % 3.9) > 3.76 || ((T * 1.7) % 5.3) > 5.17);
+  const happy = !REDUCE_MOTION && (mode === 'anim' || mode === 'win' || coinPulse > 0);
+  const sad = !REDUCE_MOTION && hit > 0;
+  if (happy || blink) {
+    ctx.strokeStyle = lineCol;
+    ctx.lineWidth = 2.4;
+    [-10, 10].forEach(ex => {
+      ctx.beginPath();
+      if (happy) ctx.arc(ex, yOff - 1, 4.6, Math.PI * 1.1, Math.PI * 1.9);
+      else { ctx.moveTo(ex - 4.6, yOff - 2.5); ctx.lineTo(ex + 4.6, yOff - 2.5); }
+      ctx.stroke();
+    });
+  }
+  if (sad) {
+    ctx.fillStyle = '#7dd3fc';
+    ctx.beginPath();
+    ctx.ellipse(-13.5, yOff + 7, 1.8, 2.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  (happy || blink ? [] : [-10, 10]).forEach(ex => {
     ctx.fillStyle = lineCol;
     ctx.beginPath();
     ctx.ellipse(ex, yOff - 3, 4.8, 5.4, 0, 0, Math.PI * 2);
@@ -131,7 +151,7 @@ function drawChiikawa(ctx, x, y, walk, jump, scale = 1.05, showWeapon = false) {
   const legSwing = walk ? Math.sin(T * 11) * 4.5 : 0;
   ctx.translate(0, -bob);
 
-  const lineCol = '#1e1410';
+  const lineCol = '#3a281f';
   ctx.strokeStyle = lineCol;
   ctx.lineWidth = 3.2;
   ctx.lineCap = 'round';
@@ -230,7 +250,7 @@ function drawHachiware(ctx, x, y, walk, jump, scale = 1.05, showWeapon = false) 
   const legSwing = walk ? Math.sin(T * 11) * 4.5 : 0;
   ctx.translate(0, -bob);
 
-  const lineCol = '#1e1410';
+  const lineCol = '#3a281f';
   const blueCol = '#5c93b5';
   ctx.strokeStyle = lineCol;
   ctx.lineWidth = 3.2;
@@ -361,7 +381,7 @@ function drawUsagi(ctx, x, y, walk, jump, scale = 1.05, showWeapon = false) {
   const legSwing = walk ? Math.sin(T * 13) * 5 : 0;
   ctx.translate(0, -bob);
 
-  const lineCol = '#1e1410';
+  const lineCol = '#3a281f';
   const creamCol = '#fef0c5';
   ctx.strokeStyle = lineCol;
   ctx.lineWidth = 3.2;
@@ -516,11 +536,44 @@ function drawCalcifer(ctx, x, y, walk, jump, scale = 1.05, showWeapon = false) {
   ctx.restore();
 }
 
-function drawSelectedChar(ctx, charKey, x, y, walk, jump, scale = 1.05, showWeapon = false) {
+function drawSelectedCharRaw(ctx, charKey, x, y, walk, jump, scale, showWeapon) {
   if (charKey === 'hachiware') drawHachiware(ctx, x, y, walk, jump, scale, showWeapon);
   else if (charKey === 'usagi') drawUsagi(ctx, x, y, walk, jump, scale, showWeapon);
   else if (charKey === 'calcifer' || charKey === 'haru') drawCalcifer(ctx, x, y, walk, jump, scale, showWeapon);
   else drawChiikawa(ctx, x, y, walk, jump, scale, showWeapon);
+}
+
+// Vẽ nhân vật vào buffer rồi phủ ánh sáng/bóng mềm (source-atop chỉ tác động lên nét nhân vật), kèm hiệu ứng thở nhẹ.
+let _charBuf = null;
+const CHAR_BUF_W = 200, CHAR_BUF_H = 200, CHAR_BUF_FEET = 176;
+function drawSelectedChar(ctx, charKey, x, y, walk, jump, scale = 1.05, showWeapon = false) {
+  if (!ctx.getTransform || !document.createElement) return drawSelectedCharRaw(ctx, charKey, x, y, walk, jump, scale, showWeapon);
+  const m = ctx.getTransform();
+  const sc = Math.hypot(m.a, m.b) || 1;
+  const bw = Math.ceil(CHAR_BUF_W * sc), bh = Math.ceil(CHAR_BUF_H * sc);
+  if (!_charBuf) _charBuf = document.createElement('canvas');
+  if (_charBuf.width !== bw || _charBuf.height !== bh) { _charBuf.width = bw; _charBuf.height = bh; }
+  const b = _charBuf.getContext('2d');
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  b.clearRect(0, 0, bw, bh);
+  b.setTransform(sc, 0, 0, sc, 0, 0);
+  drawSelectedCharRaw(b, charKey, CHAR_BUF_W / 2, CHAR_BUF_FEET, walk, jump, scale, showWeapon);
+  b.globalCompositeOperation = 'source-atop';
+  const hi = b.createRadialGradient(CHAR_BUF_W / 2 - 22, CHAR_BUF_FEET - 78, 4, CHAR_BUF_W / 2 - 22, CHAR_BUF_FEET - 78, 62);
+  hi.addColorStop(0, 'rgba(255,255,255,0.32)');
+  hi.addColorStop(1, 'rgba(255,255,255,0)');
+  b.fillStyle = hi; b.fillRect(0, 0, CHAR_BUF_W, CHAR_BUF_H);
+  const sh = b.createLinearGradient(0, CHAR_BUF_FEET - 42, 0, CHAR_BUF_FEET + 4);
+  sh.addColorStop(0, 'rgba(120,80,150,0)');
+  sh.addColorStop(1, 'rgba(120,80,150,0.2)');
+  b.fillStyle = sh; b.fillRect(0, 0, CHAR_BUF_W, CHAR_BUF_H);
+  b.globalCompositeOperation = 'source-over';
+  const br = REDUCE_MOTION ? 0 : Math.sin(T * 2.4);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1 - 0.008 * br, 1 + 0.016 * br);
+  ctx.drawImage(_charBuf, -CHAR_BUF_W / 2, -CHAR_BUF_FEET, CHAR_BUF_W, CHAR_BUF_H);
+  ctx.restore();
 }
 
 /* ============================================================================================
