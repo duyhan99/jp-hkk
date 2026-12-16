@@ -741,18 +741,23 @@ function drawHUD(ctx) {
     ctx.restore();
   }
 
-  // Khung HUD bên trái kiểu Manga Ink Panel (Đổ bóng đen cứng 3.5px)
-  ctx.fillStyle = '#18101c';
+  // Khung HUD bên trái: viên thuốc kem, bóng mềm (Soft 2.5D)
+  ctx.save();
+  ctx.shadowColor = 'rgba(30, 41, 59, 0.28)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 4;
+  const hg = ctx.createLinearGradient(0, 10, 0, 45);
+  hg.addColorStop(0, '#ffffff');
+  hg.addColorStop(1, '#fdf3e3');
+  ctx.fillStyle = hg;
   ctx.beginPath();
-  ctx.roundRect(15, 13, 282, 35, 11);
+  ctx.roundRect(12, 10, 282, 35, 17.5);
   ctx.fill();
-
-  ctx.fillStyle = '#fffef9';
-  ctx.strokeStyle = '#18101c';
-  ctx.lineWidth = 3;
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(30, 41, 59, 0.14)';
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.roundRect(12, 10, 282, 35, 11);
-  ctx.fill();
+  ctx.roundRect(12, 10, 282, 35, 17.5);
   ctx.stroke();
 
   let hearts = '';
@@ -760,7 +765,7 @@ function drawHUD(ctx) {
     hearts += h < lives ? '❤️' : '🖤';
   }
   ctx.font = '900 13.5px ' + FF;
-  ctx.fillStyle = '#18101c';
+  ctx.fillStyle = '#3b2f3f';
   ctx.fillText(`${hearts}   🪙 ${coins}   ★ ${score}`, 22, 32);
 
   // Khung HUD tiến trình bên phải kiểu Manga Chapter Box
@@ -778,17 +783,22 @@ function drawHUD(ctx) {
   const tw = Math.min(555, ctx.measureText(stgLabel).width + 28);
   const rx = LOGICAL_W - tw - 14;
 
-  ctx.fillStyle = '#18101c';
+  ctx.save();
+  ctx.shadowColor = 'rgba(15, 23, 42, 0.35)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 4;
+  const pg = ctx.createLinearGradient(0, 10, 0, 45);
+  pg.addColorStop(0, '#3a4560');
+  pg.addColorStop(1, '#262f47');
+  ctx.fillStyle = pg;
   ctx.beginPath();
-  ctx.roundRect(rx + 3, 13, tw, 35, 11);
+  ctx.roundRect(rx, 10, tw, 35, 17.5);
   ctx.fill();
-
-  ctx.fillStyle = '#18101c';
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 2.5;
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.roundRect(rx, 10, tw, 35, 11);
-  ctx.fill();
+  ctx.roundRect(rx, 10, tw, 35, 17.5);
   ctx.stroke();
 
   const prog = ev.length > 0 ? Math.min(1, i / ev.length) : 0;

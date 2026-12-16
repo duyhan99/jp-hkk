@@ -3,6 +3,10 @@
   --font-jp: "M PLUS Rounded 1c", "Noto Sans JP", "Nunito", "Be Vietnam Pro", sans-serif;
   --font-manga: "Dela Gothic One", "M PLUS Rounded 1c", "Noto Sans JP", sans-serif;
   --ink: #1e293b;
+  /* Soft 2.5D: viền & bóng mềm thay cho viền đen dày */
+  --edge: rgba(30, 41, 59, 0.2);
+  --lip: rgba(30, 41, 59, 0.22);
+  --glow: rgba(30, 41, 59, 0.38);
 }
 * {
   box-sizing: border-box;
@@ -27,18 +31,18 @@ html, body {
 
 /* Khung viền truyện tranh rõ nét, sạch sẽ, dễ nhìn */
 .mario-frame {
-  border: 3px solid var(--ink);
-  box-shadow: 0 6px 0 var(--ink), 0 12px 24px rgba(30, 41, 59, 0.12);
+  border: 3px solid var(--edge);
+  box-shadow: 0 6px 0 var(--lip), 0 10px 22px -4px var(--glow), 0 12px 24px rgba(30, 41, 59, 0.12);
   position: relative;
 }
 .mario-card {
   background-color: #ffffff;
-  border: 3px solid var(--ink);
-  box-shadow: 0 5px 0 var(--ink), 0 10px 20px rgba(30, 41, 59, 0.1);
+  border: 3px solid var(--edge);
+  box-shadow: 0 5px 0 var(--lip), 0 9px 19px -4px var(--glow), 0 10px 20px rgba(30, 41, 59, 0.1);
 }
 .mario-btn {
-  border: 2.5px solid var(--ink);
-  box-shadow: 0 3.5px 0 var(--ink);
+  border: 2.5px solid var(--edge);
+  box-shadow: 0 3.5px 0 var(--lip), 0 7.5px 14.5px -4px var(--glow);
   transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
   cursor: pointer;
   position: relative;
@@ -46,26 +50,26 @@ html, body {
 .mario-btn:hover:not(:disabled) {
   filter: brightness(1.04);
   transform: translateY(-1px);
-  box-shadow: 0 4.5px 0 var(--ink);
+  box-shadow: 0 4.5px 0 var(--lip), 0 8.5px 17.5px -4px var(--glow);
 }
 .mario-btn:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--ink);
+  box-shadow: 0 1px 0 var(--lip), 0 5px 7px -4px var(--glow);
 }
 
 /* Ô hiển thị câu hỏi trung tâm rõ ràng, nổi bật */
 .manga-burst-box {
   background: linear-gradient(180deg, #fffbeb 0%, #fef08a 100%);
-  border: 3px solid var(--ink);
-  box-shadow: 0 4px 0 var(--ink), inset 0 0 0 2px #ffffff;
+  border: 3px solid var(--edge);
+  box-shadow: 0 4px 0 var(--lip), 0 8px 16px -4px var(--glow), inset 0 0 0 2px #ffffff;
   position: relative;
 }
 
 /* Nút đáp án thống nhất 1 tone màu trắng tinh khiết, không hiển thị màu vàng gợi ý */
 .q-block-btn {
   background: #ffffff;
-  border: 2.5px solid var(--ink);
-  box-shadow: 0 3.5px 0 var(--ink);
+  border: 2.5px solid var(--edge);
+  box-shadow: 0 3.5px 0 var(--lip), 0 7.5px 14.5px -4px var(--glow);
   color: var(--ink);
   position: relative;
   min-height: 42px;
@@ -80,32 +84,32 @@ html, body {
 .q-block-btn:focus:not(:disabled) {
   background: #ffffff;
   transform: translateY(-1.5px);
-  box-shadow: 0 5px 0 var(--ink);
+  box-shadow: 0 5px 0 var(--lip), 0 9px 19px -4px var(--glow);
 }
 .q-block-btn:active:not(:disabled) {
   background: #ffffff;
   transform: translateY(2px);
-  box-shadow: 0 1.5px 0 var(--ink);
+  box-shadow: 0 1.5px 0 var(--lip), 0 5.5px 8.5px -4px var(--glow);
 }
 .q-block-btn.ok {
   background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%) !important;
   color: #fff !important;
-  border-color: var(--ink) !important;
-  box-shadow: 0 3px 0 var(--ink) !important;
+  border-color: var(--edge) !important;
+  box-shadow: 0 3px 0 var(--lip), 0 7px 13px -4px var(--glow) !important;
 }
 .q-block-btn.bad {
   background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%) !important;
   color: #fff !important;
-  border-color: var(--ink) !important;
+  border-color: var(--edge) !important;
   opacity: 0.78;
   transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--ink) !important;
+  box-shadow: 0 1px 0 var(--lip), 0 5px 7px -4px var(--glow) !important;
 }
 
 /* Thẻ chọn nhân vật & chọn màn chơi cân đối, dễ thao tác */
 .char-card, .mode-card {
-  border: 2.5px solid var(--ink);
-  box-shadow: 0 4px 0 var(--ink);
+  border: 2.5px solid var(--edge);
+  box-shadow: 0 4px 0 var(--lip), 0 8px 16px -4px var(--glow);
   transition: all 0.14s ease;
   cursor: pointer;
   position: relative;
@@ -113,7 +117,7 @@ html, body {
 }
 .char-card:hover, .mode-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 0 var(--ink);
+  box-shadow: 0 6px 0 var(--lip), 0 10px 22px -4px var(--glow);
 }
 .char-card.selected {
   border-color: #e11d48;
@@ -157,15 +161,15 @@ body.is-playing {
 
 /* Thẻ chọn bảng chữ (Hiragana / Katakana / Trộn) */
 .script-card {
-  border: 2.5px solid var(--ink);
-  box-shadow: 0 4px 0 var(--ink);
+  border: 2.5px solid var(--edge);
+  box-shadow: 0 4px 0 var(--lip), 0 8px 16px -4px var(--glow);
   transition: all 0.14s ease;
   cursor: pointer;
   color: var(--ink);
 }
 .script-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 0 var(--ink);
+  box-shadow: 0 6px 0 var(--lip), 0 10px 22px -4px var(--glow);
 }
 .script-card.selected {
   border-color: #7c3aed;
@@ -205,7 +209,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 999px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--edge);
   color: #fff;
   font-size: 0.75rem;
   display: inline-flex;
@@ -220,8 +224,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   min-height: 44px;
   padding: 0 0.6rem;
   border-radius: 14px;
-  border: 2.5px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
+  border: 2.5px solid var(--edge);
+  box-shadow: 0 3px 0 var(--lip), 0 7px 13px -4px var(--glow);
   color: var(--ink);
   font-size: 0.8125rem;
   font-weight: 900;
@@ -231,8 +235,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   gap: 0.35rem;
   transition: transform 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
 }
-.hdr-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink); }
-.hdr-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.hdr-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--lip), 0 8px 16px -4px var(--glow); }
+.hdr-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--lip), 0 5px 7px -4px var(--glow); }
 .hdr-btn.hidden { display: none; }
 
 /* Đổi nhân vật nhanh chỉ hiện khi đang chơi (màn hình chính đã có bước chọn nhân vật) */
@@ -261,7 +265,7 @@ body.is-playing .quick-chars { display: none; }
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--edge);
   background: #e11d48;
   color: #fff;
   font-size: 12px;
@@ -280,7 +284,7 @@ body.is-playing .quick-chars { display: none; }
   flex-shrink: 0;
   border-radius: 14px;
   background: #fff;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--edge);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -311,7 +315,7 @@ body.is-playing .quick-chars { display: none; }
 }
 .mode-card.selected .mode-check {
   background: #0284c7;
-  border-color: var(--ink);
+  border-color: var(--edge);
   color: #fff;
 }
 @media (min-width: 768px) {
@@ -326,7 +330,7 @@ body.is-playing .quick-chars { display: none; }
   gap: 4px;
   padding: 4px;
   border-radius: 18px;
-  border: 2.5px solid var(--ink);
+  border: 2.5px solid var(--edge);
   background: #f1f5f9;
   box-shadow: inset 0 2px 0 rgba(30, 41, 59, 0.08);
 }
@@ -348,7 +352,7 @@ body.is-playing .quick-chars { display: none; }
 .segmented .script-card:hover { background: rgba(255, 255, 255, 0.7); transform: none; box-shadow: none; }
 .segmented .script-card.selected {
   background: #fff;
-  border-color: var(--ink);
+  border-color: var(--edge);
   box-shadow: 0 3px 0 #5b21b6;
   color: #5b21b6;
 }
@@ -447,7 +451,7 @@ body.is-playing .quick-chars { display: none; }
 .segmented > .seg-btn:hover { background: rgba(255, 255, 255, 0.7); }
 .segmented > .seg-btn[aria-selected="true"] {
   background: #fff;
-  border-color: var(--ink);
+  border-color: var(--edge);
   box-shadow: 0 3px 0 #be123c;
   color: #be123c;
 }
@@ -463,9 +467,9 @@ body.is-playing .quick-chars { display: none; }
   min-height: 44px;
   padding: 0 0.85rem;
   border-radius: 12px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--edge);
   background: #fff;
-  box-shadow: 0 2.5px 0 var(--ink);
+  box-shadow: 0 2.5px 0 var(--lip), 0 6.5px 11.5px -4px var(--glow);
   font-size: 0.8125rem;
   font-weight: 900;
   color: var(--ink);
@@ -475,8 +479,8 @@ body.is-playing .quick-chars { display: none; }
   transition: transform 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
 }
 .chip-btn .icon { width: 1.05rem; height: 1.05rem; }
-.chip-btn:hover { transform: translateY(-1px); box-shadow: 0 3.5px 0 var(--ink); }
-.chip-btn:active { transform: translateY(2px); box-shadow: 0 0.5px 0 var(--ink); }
+.chip-btn:hover { transform: translateY(-1px); box-shadow: 0 3.5px 0 var(--lip), 0 7.5px 14.5px -4px var(--glow); }
+.chip-btn:active { transform: translateY(2px); box-shadow: 0 0.5px 0 var(--lip), 0 4.5px 5.5px -4px var(--glow); }
 
 /* Ô số có nút −/+ */
 .stepper {
@@ -512,7 +516,7 @@ body.is-playing .quick-chars { display: none; }
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--edge);
   background: #fef9c3;
   font-size: 1.25rem;
   font-weight: 900;
@@ -552,9 +556,9 @@ body.is-playing .quick-chars { display: none; }
 }
 .cfg-check:hover { border-color: #94a3b8; }
 .cfg-check:has(input:checked) {
-  border-color: var(--ink);
+  border-color: var(--edge);
   background: #fdf2f8;
-  box-shadow: 0 2.5px 0 var(--ink);
+  box-shadow: 0 2.5px 0 var(--lip), 0 6.5px 11.5px -4px var(--glow);
 }
 .cfg-check input {
   width: 22px;
@@ -601,9 +605,45 @@ body.is-playing .quick-chars { display: none; }
 .kana-btn:active { transform: scale(0.94); }
 .kana-btn[aria-pressed="true"] {
   background: #fef08a;
-  border-color: var(--ink);
+  border-color: var(--edge);
   color: var(--ink);
-  box-shadow: 0 2px 0 var(--ink);
+  box-shadow: 0 2px 0 var(--lip), 0 6px 10px -4px var(--glow);
 }
 .kana-jp { font-size: 1.15rem; font-weight: 900; line-height: 1.1; }
 .kana-ro { font-size: 0.75rem; font-weight: 700; }
+
+
+/* ============================================================================================
+   SOFT 2.5D / KAWAII: bỏ viền đen dày, dùng khối mềm + bóng nhẹ + ánh bóng trên cùng
+   ============================================================================================ */
+.mario-frame { border-width: 2px; }
+.mario-card { border-width: 2px; }
+.mario-btn, .hdr-btn, .q-block-btn { border-width: 2px; overflow: hidden; }
+.mario-btn::before, .hdr-btn::before, .q-block-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 48% 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0));
+  pointer-events: none;
+}
+.hdr-btn { position: relative; }
+.q-block-btn::before { background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0)); }
+.q-block-btn { background: linear-gradient(180deg, #ffffff 0%, #f8f4ee 100%); }
+.q-block-btn.ok::before, .q-block-btn.bad::before { opacity: 0.45; }
+.manga-burst-box { background: linear-gradient(180deg, #fffdf2 0%, #fde68a 100%); box-shadow: 0 4px 0 var(--lip), 0 10px 18px -6px var(--glow), inset 0 2px 0 rgba(255,255,255,0.9); }
+.mario-frame { border-radius: 22px; box-shadow: 0 6px 0 var(--lip), 0 16px 28px -10px var(--glow); }
+#topHdr {
+  background-image: linear-gradient(180deg, #ff6f9f 0%, #f24d86 100%);
+  box-shadow: 0 5px 0 rgba(190, 24, 93, 0.35), 0 14px 24px -10px rgba(190, 24, 93, 0.5), inset 0 2px 0 rgba(255,255,255,0.4);
+  border-color: rgba(255,255,255,0.55);
+}
+.char-card, .mode-card { border-width: 2px; }
+.char-card.selected { box-shadow: 0 0 0 3px #fecdd3, 0 5px 0 rgba(159, 18, 57, 0.35), 0 10px 18px -8px rgba(159, 18, 57, 0.5); }
+.mode-card.selected { box-shadow: 0 0 0 3px #bae6fd, 0 5px 0 rgba(3, 105, 161, 0.35), 0 10px 18px -8px rgba(3, 105, 161, 0.5); }
+.step-num, .char-badge, .mode-icon { border-width: 1.5px; border-color: rgba(30,41,59,0.28); }
+/* Viền Tailwind cũ #1e293b trong HTML/JS */
+.border-\[\#1e293b\] { border-color: var(--edge) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .mario-btn, .hdr-btn, .q-block-btn, .char-card, .mode-card { transition: none; }
+}
