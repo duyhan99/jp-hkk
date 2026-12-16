@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 
 const root = path.join(__dirname, '..', 'public');
-const SCALE = 2; // 1760×800: nét trên màn hình Retina
+const SCALE = 1.5; // 1320×600: khớp giới hạn DPR 1.5 của canvas (core.js) nên dán 1:1, không phải thu nhỏ mỗi khung
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => {
   let p = path.join(root, decodeURIComponent(q.url.split('?')[0]));

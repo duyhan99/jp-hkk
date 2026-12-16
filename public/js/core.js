@@ -5,7 +5,8 @@ const LOGICAL_W = 880;
 const LOGICAL_H = 400;
 
 function syncStageSizeAndHiDPI() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  // Giới hạn 1.5 để nhẹ máy yếu: màn Retina 2x vẫn đủ nét cho đồ họa dạng hoạt hình
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   const targetCanvasW = Math.round(LOGICAL_W * dpr);
   const targetCanvasH = Math.round(LOGICAL_H * dpr);
 
