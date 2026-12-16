@@ -7,7 +7,7 @@
     "build": "npm run build:css && npm run vendor",
     "build:css": "tailwindcss -i src/tailwind.css -o public/css/tailwind.css --minify",
     "watch:css": "tailwindcss -i src/tailwind.css -o public/css/tailwind.css --watch",
-    "bake:stage2": "node tools/bake-stage2.js",
+    "bake": "node tools/bake-scenery.js",
     "vendor": "node -e \"require('fs').mkdirSync('public/vendor',{recursive:true});require('fs').copyFileSync('node_modules/canvas-confetti/dist/confetti.browser.js','public/vendor/confetti.browser.js')\"",
     "dev": "npx --yes serve public -l 5173"
   },
