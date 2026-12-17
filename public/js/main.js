@@ -141,7 +141,8 @@ function loop(ts) {
   last = ts;
   qualityWatch(gap);
 
-  update(dt);
+  // window.__SPEED chỉ để test tua nhanh thời gian game (mặc định 1); người chơi không đụng tới
+  for (let s = 0, n = Math.max(1, Math.min(20, window.__SPEED | 0)); s < n; s++) update(dt);
   draw();
   requestAnimationFrame(loop);
 }

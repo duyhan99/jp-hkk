@@ -47,10 +47,11 @@ test('say(): chữ đơn phát 1 file, cụm ghép từ âm tiết, tắt giọn
       window.Audio = function (src) { this.src = src; this.play = () => { played.push(src); setTimeout(() => this.onended && this.onended(), 5); return Promise.resolve(); }; this.pause = () => {}; };
       window.speechSynthesis.speak = u => spoken.push(u.text);
       const wait = ms => new Promise(r => setTimeout(r, ms));
+      const until = async (n, ms = 4000) => { const t0 = performance.now(); while (played.length < n && performance.now() - t0 < ms) await wait(10); };
       const out = {};
-      say('あ'); await wait(40); out.one = played.splice(0);
-      say('アイウ'); await wait(300); out.seq = played.splice(0);
-      say('きゃ'); await wait(40); out.yoon = played.splice(0);
+      say('あ'); await until(1); out.one = played.splice(0);
+      say('アイウ'); await until(3); await wait(100); out.seq = played.splice(0);
+      say('きゃ'); await until(1); await wait(100); out.yoon = played.splice(0);
       say('zzz'); await wait(40); out.unknown = { played: played.splice(0), spoken: spoken.splice(0) };
       CFG.voice = false; say('あ'); await wait(40); out.off = { played: played.splice(0), spoken: spoken.splice(0) };
       CFG.voice = true; CFG.rate = 1.2; say('あ'); await wait(40); out.manifest = VOICE.files['あ'];

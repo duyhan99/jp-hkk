@@ -56,14 +56,14 @@ test('trả lời sai trừ 1 tim và không cộng xu; trả lời đúng cộn
   } finally { await g.close(); }
 });
 
-// Chơi hết từng màn bằng cách luôn chọn đúng. Đặt QUICK=1 để bỏ qua (chậm ~2 phút).
+// Chơi hết từng màn bằng cách luôn chọn đúng (tua nhanh thời gian game x8). Đặt QUICK=1 để bỏ qua.
 describe('chơi hết cả 3 màn', { concurrency: true }, () => {
 for (const [stage, total] of [[1, 32], [2, 45], [3, 30]]) {
-  it(`Màn ${stage} (${total} câu) không lỗi`, { skip: !!process.env.QUICK, timeout: 120000 }, async () => {
+  it(`Màn ${stage} (${total} câu) không lỗi`, { skip: !!process.env.QUICK, timeout: 90000 }, async () => {
     const g = await openGame();
     try {
       const p = g.page;
-      await p.evaluate(s => { selectStageMode(s); start(); }, stage);
+      await p.evaluate(s => { window.__SPEED = 8; selectStageMode(s); start(); }, stage); // tua nhanh thời gian game
       let n = 0;
       while (n <= total + 5) {
         if (await p.evaluate(() => !document.getElementById('endBanner').classList.contains('hidden'))) break;
@@ -72,7 +72,7 @@ for (const [stage, total] of [[1, 32], [2, 45], [3, 30]]) {
           await p.evaluate(() => [...document.querySelectorAll('#opts button')].find(b => b.querySelector('.jp-text').textContent.trim() === cur.ans).click());
           n++;
         }
-        await p.waitForTimeout(ready ? 120 : 80);
+        await p.waitForTimeout(ready ? 40 : 25);
       }
       assert.equal(n, total);
       assert.ok(await p.evaluate(() => !document.getElementById('endBanner').classList.contains('hidden')), 'không thấy bảng kết thúc');

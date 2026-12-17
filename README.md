@@ -58,7 +58,7 @@ Game đo tốc độ khung hình. Nếu máy chậm thì tự hạ mức và nh�
 ```bash
 npm install
 npx playwright install chromium   # lần đầu
-npm test            # đầy đủ (~2 phút): dữ liệu, câu hỏi, đúng/sai, chơi hết 3 màn
+npm test            # đầy đủ (~45 giây): dữ liệu, câu hỏi, đúng/sai, chơi hết 3 màn (tua nhanh x8)
 npm run test:quick  # ~6 giây: bỏ phần chơi hết 3 màn
 ```
 

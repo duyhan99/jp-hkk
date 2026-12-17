@@ -129,7 +129,7 @@ Game vẽ lại toàn canvas mỗi khung hình nên máy yếu dễ lag. Có 3 m
 | `npm run build` | Chạy lần lượt: `build:css` (Tailwind), `vendor` (copy confetti), `build:fonts` (cắt font tự host), `build:sw` (sinh `sw.js`) |
 | `npm run bake` | Xuất lại 4 ảnh nền bake từ code vẽ (cần Playwright). **Chạy khi sửa `draw/scenery.js`**, nếu quên thì game vẫn hiện ảnh cũ |
 | `npm run build:icons` | Vẽ lại bộ icon PWA |
-| `npm test` | Test đầy đủ (khoảng 2 phút); chạy trước `build:fonts` và `build:sw` |
+| `npm test` | Test đầy đủ (khoảng 45 giây; test chơi hết 3 màn tua nhanh thời gian game x8 qua `window.__SPEED`); chạy trước `build:fonts` và `build:sw` |
 | `npm run test:quick` | Bản nhanh (khoảng 6 giây), bỏ phần chơi hết 3 màn |
 | `npm run dev` | Chạy thử ở `http://localhost:5173` |
 
