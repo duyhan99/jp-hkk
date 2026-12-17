@@ -1,22 +1,30 @@
 # Kiến trúc dự án jp-hkk (だいこん Kana World)
 
-Game học tiếng Nhật (Hiragana, Katakana, Kanji N5) chạy hoàn toàn trên trình duyệt: không có server, không có cơ sở dữ liệu. Tổng khoảng 6.000 dòng, phần lớn là code vẽ hình bằng canvas.
+Game học tiếng Nhật (Hiragana, Katakana, Kanji N5) chạy hoàn toàn trên trình duyệt: không có server, không có cơ sở dữ liệu. Tổng khoảng 5.700 dòng JS, phần lớn là code vẽ hình bằng canvas. Chạy được offline và cài lên điện thoại như app (PWA).
 
 ## 1. Cấu trúc thư mục
 
 ```
 jp-hkk/
-├─ public/                 ← toàn bộ website, Cloudflare Pages deploy thư mục này
+├─ public/                 ← toàn bộ website, GitHub Pages deploy thư mục này
 │  ├─ index.html           ← khung giao diện: header, trang chủ, khung game, ô câu hỏi, bảng cài đặt
 │  ├─ css/style.css        ← CSS tự viết (thẻ, nút, bảng cài đặt…)
-│  ├─ css/tailwind.css     ← file sinh tự động khi build, KHÔNG sửa tay
-│  ├─ assets/*.webp        ← 3 ảnh: Calcifer, Shisa, vườn rau
-│  ├─ vendor/              ← thư viện pháo hoa (canvas-confetti), copy từ node_modules
-│  ├─ _headers             ← cấu hình header/cache cho Cloudflare
-│  └─ js/                  ← 17 file JS (xem mục 2)
+│  ├─ css/tailwind.css     ← sinh khi build, KHÔNG sửa tay
+│  ├─ css/fonts.css        ← sinh khi build (khai báo font tự host), không commit
+│  ├─ fonts/               ← sinh khi build (file .woff2 đã cắt gọn), không commit
+│  ├─ assets/*.webp        ← ảnh nhân vật (Calcifer, Shisa), vườn rau và 4 ảnh nền "bake" sẵn (xem mục 8)
+│  ├─ icons/               ← icon PWA (192, 512, maskable, apple-touch)
+│  ├─ manifest.webmanifest ← khai báo app cài được
+│  ├─ sw.js                ← service worker, sinh khi build, không commit
+│  ├─ vendor/              ← canvas-confetti, copy từ node_modules khi build
+│  ├─ _headers             ← header/cache cho Cloudflare (GitHub Pages bỏ qua)
+│  └─ js/                  ← 18 file JS (xem mục 2)
 ├─ src/tailwind.css        ← file nguồn để build css/tailwind.css
+├─ tools/                  ← script build: build-fonts, build-sw, build-icons, bake-scenery
+├─ tests/                  ← test tự động (node:test + Playwright)
+├─ .github/workflows/      ← test.yml (CI) và pages.yml (deploy)
 ├─ docs/ARCHITECTURE.md    ← tài liệu này
-├─ package.json            ← các lệnh build / dev
+├─ package.json            ← các lệnh build / test / dev
 └─ README.md
 ```
 
@@ -27,19 +35,21 @@ jp-hkk/
 | Thứ tự | File | Vai trò |
 |---|---|---|
 | 1 | `icons.js` | Bộ icon SVG; tự thay các thẻ `<span data-icon="…">`, hàm `icon(name)` dùng trong JS |
-| 2 | `assets.js` | Polyfill `roundRect`, nạp 3 ảnh webp |
+| 2 | `assets.js` | Polyfill `roundRect`, nạp ảnh webp (nhân vật và 4 ảnh nền bake) |
 | 3 | `config.js` | Cài đặt mặc định (`DEFAULT`), tên các đợt (`STG_M1/M2/M3`), lời thoại nhân vật (`CHAR_INFO`) |
 | 4 | `data/hiragana.js` | 46 chữ (`H`), âm đục, âm ghép, từ vựng Hiragana |
 | 5 | `data/katakana.js` | `toKata()`, cặp chữ dễ nhầm (`KATA_CONFUSE`), từ ngoại lai |
 | 6 | `data/kanji-n5.js` | 102 Kanji (`KANJI_N5`), nhóm chủ đề, chữ giống nhau (`KANJI_SIMILAR`), 150 từ ví dụ |
-| 7 | `core.js` | Canvas, biến trạng thái game, `load()` / `savec()` cài đặt |
+| 7 | `core.js` | Canvas, biến trạng thái game, `load()` / `savec()` cài đặt, mức chất lượng `QUALITY`, màu viền `SOFT_EDGE` |
 | 8 | `audio.js` | Âm thanh 8-bit tự tạo bằng Web Audio (không dùng file mp3) |
 | 9–11 | `draw/veggies.js`, `draw/scenery.js`, `draw/characters.js` | Vẽ rau củ, phong cảnh, nhân vật bằng canvas |
 | 12 | `ui.js` | Chọn nhân vật / màn / bảng chữ, cập nhật tiêu đề và nút Chơi |
-| 13 | `quiz.js` | Tạo câu hỏi, hiện đáp án, chấm đúng/sai, màn kết thúc |
+| 12b | `progress.js` | Theo dõi tiến độ từng chữ, chọn câu ưu tiên chữ hay sai, ván ôn tập (mục 5b). Nạp **trước** `quiz.js` |
+| 13 | `quiz.js` | Tạo câu hỏi, hiện đáp án, chấm đúng/sai (có ghi tiến độ), màn kết thúc |
 | 14 | `settings.js` | Bảng cài đặt |
 | 15 | `draw/stage.js` | Vẽ sân khấu từng màn và thanh điểm/tiến độ (HUD) |
-| 16 | `main.js` | Vòng lặp game (`requestAnimationFrame`, ~60 lần/giây), khởi tạo |
+| 16 | `main.js` | Vòng lặp game (`requestAnimationFrame`, 60 hoặc 30 lần/giây), tự hạ chất lượng khi máy chậm, khởi tạo |
+| 17 | `pwa.js` | Đăng ký service worker, thông báo có bản mới, nút Cài app |
 
 **Thêm file JS mới thì phải chèn đúng vị trí trong `index.html`**: file định nghĩa biến phải đứng trước file chạy code dùng biến đó ngay khi nạp.
 
@@ -84,18 +94,58 @@ Trang chủ ──[Chơi]──► start(): tạo danh sách câu hỏi ev[] the
 - `load()` ghép `DEFAULT` với dữ liệu đã lưu, nên **cài đặt mới thêm vào `DEFAULT` tự có giá trị mặc định** mà không làm hỏng dữ liệu cũ.
 - Cài đặt nằm trên từng máy/trình duyệt; không có tài khoản, không đồng bộ.
 
-## 6. Build và deploy
+### 5b. Theo dõi tiến độ và ôn chữ hay sai (`progress.js`)
+
+- Lưu riêng ở `localStorage` key `hira-progress-v1`. Mỗi "đơn vị" học có bộ đếm đúng/sai và một **hộp** (kiểu Leitner) từ 0 đến 4. Khóa đơn vị: `hira:shi`, `kata:tsu`, `k:友` (Kanji), `kw:友だち` (từ Kanji), `w:…` (từ).
+- Chỉ tính **lần trả lời đầu** của mỗi câu. Đúng thì lên hộp, sai thì về hộp 0. Từ hộp 3 trở lên là "đã thuộc" (hằng `PROG_MASTER_BOX`).
+- `drawFromDeck()` trong `quiz.js` xáo bài **có trọng số** (`weightedShuffle`, trọng số theo hộp `[6, 3, 1.5, 0.7, 0.4]`), nên chữ hay sai xuất hiện sớm hơn. Trả lời sai thì chữ đó được chèn lại sau khoảng 2 câu.
+- Ván **ôn tập** (`startReview`) dùng lại Màn 1 (20 câu) hoặc Màn 3 (18 câu) với nhóm chữ yếu, biến `REVIEW` đang bật. Nếu quá ít chữ yếu thì đệm thêm chữ chưa thuộc cho đủ 8 để có đáp án nhiễu. Chọn màn thủ công thì thoát ôn tập.
+- Câu đọc cụm nhiều chữ chưa được ghi từng chữ (khó biết sai chữ nào).
+- Giao diện: mục 4 trên trang chủ (`#progPanel`) có thanh tiến độ, danh sách chữ yếu, nút ôn và nút xóa tiến độ.
+
+### 5c. Chất lượng đồ họa tự động (`core.js`, `main.js`)
+
+Game vẽ lại toàn canvas mỗi khung hình nên máy yếu dễ lag. Có 3 mức, tự hạ khi đo thấy chậm:
+
+| Mức | Độ phân giải canvas | FPS | Bỏ bớt |
+|---|---|---|---|
+| 2 (mặc định) | tối đa 1.5x | 60 | không |
+| 1 | 1x | 60 | lá phía trước, cỏ hoa, bóng nhân vật |
+| 0 | 1x | 30 | thêm cả lớp ánh sáng |
+
+- `qualityWatch()` trong `main.js` tính khoảng cách trung bình giữa các khung hình trong cửa sổ 60 khung (bỏ 20 khung đầu). Trên 24 ms thì hạ một mức. **Chỉ hạ, không tự nâng lại** để tránh nhảy qua nhảy lại.
+- Mức hiện tại lưu ở `localStorage` key `hira-quality`, nên lần sau máy yếu vào thẳng mức phù hợp. Muốn đặt lại thì xóa khóa này.
+- Ép mức để thử: thêm `?quality=0`, `?quality=1` hoặc `?quality=2` vào địa chỉ (không lưu).
+- Chế độ "Giảm chuyển động" của hệ điều hành tắt các hiệu ứng trang trí (`REDUCE_MOTION`).
+
+## 6. Build, test và deploy
 
 | Lệnh | Làm gì |
 |---|---|
-| `npm install` | Cài Tailwind CLI và canvas-confetti |
-| `npm run build` | Sinh `public/css/tailwind.css` (chỉ giữ class thực sự dùng) và copy confetti vào `public/vendor/` |
-| `npm run watch:css` | Tự build lại CSS khi đang sửa |
+| `npm install` | Cài Tailwind CLI, canvas-confetti, font, Playwright |
+| `npm run build` | Chạy lần lượt: `build:css` (Tailwind), `vendor` (copy confetti), `build:fonts` (cắt font tự host), `build:sw` (sinh `sw.js`) |
+| `npm run bake` | Xuất lại 4 ảnh nền bake từ code vẽ (cần Playwright). **Chạy khi sửa `draw/scenery.js`**, nếu quên thì game vẫn hiện ảnh cũ |
+| `npm run build:icons` | Vẽ lại bộ icon PWA |
+| `npm test` | Test đầy đủ (khoảng 2 phút); chạy trước `build:fonts` và `build:sw` |
+| `npm run test:quick` | Bản nhanh (khoảng 6 giây), bỏ phần chơi hết 3 màn |
 | `npm run dev` | Chạy thử ở `http://localhost:5173` |
 
-- **Cloudflare Pages:** Framework preset *None*, Build command `npm run build`, Build output directory `public`. Push lên `main` là tự deploy.
-- **Thêm class Tailwind mới vào HTML/JS thì phải build lại CSS** khi chạy thử trên máy (Cloudflare tự build khi deploy). Tailwind quét toàn bộ `public/` để tìm class.
-- Không đặt `X-Frame-Options` trong `_headers` để vẫn nhúng được vào Google Sites.
+- **Test** (`tests/`): `data.test.js` kiểm tra dữ liệu chữ và Kanji; `game.test.js` kiểm tra 3 dạng bảng chữ × 200 câu, luật tim/xu, chơi hết 3 màn và chất lượng tự động; `progress.test.js` kiểm tra ghi tiến độ và ôn tập; `pwa.test.js` kiểm tra offline và cập nhật. Playwright ghim `1.63.0` để khớp trình duyệt cài sẵn.
+- **CI** (`.github/workflows/test.yml`): mỗi lần push/PR chạy `npm ci`, cài Chromium, `npm run build`, `npm test`.
+- **Deploy** (`.github/workflows/pages.yml`): push lên `main` thì chạy `npm ci && npm run build` rồi đăng `public/` lên **GitHub Pages**, địa chỉ `https://duyhan99.github.io/jp-hkk/`.
+  - Settings → Pages → Source phải là **GitHub Actions**. Nếu để *Deploy from a branch* thì GitHub xuất bản README bằng Jekyll thay vì game.
+  - Site chạy dưới đường dẫn con `/jp-hkk/`, nên mọi đường dẫn trong game phải là **tương đối** (không bắt đầu bằng `/`).
+  - Các file sinh khi build (`sw.js`, `fonts/`, `css/fonts.css`) không commit; `css/tailwind.css` và `vendor/confetti.browser.js` có commit.
+- Thêm class Tailwind mới vào HTML/JS thì phải build lại CSS khi chạy thử trên máy (Tailwind quét toàn bộ `public/`).
+- Muốn nhúng vào Google Sites thì không đặt `X-Frame-Options`. Lưu ý trình duyệt có thể chặn service worker trong iframe, nên offline và cài app nên dùng link trực tiếp.
+
+## 6b. PWA (chơi offline, cài như app)
+
+- **`manifest.webmanifest`**: `start_url`, `scope`, `id` đều `./` (tương đối, hợp với `/jp-hkk/`), chế độ standalone, màu chủ đề `#f24d86`.
+- **`sw.js`** do `tools/build-sw.js` sinh: danh sách `PRECACHE` (khoảng 100 file, 1,6 MB) và tên cache `kana-<hash>` tính từ nội dung, nên mỗi lần nội dung đổi thì bản service worker đổi theo. Chiến lược cache-first, trang lỗi mạng thì trả `./`.
+- **Cập nhật an toàn:** bản mới cài ngầm và **không** tự kích hoạt. `pwa.js` hiện thông báo kèm nút "Tải lại"; bấm thì mới gửi lệnh `skipWaiting`. Nhờ vậy không cắt ngang ván đang chơi.
+- **Font tự host** (`tools/build-fonts.js`): đọc `@fontsource/{nunito, be-vietnam-pro, m-plus-rounded-1c}`, chỉ giữ các "lát" (unicode-range) chứa ký tự thực sự dùng trong game (khoảng 0,9 MB). Không còn dùng Google Fonts.
+- Nút **Cài app** (`#installBtn`) hiện trên Chrome/Edge/Android. iPhone/iPad dùng Safari → Chia sẻ → Thêm vào Màn hình chính.
 
 ## 7. Muốn sửa X thì sửa ở đâu
 
@@ -109,21 +159,38 @@ Trang chủ ──[Chơi]──► start(): tạo danh sách câu hỏi ev[] the
 | Thêm dạng câu hỏi | `js/quiz.js` → `mk()` / `mkKanji()`, rồi khai báo đợt trong `start()` |
 | Đổi giao diện trang chủ / cài đặt | `index.html` + `css/style.css` |
 | Thêm icon | `js/icons.js` → `ICON_PATHS`, dùng `<span data-icon="tên" class="icon"></span>` |
+| Chỉnh ngưỡng "đã thuộc", trọng số chữ yếu, số câu ôn | `js/progress.js` (đầu file) |
+| Chỉnh ngưỡng tự hạ chất lượng | `js/main.js` → `qualityWatch()` |
+| Sửa cảnh nền (núi, bụi, vườn) | `js/draw/scenery.js` rồi chạy `npm run bake` |
+| Thêm/bớt file được lưu offline | tự động: `tools/build-sw.js` quét `public/` khi build |
+| Thêm font hoặc ký tự đặc biệt | `tools/build-fonts.js` (danh sách gói font và nguồn ký tự) |
 
-## 8. Điểm yếu và nợ kỹ thuật
+## 8. Cảnh nền "bake" sẵn
 
-1. **Chưa có test tự động trong repo.** Các lần sửa trước được kiểm tra bằng script Playwright chạy ngoài repo (chơi hết 3 màn, kiểm tra 300 câu mỗi dạng, đo vùng chạm ≥ 44px). Nên đưa vào `tests/` kèm lệnh `npm test`.
+Cảnh nền (núi và bụi Màn 1, nền và tiền cảnh vườn Màn 2/3) được vẽ một lần thành ảnh WebP trong `public/assets/` rồi dán lên canvas mỗi khung hình. Việc này nhẹ hơn nhiều so với vẽ lại hàng nghìn nét mỗi khung.
+
+- `tools/bake-scenery.js` mở trang, chạy chính code vẽ trong `draw/scenery.js` rồi xuất ảnh ở **1.5x** (`SCALE = 1.5`) cho khớp trần độ phân giải của canvas, để dán 1:1 không phải thu phóng.
+- Hàm vẽ nền (`drawStage1Parallax`, `drawStage2Backdrop`) dùng ảnh khi đã nạp xong, nếu chưa thì **tự quay về vẽ trực tiếp**. Tắt bake để so sánh: gõ `USE_BAKED_STAGE1 = false` hoặc `USE_BAKED_STAGE2 = false` trong console.
+- Những thứ chuyển động (củ cải đung đưa, nhân vật, khói bếp, cỏ hoa tiền cảnh) vẫn vẽ trực tiếp. Củ cải Màn 1 dùng bộ nhớ đệm sprite (`drawCachedRadish`), lớp ánh sáng tĩnh được vẽ sẵn vào một buffer.
+- **Sửa `scenery.js` mà quên `npm run bake` thì người chơi vẫn thấy hình cũ.**
+
+## 9. Điểm yếu và nợ kỹ thuật
+
+1. **Test chưa kiểm tra giao diện** (ảnh chụp, bố cục, hiệu ứng): chỉ kiểm tra logic và lỗi. Sửa hình ảnh vẫn cần xem bằng mắt.
 2. **Biến toàn cục + thứ tự nạp file:** dễ trùng tên (ví dụ `cv` là canvas, `sh` là hàm xáo bài). Nếu app lớn thêm nên chuyển sang ES module.
-3. **Cách xáo bài** `sort(() => Math.random() - 0.5)` hơi lệch xác suất; thay bằng Fisher–Yates sẽ chuẩn hơn.
-4. **Phát âm** dùng giọng đọc có sẵn của trình duyệt (`speechSynthesis`, `ja-JP`): chất lượng tùy máy, có máy không có giọng tiếng Nhật.
-5. **Dữ liệu Kanji chưa được người dò lại:** âm Hán Việt và cách đọc nên được người giỏi tiếng Nhật kiểm tra.
-6. **Code vẽ rất dài** (~3.200 dòng canvas, lớn nhất `draw/scenery.js` 1.223 dòng): ít khi cần sửa nhưng khó đọc.
-7. **Font tải từ Google Fonts:** cần mạng để hiện đúng font; muốn chạy offline (PWA) nên tự host font.
-8. **Bản quyền:** Chiikawa, Calcifer và chướng ngại vật kiểu Mario thuộc bên khác. Dùng cá nhân/lớp học thì ổn; public rộng hoặc thương mại nên thay bằng nhân vật tự thiết kế.
+3. **Phát âm** dùng giọng đọc có sẵn của trình duyệt (`speechSynthesis`, `ja-JP`): chất lượng tùy máy, có máy không có giọng tiếng Nhật.
+4. **Dữ liệu Kanji chưa được người dò lại:** âm Hán Việt và cách đọc nên được người giỏi tiếng Nhật kiểm tra.
+5. **Code vẽ rất dài** (khoảng 3.200 dòng canvas, lớn nhất `draw/scenery.js`): ít khi cần sửa nhưng khó đọc.
+6. **Tiến độ học chỉ nằm trong trình duyệt:** đổi máy hoặc xóa dữ liệu trình duyệt là mất; không có tài khoản hay đồng bộ.
+7. **Hiệu năng trên máy rất yếu** mới đo bằng giả lập. Màn 1 vẫn nặng nhất (hàng củ cải đung đưa vẫn vẽ trực tiếp).
+8. **Bản quyền:** Chiikawa, Calcifer và chướng ngại vật kiểu Mario thuộc bên khác. Repo đang **public**, nên nếu chia sẻ rộng hoặc thương mại thì nên thay bằng nhân vật tự thiết kế.
 
-## 9. Hướng mở rộng (theo thứ tự nên làm)
+## 10. Hướng mở rộng (theo thứ tự nên làm)
 
-1. Đưa test vào repo (`npm test`) và chạy trên GitHub Actions mỗi lần push.
-2. Theo dõi tiến độ từng chữ (đúng/sai) và ôn lại chữ hay sai (spaced repetition).
-3. PWA: học offline, cài lên màn hình điện thoại.
-4. Kanji N4; file mp3 phát âm chuẩn cho các chữ cơ bản.
+Đã làm: test và CI, deploy GitHub Pages, tiến độ và ôn chữ hay sai, PWA offline, tự hạ chất lượng khi máy chậm.
+
+1. Thay nhân vật bằng linh vật gốc (ví dụ củ cải), kèm nền và ảnh tự thiết kế.
+2. Kanji N4 và từ vựng; nhờ người giỏi tiếng Nhật dò dữ liệu Kanji.
+3. File mp3 phát âm chuẩn cho các chữ cơ bản (thay giọng đọc của trình duyệt).
+4. Bản đồ chọn màn, bảng đáp án đè lên cảnh (đổi bố cục, cần bàn trước).
+5. Đồng bộ tiến độ giữa các thiết bị (cần tài khoản và máy chủ, là bước lớn).
