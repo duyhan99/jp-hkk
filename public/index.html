@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f24d86">
-<meta name="description" content="Game học Hiragana, Katakana và Kanji N5 cho người Việt, chơi offline được.">
+<meta name="description" content="Game học Hiragana, Katakana và Kanji N5, N4 cho người Việt, chơi offline được.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -168,7 +168,7 @@
               <span class="jp-text font-black text-3xl text-[#7c3aed] leading-none">漢</span>
             </span>
             <span class="flex-1 min-w-0 flex flex-col gap-0.5">
-              <span class="mode-tag bg-violet-700">MÀN 3 · KANJI N5</span>
+              <span class="mode-tag bg-violet-700">MÀN 3 · KANJI N5/N4</span>
               <span class="font-black text-sm sm:text-base text-slate-900 leading-snug">Vườn Chữ Hán</span>
               <span class="text-xs font-semibold text-slate-600 leading-snug"><span id="m3CountBadge">102 chữ</span> · nghĩa, cách đọc, nghe</span>
             </span>
@@ -321,7 +321,7 @@
         <div class="segmented" role="tablist" aria-label="Chọn màn để cài đặt">
           <button id="tabCfg1" type="button" role="tab" aria-controls="cfgPanel1" class="seg-btn">Màn 1<span class="seg-sub">Chữ cái</span></button>
           <button id="tabCfg2" type="button" role="tab" aria-controls="cfgPanel2" class="seg-btn">Màn 2<span class="seg-sub">Biến âm</span></button>
-          <button id="tabCfg3" type="button" role="tab" aria-controls="cfgPanel3" class="seg-btn">Màn 3<span class="seg-sub">Kanji N5</span></button>
+          <button id="tabCfg3" type="button" role="tab" aria-controls="cfgPanel3" class="seg-btn">Màn 3<span class="seg-sub">Kanji N5/N4</span></button>
         </div>
       </div>
 
@@ -383,7 +383,20 @@
         <!-- MÀN 3 -->
         <div id="cfgPanel3" role="tabpanel" aria-labelledby="tabCfg3" class="hidden flex flex-col gap-5">
           <section class="flex flex-col gap-2.5">
-            <h3 class="cfg-h">Nhóm Kanji N5 muốn ôn</h3>
+            <h3 class="cfg-h">Cấp Kanji</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="cfg-check">
+                <input type="checkbox" id="chk_lv5" checked>
+                <span class="min-w-0"><span class="cfg-check-title">N5 (cơ bản)</span><span class="cfg-check-sub" id="lvHint"></span></span>
+              </label>
+              <label class="cfg-check">
+                <input type="checkbox" id="chk_lv4">
+                <span class="min-w-0"><span class="cfg-check-title">N4 (mới)</span><span class="cfg-check-sub">Nội dung N4 chưa được giáo viên dò lại, nên dùng tham khảo.</span></span>
+              </label>
+            </div>
+          </section>
+          <section class="flex flex-col gap-2.5">
+            <h3 class="cfg-h">Nhóm Kanji muốn ôn</h3>
             <div id="m3Groups" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </section>
           <section class="flex flex-col gap-2.5">
@@ -409,6 +422,8 @@
 <script src="js/data/hiragana.js"></script>
 <script src="js/data/katakana.js"></script>
 <script src="js/data/kanji-n5.js"></script>
+<script src="js/data/kanji-n4.js"></script>
+<script src="js/data/kanji-all.js"></script>
 <script src="js/core.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/draw/veggies.js"></script>

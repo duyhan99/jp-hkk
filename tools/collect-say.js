@@ -8,6 +8,8 @@ const { openGame } = require('../tests/helpers');
   const g = await openGame();
   const raw = await g.page.evaluate(() => {
     const out = {}, kinds = ['k_mean', 'k_read', 'k_listen', 'r1', 'ls', 'rn', 'r3', 'r5', 'm2_read_syllable', 'm2_read_word', 'm2_listen_word'];
+    CFG.m3_levels = [5, 4]; // Màn 3: thu cả Kanji N5 và N4
+    CFG.m3_groups = Object.keys(KANJI_GROUPS);
     for (const sc of ['hira', 'kata', 'mix']) {
       CFG.script = sc;
       for (const st of [1, 2, 3]) {

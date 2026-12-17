@@ -26,8 +26,8 @@ def to_kata(s):
 # Chữ không có trong ký hiệu kana của VOICEVOX nhưng phát âm trùng chữ khác
 SAME_SOUND = {'ぢ': 'じ', 'づ': 'ず', 'を': 'お', 'ぢゃ': 'じゃ', 'ぢゅ': 'じゅ', 'ぢょ': 'じょ'}
 
-# Từ mà trình đọc văn bản đọc sai (は bị hiểu là trợ từ → "wa"): ép đọc theo ký hiệu kana, có dấu trọng âm (')
-WORD_KANA = {'はは': "ハ'ハ"}
+# Từ mà trình đọc văn bản đọc sai (は bị hiểu là trợ từ → "wa"; つかう bị đọc "tsukaa"): ép đọc theo ký hiệu kana, có dấu trọng âm (')
+WORD_KANA = {'はは': "ハ'ハ", 'つかう': "ツカウ'"}
 
 def norm(r):  # dạng dài âm: ウ sau hàng オ đọc như オ (きょう = キョオ) → coi là khớp
     return ''.join('オ' if c == 'ウ' and i and r[i - 1] in 'オコゴソゾトドノホボポモヨロヲョ' else c for i, c in enumerate(r))

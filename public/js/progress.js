@@ -115,8 +115,9 @@ function progUnitOfQuestion(deckKey, item, q) {
 const boxOf = u => (PROG.u[u] ? PROG.u[u].b : -1);
 function progSummary() {
   const kana = (sc) => H.filter(x => boxOf(`${sc}:${x[1]}`) >= PROG_MASTER_BOX).length;
-  const kanji = KANJI_N5.filter(k => boxOf('k:' + k.k) >= PROG_MASTER_BOX).length;
-  return { hira: kana('hira'), kata: kana('kata'), kanji, totalKana: H.length, totalKanji: KANJI_N5.length };
+  const ofLv = lv => KANJI_ALL.filter(k => (k.lv || 5) === lv);
+  const done = lv => ofLv(lv).filter(k => boxOf('k:' + k.k) >= PROG_MASTER_BOX).length;
+  return { hira: kana('hira'), kata: kana('kata'), kanji: done(5), kanji4: done(4), totalKana: H.length, totalKanji: ofLv(5).length, totalKanji4: ofLv(4).length };
 }
 // Danh sách chữ đang yếu: đã từng sai và hiện ở hộp 0–1, sai nhiều xếp trước
 function progWeak() {
@@ -127,14 +128,14 @@ function progWeak() {
     if (e) kana.push({ sc, h: x, w: e.w, t: e.t, score: e.w * 2 - e.c });
   }
   const kanjiMap = new Map();
-  KANJI_N5.forEach(k => {
+  KANJI_ALL.forEach(k => {
     const e = weakUnit('k:' + k.k);
     if (e) kanjiMap.set(k.k, { kj: k, w: e.w, score: e.w * 2 - e.c });
   });
   KANJI_WORDS.forEach(w => {
     const e = weakUnit('kw:' + w.jp);
     if (e && !kanjiMap.has(w.k)) {
-      const kj = KANJI_N5.find(k => k.k === w.k);
+      const kj = KANJI_ALL.find(k => k.k === w.k);
       if (kj) kanjiMap.set(w.k, { kj, w: e.w, score: e.w * 2 - e.c });
     }
   });
@@ -189,6 +190,7 @@ function renderProgress() {
       ${bar('Hiragana', s.hira, s.totalKana, '#fb7185')}
       ${bar('Katakana', s.kata, s.totalKana, '#38bdf8')}
       ${bar('Kanji N5', s.kanji, s.totalKanji, '#a78bfa')}
+      ${bar('Kanji N4', s.kanji4, s.totalKanji4, '#c4b5fd')}
       <p class="prog-note">“Đã thuộc” = trả lời đúng ngay lần đầu 3 lần liên tiếp.</p>
     </div>
     <div class="prog-weak">

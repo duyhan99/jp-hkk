@@ -21,7 +21,8 @@ const DEFAULT = {
   m2w2: 15,
   m2w3: 15,
   // Cài đặt Màn 3 (Kanji N5)
-  m3_groups: ['num', 'time', 'ppl', 'act', 'nat', 'pos', 'body'],
+  m3_groups: ['num', 'time', 'ppl', 'act', 'nat', 'pos', 'body', 'place', 'life', 'study'],
+  m3_levels: [5], // cấp Kanji: 5 = N5, 4 = N4 (theo danh sách JLPT kiểu mới)
   m3w1: 10,
   m3w2: 10,
   m3w3: 10,

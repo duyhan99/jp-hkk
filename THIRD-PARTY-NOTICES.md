@@ -14,6 +14,22 @@ Các file trong `public/audio/` (âm tiết và từ vựng) được tạo bằ
   từ điển Open JTalk 1.11. Các thành phần này **không** nằm trong repo, chỉ cần khi chạy
   `tools/gen-audio.py` để tạo lại âm thanh.
 
+## Dữ liệu Kanji: KANJIDIC2 và JMdict (EDRDG)
+
+`public/js/data/kanji-n4.js` được sinh từ các nguồn sau:
+
+- **KANJIDIC2** và **JMdict**: © Electronic Dictionary Research and Development Group (EDRDG),
+  giấy phép [Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)](https://www.edrdg.org/edrdg/licence.html).
+  Dùng cho chữ, âm On/Kun, âm Hán Việt (KANJIDIC2) và để kiểm tra từ ví dụ (JMdict).
+  **Yêu cầu:** ghi công như trên và phát hành dữ liệu phái sinh (file `kanji-n4.js`) theo cùng giấy phép CC BY-SA 4.0.
+  Bản JSON dùng là bản phát hành của [scriptin/jmdict-simplified](https://github.com/scriptin/jmdict-simplified).
+- **Danh sách cấp JLPT kiểu mới (N5/N4):** [davidluzgouveia/kanji-data](https://github.com/davidluzgouveia/kanji-data) (MIT).
+  Danh sách này dựng từ KANJIDIC và các danh sách cộng đồng; JLPT không công bố danh sách Kanji chính thức.
+  Dự án **không** dùng các trường dữ liệu WaniKani (`wk_*`) trong kho đó.
+- Nghĩa tiếng Việt, nhóm chủ đề và từ ví dụ do dự án soạn, chưa được giáo viên dò lại.
+- **Lưu ý giấy phép dự án:** repo này hiện chưa có file `LICENSE`. Người duy trì cần chọn giấy phép cho mã nguồn,
+  và nhớ rằng phần dữ liệu phái sinh từ EDRDG phải giữ CC BY-SA 4.0.
+
 ## Thư viện chạy trong trình duyệt
 
 - [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC), copy vào `public/vendor/` khi build.

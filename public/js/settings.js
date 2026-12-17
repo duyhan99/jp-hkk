@@ -107,10 +107,14 @@ function buildSettingsUI() {
   $('chk_choon').checked = !!CFG.m2_choon;
   $('chk_sokuon').checked = !!CFG.m2_sokuon;
 
-  // Màn 3: nhóm Kanji N5
+  // Màn 3: cấp Kanji (N5 / N4) và nhóm
+  const lv = CFG.m3_levels && CFG.m3_levels.length ? CFG.m3_levels : [5];
+  $('chk_lv5').checked = lv.includes(5);
+  $('chk_lv4').checked = lv.includes(4);
+  $('lvHint').textContent = `N5: ${KANJI_ALL.filter(k => (k.lv || 5) === 5).length} chữ · N4: ${KANJI_ALL.filter(k => k.lv === 4).length} chữ`;
   const activeGroups = CFG.m3_groups && CFG.m3_groups.length ? CFG.m3_groups : Object.keys(KANJI_GROUPS);
   $('m3Groups').innerHTML = Object.entries(KANJI_GROUPS).map(([g, label]) => {
-    const list = KANJI_N5.filter(k => k.g === g);
+    const list = KANJI_ALL.filter(k => k.g === g);
     return `
       <label class="cfg-check">
         <input type="checkbox" data-kgroup="${g}" ${activeGroups.includes(g) ? 'checked' : ''}>
@@ -220,6 +224,9 @@ $('save').onclick = () => {
   CFG.m2w2 = Math.max(2, Math.min(60, parseInt($('n_m2w2').value, 10) || 15));
   CFG.m2w3 = Math.max(2, Math.min(60, parseInt($('n_m2w3').value, 10) || 15));
 
+  const lvs = [$('chk_lv5').checked && 5, $('chk_lv4').checked && 4].filter(Boolean);
+  CFG.m3_levels = lvs.length ? lvs : [5];
+  if (!lvs.length) $('chk_lv5').checked = true;
   const groups = [...document.querySelectorAll('[data-kgroup]')].filter(x => x.checked).map(x => x.dataset.kgroup);
   CFG.m3_groups = groups.length ? groups : Object.keys(KANJI_GROUPS);
   CFG.m3w1 = Math.max(2, Math.min(60, parseInt($('n_m3w1').value, 10) || 10));
