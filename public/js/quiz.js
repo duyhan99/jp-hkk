@@ -2,6 +2,7 @@
    6. LOGIC TẠO CÂU HỎI CHO CẢ MÀN 1 VÀ MÀN 2 (KÈM BỘ CHIA BÀI KHÔNG TRÙNG LẶP Ở MÀN 2)
    ============================================================================================ */
 const poolArr = () => {
+  if (REVIEW && REVIEW.kana) return REVIEW.kana;
   const p = CFG.pool && CFG.pool.length >= 6 ? CFG.pool : H.map((_, k) => k);
   return p.map(k => H[k]);
 };
@@ -24,11 +25,15 @@ function distract(ch) {
   return [...set];
 }
 
+let lastDraw = null; // { deckKey, item } của lần rút bài gần nhất (để gắn đơn vị học vào câu hỏi)
 function drawFromDeck(deckKey, buildPoolFn) {
   if (!m2Decks[deckKey] || m2Decks[deckKey].length === 0) {
-    m2Decks[deckKey] = sh(buildPoolFn());
+    // xáo bài có trọng số: chữ hay sai / lâu chưa gặp có xu hướng được rút trước
+    m2Decks[deckKey] = weightedShuffle(buildPoolFn(), it => progDeckWeight(deckKey, it));
   }
-  return m2Decks[deckKey].pop();
+  const item = m2Decks[deckKey].pop();
+  lastDraw = { deckKey, item };
+  return item;
 }
 
 /* ---- Bảng chữ: 'hira' | 'kata' | 'mix' ---- */
@@ -37,7 +42,7 @@ const SCRIPT_INFO = {
   kata: { short: 'Katakana', jp: 'カタカナ', sample: 'ア' },
   mix: { short: 'Hiragana + Katakana', jp: 'ひら＋カタ', sample: 'あア' }
 };
-const curScript = () => (SCRIPT_INFO[CFG.script] ? CFG.script : 'hira');
+const curScript = () => (REVIEW && REVIEW.script ? REVIEW.script : SCRIPT_INFO[CFG.script] ? CFG.script : 'hira');
 // Chọn bảng chữ cho 1 câu hỏi (chế độ Trộn: ngẫu nhiên từng câu)
 const pickScript = () => {
   const s = curScript();
@@ -72,6 +77,7 @@ function m2Words(group) {
 
 /* ---- MÀN 3: KANJI N5 ---- */
 const kanjiPool = () => {
+  if (REVIEW && REVIEW.kanji) return KANJI_N5.filter(k => REVIEW.kanji.has(k.k));
   const gs = Object.keys(KANJI_GROUPS).filter(g => CFG.m3_groups && CFG.m3_groups.includes(g));
   const use = gs.length ? gs : Object.keys(KANJI_GROUPS);
   return KANJI_N5.filter(k => use.includes(k.g));
@@ -129,7 +135,19 @@ function mkKanji(kind) {
   return { pr: '', big: '🔊', opts: sh([w.jp, ...wrong]), ans: w.jp, say: w.kana };
 }
 
+// Gắn đơn vị học + bộ bài vào câu hỏi (để ghi nhận tiến độ và cho câu sai quay lại sớm)
 function mk(kind) {
+  lastDraw = null;
+  const q = mkRaw(kind);
+  if (lastDraw) {
+    q.deckKey = lastDraw.deckKey;
+    q.item = lastDraw.item;
+    q.unit = progUnitOfQuestion(lastDraw.deckKey, lastDraw.item, q);
+  }
+  return q;
+}
+
+function mkRaw(kind) {
   if (kind.startsWith('k_')) return mkKanji(kind);
   const S = pickScript();
 
@@ -279,7 +297,7 @@ function start() {
   if (CFG.stageMode >= 2) {
     const thiefTypes = ['goomba_thief', 'mole_thief', 'crow_thief'];
     const waves = CFG.stageMode === 3
-      ? [[1, 'k_mean', +CFG.m3w1 || 10], [2, 'k_read', +CFG.m3w2 || 10], [3, 'k_listen', +CFG.m3w3 || 10]]
+      ? (REVIEW ? [[1, 'k_mean', 6], [2, 'k_read', 6], [3, 'k_listen', 6]] : [[1, 'k_mean', +CFG.m3w1 || 10], [2, 'k_read', +CFG.m3w2 || 10], [3, 'k_listen', +CFG.m3w3 || 10]])
       : [[1, 'm2_read_syllable', +CFG.m2w1 || 15], [2, 'm2_read_word', +CFG.m2w2 || 15], [3, 'm2_listen_word', +CFG.m2w3 || 15]];
     for (const [s, kind, n] of waves) {
       for (let j = 0; j < n; j++) {
@@ -299,11 +317,13 @@ function start() {
     m2Projectile = null;
   } else {
     const obsTypes = ['pipe', 'goomba', 'koopa', 'pipe', 'goomba', 'brick'];
+    // Ôn tập: ván ngắn ~20 câu, nhiều câu 1 chữ để luyện đúng chữ hay sai
+    const counts = REVIEW ? [8, 4, 6, 2] : [+CFG.c1 || 10, +CFG.c2a || 8, +CFG.c2b || 8, +CFG.c3 || 6];
     for (const [s, kind, n] of [
-      [1, 'r1', +CFG.c1 || 10],
-      [2, 'rn', +CFG.c2a || 8],
-      [2, 'ls', +CFG.c2b || 8],
-      [3, 'r5', +CFG.c3 || 6]
+      [1, 'r1', counts[0]],
+      [2, 'rn', counts[1]],
+      [2, 'ls', counts[2]],
+      [3, 'r5', counts[3]]
     ]) {
       for (let j = 0; j < n; j++) {
         ev.push({
@@ -355,6 +375,8 @@ $('homeBtn').onclick = () => {
   $('ov').classList.remove('hidden');
   $('homeBtn').classList.add('hidden');
   renderCharacterPreviews();
+  REVIEW = null;
+  renderProgress();
 };
 
 $('btnReplaySame').onclick = () => start();
@@ -472,6 +494,7 @@ function choose(op, btn) {
   const info = CHAR_INFO[CFG.char] || CHAR_INFO.chiikawa;
 
   if (op === cur.ans) {
+    if (cur.unit && !cur._wrong) progRecord(cur.unit, true); // đúng ngay lần đầu
     btn.classList.add('ok');
     document.querySelectorAll('#opts button').forEach(b => (b.disabled = true));
     playMarioSfx('coin');
@@ -505,6 +528,13 @@ function choose(op, btn) {
       anim = 0;
     }, 240);
   } else {
+    if (cur.unit && !cur._wrong) {
+      cur._wrong = true;
+      progRecord(cur.unit, false);
+      // cho chữ vừa sai quay lại sớm (sau ~2 câu nữa)
+      const dk = m2Decks[cur.deckKey];
+      if (dk) dk.splice(Math.max(0, dk.length - 2), 0, cur.item);
+    }
     btn.classList.add('bad');
     btn.disabled = true;
     playMarioSfx('bad');
@@ -543,6 +573,7 @@ function fireConfetti() {
 }
 
 function end(win) {
+  renderProgress();
   mode = win ? 'win' : 'over';
   winT = 0;
   anim = 0;

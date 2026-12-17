@@ -230,4 +230,4 @@ $('save').onclick = () => {
   if (running) start();
 };
 
-$('go').onclick = start;
+$('go').onclick = () => { REVIEW = null; start(); };

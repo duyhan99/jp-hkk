@@ -148,6 +148,7 @@ function loop(ts) {
 
 // Khởi tạo giao diện ban đầu
 syncStageSizeAndHiDPI();
+renderProgress();
 selectCharacter(CFG.char || 'chiikawa');
 selectStageMode(CFG.stageMode || 1);
 selectScript(CFG.script || 'hira', true);

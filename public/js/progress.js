@@ -1,0 +1,176 @@
+/* ============================================================================================
+   THEO DÕI TIẾN ĐỘ & ÔN CHỮ HAY SAI
+   - Mỗi "đơn vị học" (chữ cái, từ, Kanji) có bộ đếm đúng/sai và "hộp" kiểu Leitner (0..4).
+   - Câu hỏi ưu tiên đơn vị hay sai / lâu chưa gặp (xáo bài có trọng số) và câu sai sẽ quay lại sớm.
+   - Chỉ lưu trong trình duyệt (localStorage), không gửi đi đâu.
+   Khóa đơn vị:  hira:shi · kata:tsu (chữ cái) · k:友 (Kanji) · kw:友だち (từ Kanji) · w:コーヒー (từ Màn 2)
+   ============================================================================================ */
+const PROG_KEY = 'hira-progress-v1';
+const PROG_MASTER_BOX = 3;           // đạt hộp này thì coi là "đã thuộc"
+const PROG_DAY = 86400000;
+let PROG = { u: {} };
+try {
+  const raw = localStorage.getItem(PROG_KEY);
+  if (raw) { const p = JSON.parse(raw); if (p && p.u) PROG = p; }
+} catch (e) { /* bỏ qua: dùng bộ nhớ tạm */ }
+function progSave() { try { localStorage.setItem(PROG_KEY, JSON.stringify(PROG)); } catch (e) { /* bỏ qua */ } }
+
+// Ghi nhận 1 lần trả lời (lần đầu của câu): đúng → lên hộp, sai → về hộp 0
+function progRecord(unit, ok) {
+  if (!unit) return;
+  const e = PROG.u[unit] || (PROG.u[unit] = { c: 0, w: 0, b: 0, t: 0 });
+  if (ok) { e.c++; e.b = Math.min(4, e.b + 1); } else { e.w++; e.b = 0; }
+  e.t = Date.now();
+  progSave();
+}
+
+// Trọng số xuất hiện: chưa gặp = 1; sai gần đây cao nhất; càng thuộc càng thấp; lâu chưa gặp thì tăng nhẹ
+const PROG_WEIGHTS = [6, 3, 1.5, 0.7, 0.4];
+function progWeight(unit) {
+  const e = PROG.u[unit];
+  if (!e) return 1;
+  let w = PROG_WEIGHTS[e.b] || 1;
+  if (e.b < 4 && Date.now() - e.t > 2 * PROG_DAY) w *= 1.5;
+  return w;
+}
+
+// Xáo bài có trọng số (Efraimidis–Spirakis): phần tử trọng số cao có xu hướng nằm cuối mảng (bị pop trước)
+function weightedShuffle(items, weightFn) {
+  return items
+    .map(x => ({ x, k: Math.pow(Math.random(), 1 / Math.max(0.05, weightFn(x))) }))
+    .sort((a, b) => a.k - b.k)
+    .map(o => o.x);
+}
+
+const scriptOf = str => (/[゠-ヿ]/.test(str) ? 'kata' : 'hira');
+
+// Đơn vị học của một mục trong bộ bài (dùng để tính trọng số lúc xáo)
+function progUnitsOfDeckItem(deckKey, item) {
+  const s = (typeof curScript === 'function') ? curScript() : 'hira';
+  const scripts = s === 'mix' ? ['hira', 'kata'] : [s];
+  switch (deckKey) {
+    case 'm1_r1': case 'm1_ls': return scripts.map(sc => `${sc}:${item[1]}`);
+    case 'w1': return item.type === 'word' ? ['w:' + item.data.jp] : scripts.map(sc => `${sc}:${item.data[1]}`);
+    case 'w2': return ['w:' + item.jp];
+    case 'w3': return ['w:' + item.data.jp];
+    case 'k1': return ['k:' + item.k];
+    case 'k2': case 'k3': return ['kw:' + item.jp];
+  }
+  return [];
+}
+function progDeckWeight(deckKey, item) {
+  const us = progUnitsOfDeckItem(deckKey, item);
+  if (!us.length) return 1;
+  return us.reduce((a, u) => a + progWeight(u), 0) / us.length;
+}
+
+// Đơn vị học của câu hỏi đã tạo (gắn vào câu để ghi nhận đúng/sai)
+function progUnitOfQuestion(deckKey, item, q) {
+  switch (deckKey) {
+    case 'm1_r1': return `${scriptOf(q.big)}:${item[1]}`;
+    case 'm1_ls': return `${scriptOf(q.ans)}:${item[1]}`;
+    case 'w1': return item.type === 'word' ? 'w:' + item.data.jp : `${scriptOf(q.big)}:${item.data[1]}`;
+    case 'w2': return 'w:' + item.jp;
+    case 'w3': return 'w:' + item.data.jp;
+    case 'k1': return 'k:' + item.k;
+    case 'k2': case 'k3': return 'kw:' + item.jp;
+  }
+  return null;
+}
+
+/* ---- Thống kê cho giao diện ---- */
+const boxOf = u => (PROG.u[u] ? PROG.u[u].b : -1);
+function progSummary() {
+  const kana = (sc) => H.filter(x => boxOf(`${sc}:${x[1]}`) >= PROG_MASTER_BOX).length;
+  const kanji = KANJI_N5.filter(k => boxOf('k:' + k.k) >= PROG_MASTER_BOX).length;
+  return { hira: kana('hira'), kata: kana('kata'), kanji, totalKana: H.length, totalKanji: KANJI_N5.length };
+}
+// Danh sách chữ đang yếu: đã từng sai và hiện ở hộp 0–1, sai nhiều xếp trước
+function progWeak() {
+  const weakUnit = u => { const e = PROG.u[u]; return e && e.w > 0 && e.b <= 1 ? e : null; };
+  const kana = [];
+  for (const sc of ['hira', 'kata']) for (const x of H) {
+    const e = weakUnit(`${sc}:${x[1]}`);
+    if (e) kana.push({ sc, h: x, w: e.w, t: e.t, score: e.w * 2 - e.c });
+  }
+  const kanjiMap = new Map();
+  KANJI_N5.forEach(k => {
+    const e = weakUnit('k:' + k.k);
+    if (e) kanjiMap.set(k.k, { kj: k, w: e.w, score: e.w * 2 - e.c });
+  });
+  KANJI_WORDS.forEach(w => {
+    const e = weakUnit('kw:' + w.jp);
+    if (e && !kanjiMap.has(w.k)) {
+      const kj = KANJI_N5.find(k => k.k === w.k);
+      if (kj) kanjiMap.set(w.k, { kj, w: e.w, score: e.w * 2 - e.c });
+    }
+  });
+  const byScore = (a, b) => b.score - a.score || b.t - a.t;
+  return { kana: kana.sort(byScore), kanji: [...kanjiMap.values()].sort((a, b) => b.score - a.score) };
+}
+
+/* ---- Chế độ ôn tập: dùng lại Màn 1 (chữ cái) hoặc Màn 3 (Kanji) với bộ chữ giới hạn ---- */
+let REVIEW = null; // { type: 'kana'|'kanji', kana: [entries H], script, kanji: Set }
+function startReview(type) {
+  const weak = progWeak();
+  if (type === 'kana') {
+    if (!weak.kana.length) return false;
+    const shown = [...new Map(weak.kana.map(o => [o.h[1], o.h])).values()];
+    let pool = shown.slice(0, 12);
+    // đệm thêm chữ chưa thuộc để đủ đáp án nhiễu và câu nhiều chữ
+    if (pool.length < 8) {
+      const have = new Set(pool.map(x => x[1]));
+      const need = sh(H.filter(x => !have.has(x[1]))).sort((a, b) => Math.min(boxOf('hira:' + a[1]), boxOf('kata:' + a[1])) - Math.min(boxOf('hira:' + b[1]), boxOf('kata:' + b[1])));
+      pool = pool.concat(need.slice(0, 8 - pool.length));
+    }
+    const scripts = new Set(weak.kana.map(o => o.sc));
+    selectStageMode(1, true);
+    REVIEW = { type: 'kana', kana: pool, script: scripts.size === 1 ? [...scripts][0] : 'mix' };
+  } else {
+    if (!weak.kanji.length) return false;
+    selectStageMode(3, true);
+    REVIEW = { type: 'kanji', kanji: new Set(weak.kanji.slice(0, 20).map(o => o.kj.k)) };
+  }
+  return true;
+}
+
+/* ---- Giao diện bảng tiến độ ở màn hình chính ---- */
+function renderProgress() {
+  const box = document.getElementById('progPanel');
+  if (!box) return;
+  const s = progSummary(), w = progWeak();
+  const bar = (label, n, total, color) => {
+    const pct = Math.round((n / total) * 100);
+    return `<div class="prog-row"><span class="prog-label">${label}</span>
+      <span class="prog-track" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}" aria-label="${label}"><span class="prog-fill" style="width:${pct}%;background:${color}"></span></span>
+      <span class="prog-num">${n}/${total}</span></div>`;
+  };
+  const chip = (txt, sub, n) => `<span class="weak-chip"><b class="jp-text">${txt}</b><small>${sub}</small><i>✗${n}</i></span>`;
+  const chips = [
+    ...w.kana.slice(0, 6).map(o => chip(o.sc === 'kata' ? toKata(o.h[0]) : o.h[0], o.h[1], o.w)),
+    ...w.kanji.slice(0, 4).map(o => chip(o.kj.k, o.kj.hv, o.w))
+  ];
+  const nKana = new Set(w.kana.map(o => o.h[1])).size, nKanji = w.kanji.length;
+  box.innerHTML = `
+    <div class="prog-bars">
+      ${bar('Hiragana', s.hira, s.totalKana, '#fb7185')}
+      ${bar('Katakana', s.kata, s.totalKana, '#38bdf8')}
+      ${bar('Kanji N5', s.kanji, s.totalKanji, '#a78bfa')}
+      <p class="prog-note">“Đã thuộc” = trả lời đúng ngay lần đầu 3 lần liên tiếp.</p>
+    </div>
+    <div class="prog-weak">
+      ${chips.length ? `<div class="weak-chips" aria-label="Chữ hay sai">${chips.join('')}</div>` : `<p class="prog-empty">Chưa có chữ nào hay sai. Chơi vài màn để game ghi nhận nhé!</p>`}
+      <div class="prog-actions">
+        <button type="button" id="reviewKana" class="mario-btn bg-[#fecdd3] text-[#9f1239] font-black text-xs sm:text-sm px-3 py-2 rounded-xl min-h-[44px]" ${nKana ? '' : 'disabled'}>Ôn chữ cái${nKana ? ` (${nKana})` : ''}</button>
+        <button type="button" id="reviewKanji" class="mario-btn bg-[#ddd6fe] text-[#5b21b6] font-black text-xs sm:text-sm px-3 py-2 rounded-xl min-h-[44px]" ${nKanji ? '' : 'disabled'}>Ôn Kanji${nKanji ? ` (${nKanji})` : ''}</button>
+        <button type="button" id="progReset" class="prog-reset">Xóa tiến độ</button>
+      </div>
+    </div>`;
+  const go = (type) => () => { if (startReview(type)) { start(); sayBubble('Ôn lại chữ hay sai nào!', 2); } };
+  const rk = document.getElementById('reviewKana'), rj = document.getElementById('reviewKanji');
+  if (rk) rk.onclick = go('kana');
+  if (rj) rj.onclick = go('kanji');
+  document.getElementById('progReset').onclick = () => {
+    if (confirm('Xóa toàn bộ tiến độ học đã lưu trên trình duyệt này?')) { PROG = { u: {} }; progSave(); renderProgress(); }
+  };
+}

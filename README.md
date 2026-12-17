@@ -11,6 +11,13 @@ Bật một lần: **Settings → Pages → Source: GitHub Actions**. Link: `htt
 Mọi đường dẫn trong game là tương đối nên chạy được dưới đường dẫn con. Repo Free cần ở chế độ **public** thì Pages mới hoạt động.
 (Vẫn deploy được lên Cloudflare Pages như mô tả ở trên.)
 
+## Theo dõi tiến độ & ôn chữ hay sai
+
+- Mỗi chữ cái, từ và Kanji có bộ đếm đúng/sai và một "hộp" kiểu Leitner (0–4). Trả lời đúng ngay lần đầu thì lên hộp, sai thì về hộp 0; đạt hộp 3 (3 lần đúng liên tiếp) là "đã thuộc".
+- Bộ bài được xáo có trọng số: chữ hay sai hoặc lâu chưa gặp có xu hướng xuất hiện sớm hơn. Câu vừa sai sẽ quay lại sau khoảng 2 câu.
+- Màn hình chính có bảng **Tiến độ & ôn chữ hay sai**: thanh tiến độ (Hiragana, Katakana, Kanji N5), các chữ đang yếu, và nút **Ôn chữ cái** / **Ôn Kanji** (ván ngắn dùng lại Màn 1 hoặc Màn 3 với nhóm chữ yếu).
+- Dữ liệu lưu trong localStorage (`hira-progress-v1`), không gửi đi đâu. Mã nguồn: `public/js/progress.js`. Chữ ở Màn 2 (âm đục, từ) cũng được ghi nhận để ưu tiên câu hỏi, nhưng chưa có nút ôn riêng.
+
 ## Chất lượng đồ họa tự thích ứng
 
 Game đo tốc độ khung hình. Nếu máy chậm thì tự hạ mức và nhớ lại (localStorage `hira-quality`):
