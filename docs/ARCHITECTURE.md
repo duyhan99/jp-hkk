@@ -102,6 +102,8 @@ Trang chủ ──[Chơi]──► start(): tạo danh sách câu hỏi ev[] the
 - Ván **ôn tập** (`startReview`) dùng lại Màn 1 (20 câu) hoặc Màn 3 (18 câu) với nhóm chữ yếu, biến `REVIEW` đang bật. Nếu quá ít chữ yếu thì đệm thêm chữ chưa thuộc cho đủ 8 để có đáp án nhiễu. Chọn màn thủ công thì thoát ôn tập.
 - Câu đọc cụm nhiều chữ chưa được ghi từng chữ (khó biết sai chữ nào).
 - Giao diện: mục 4 trên trang chủ (`#progPanel`) có thanh tiến độ, danh sách chữ yếu, nút ôn và nút xóa tiến độ.
+- **Sao lưu:** hàng "Sao lưu" dưới bảng tiến độ có **Xuất file** (tải `kana-tien-do-<ngày>.json`), **Nhập file** và **Xóa tiến độ**. Nhập là **gộp**: mỗi mục giữ bản ghi có `t` (lần chơi cuối) mới hơn, không xóa tiến độ hiện có. `progParse()` kiểm tra định dạng (`app: "jp-hkk"`), giới hạn kích thước và làm sạch số liệu trước khi gộp. Đây cũng là cách chuyển tiến độ sang máy khác.
+- **Giữ dữ liệu lâu dài:** khi nạp, `progress.js` gọi `navigator.storage.persist()` để trình duyệt ít tự dọn `localStorage` khi thiếu bộ nhớ. Trình duyệt có thể từ chối, game bỏ qua. Trên iPhone, app cài lên Màn hình chính và Safari có kho lưu riêng nên không chia sẻ tiến độ cho nhau.
 
 ### 5c. Chất lượng đồ họa tự động (`core.js`, `main.js`)
 
@@ -181,7 +183,7 @@ Cảnh nền (núi và bụi Màn 1, nền và tiền cảnh vườn Màn 2/3) �
 3. **Phát âm** dùng giọng đọc có sẵn của trình duyệt (`speechSynthesis`, `ja-JP`): chất lượng tùy máy, có máy không có giọng tiếng Nhật.
 4. **Dữ liệu Kanji chưa được người dò lại:** âm Hán Việt và cách đọc nên được người giỏi tiếng Nhật kiểm tra.
 5. **Code vẽ rất dài** (khoảng 3.200 dòng canvas, lớn nhất `draw/scenery.js`): ít khi cần sửa nhưng khó đọc.
-6. **Tiến độ học chỉ nằm trong trình duyệt:** đổi máy hoặc xóa dữ liệu trình duyệt là mất; không có tài khoản hay đồng bộ.
+6. **Tiến độ học chỉ nằm trong trình duyệt:** xóa dữ liệu trình duyệt hoặc đổi máy là mất nếu chưa **Xuất file** sao lưu; không có tài khoản hay đồng bộ tự động.
 7. **Hiệu năng trên máy rất yếu** mới đo bằng giả lập. Màn 1 vẫn nặng nhất (hàng củ cải đung đưa vẫn vẽ trực tiếp).
 8. **Bản quyền:** Chiikawa, Calcifer và chướng ngại vật kiểu Mario thuộc bên khác. Repo đang **public**, nên nếu chia sẻ rộng hoặc thương mại thì nên thay bằng nhân vật tự thiết kế.
 
@@ -193,4 +195,4 @@ Cảnh nền (núi và bụi Màn 1, nền và tiền cảnh vườn Màn 2/3) �
 2. Kanji N4 và từ vựng; nhờ người giỏi tiếng Nhật dò dữ liệu Kanji.
 3. File mp3 phát âm chuẩn cho các chữ cơ bản (thay giọng đọc của trình duyệt).
 4. Bản đồ chọn màn, bảng đáp án đè lên cảnh (đổi bố cục, cần bàn trước).
-5. Đồng bộ tiến độ giữa các thiết bị (cần tài khoản và máy chủ, là bước lớn).
+5. Đồng bộ tự động tiến độ giữa các thiết bị (cần tài khoản và máy chủ, là bước lớn; hiện đã có xuất/nhập file thủ công).

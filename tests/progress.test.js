@@ -107,3 +107,48 @@ test('ôn tập Kanji dùng Màn 3 với nhóm Kanji yếu; xóa tiến độ l�
     assert.deepEqual(g.errors, []);
   } finally { await g.close(); }
 });
+
+test('sao lưu: xuất rồi nhập lại, gộp theo bản mới hơn, từ chối file sai', async () => {
+  const g = await openGame();
+  try {
+    const p = g.page;
+    p.on('dialog', d => d.accept());
+    await p.evaluate(() => { progRecord('hira:shi', false); progRecord('k:日', true); });
+    // Xuất: file tải về hợp lệ
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#progExport')]);
+    const text = require('fs').readFileSync(await dl.path(), 'utf8');
+    const parsed = JSON.parse(text);
+    assert.equal(parsed.app, 'jp-hkk');
+    assert.ok(parsed.u['hira:shi'] && parsed.u['k:日']);
+    // Xóa rồi nhập lại bằng file
+    await p.click('#progReset');
+    assert.equal(await p.evaluate(() => Object.keys(PROG.u).length), 0);
+    const fs = require('fs'), path = require('path'), os = require('os');
+    const f = path.join(os.tmpdir(), 'kana-backup-test.json'); fs.writeFileSync(f, text);
+    await p.setInputFiles('#progFile', f);
+    await p.waitForFunction(() => Object.keys(PROG.u).length === 2);
+    assert.equal(await p.evaluate(() => PROG.u['hira:shi'].w), 1);
+    // Gộp: bản cũ hơn không đè bản mới hơn
+    const old = JSON.stringify({ app: 'jp-hkk', v: 1, u: { 'hira:shi': { c: 9, w: 9, b: 4, t: 1 } } });
+    const n = await p.evaluate((t) => progMerge(progParse(t)), old);
+    assert.equal(n, 0);
+    assert.equal(await p.evaluate(() => PROG.u['hira:shi'].w), 1);
+    // File sai: bị từ chối, dữ liệu giữ nguyên; dữ liệu bẩn được làm sạch
+    const r = await p.evaluate(() => ({
+      bad1: progParse('khong phai json'), bad2: progParse('{"app":"khac","u":{}}'), bad3: progParse('{"app":"jp-hkk","u":[1]}'),
+      clean: progParse('{"app":"jp-hkk","u":{"a":{"c":"x","w":-5,"b":99,"t":1},"b":null}}')
+    }));
+    assert.equal(r.bad1, null); assert.equal(r.bad2, null); assert.equal(r.bad3, null);
+    assert.deepEqual(r.clean.u, { a: { c: 0, w: 0, b: 4, t: 1 } });
+    assert.deepEqual(g.errors, []);
+  } finally { await g.close(); }
+});
+
+test('xin trình duyệt giữ dữ liệu lâu dài (storage.persist) không gây lỗi', async () => {
+  const g = await openGame();
+  try {
+    const ok = await g.page.evaluate(async () => !navigator.storage || typeof (await navigator.storage.persisted()) === 'boolean');
+    assert.ok(ok);
+    assert.deepEqual(g.errors, []);
+  } finally { await g.close(); }
+});
