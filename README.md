@@ -11,6 +11,16 @@ Bật một lần: **Settings → Pages → Source: GitHub Actions**. Link: `htt
 Mọi đường dẫn trong game là tương đối nên chạy được dưới đường dẫn con. Repo Free cần ở chế độ **public** thì Pages mới hoạt động.
 (Vẫn deploy được lên Cloudflare Pages như mô tả ở trên.)
 
+## PWA: cài lên thiết bị và học offline
+
+- Sau lần mở đầu tiên có mạng, toàn bộ game (code, hình, font) được lưu sẵn trong trình duyệt nên mở lại **không cần mạng**. Tiến độ học vẫn lưu trong localStorage như bình thường.
+- **Cài lên máy:** Chrome/Edge/Android có nút **Cài app** trên thanh đầu trang (hoặc menu trình duyệt → Cài đặt ứng dụng). Trên iPhone/iPad: Safari → Chia sẻ → **Thêm vào Màn hình chính**.
+- **Bản cập nhật:** khi deploy bản mới, game hiện thông báo "Có bản cập nhật mới" kèm nút **Tải lại** (không tự tải lại để khỏi cắt ngang ván đang chơi).
+- Font được tự host (không còn gọi Google Fonts): `npm run build` chỉ lấy các "lát" font chứa ký tự thật sự dùng (~0,9 MB). Dela Gothic One đã bỏ (chỉ dùng cho vài chữ nổi, có font dự phòng).
+- File sinh ra khi build, không commit: `public/sw.js` (danh sách file + phiên bản theo nội dung), `public/fonts/`, `public/css/fonts.css`. Mã nguồn: `tools/build-sw.js`, `tools/build-fonts.js`, `public/js/pwa.js`, `public/manifest.webmanifest`.
+- Muốn vẽ lại icon: `npm run build:icons` (cần Playwright).
+- Service worker chỉ chạy trên HTTPS hoặc localhost. Khi trang bị nhúng trong iframe của Google Sites, trình duyệt có thể chặn lưu trữ nên offline/cài app có thể không hoạt động; mở trực tiếp link GitHub Pages thì bình thường.
+
 ## Theo dõi tiến độ & ôn chữ hay sai
 
 - Mỗi chữ cái, từ và Kanji có bộ đếm đúng/sai và một "hộp" kiểu Leitner (0–4). Trả lời đúng ngay lần đầu thì lên hộp, sai thì về hộp 0; đạt hộp 3 (3 lần đúng liên tiếp) là "đã thuộc".

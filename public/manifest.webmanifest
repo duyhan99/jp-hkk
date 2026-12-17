@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "だいこん Kana – Học Hiragana & Katakana",
+  "short_name": "だいこん Kana",
+  "description": "Game học Hiragana, Katakana và Kanji N5 cho người Việt, chơi offline được.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#f24d86",
+  "background_color": "#fff7ed",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
