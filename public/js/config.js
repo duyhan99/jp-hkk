@@ -27,6 +27,7 @@ const DEFAULT = {
   m3w3: 10,
   // Chung
   rate: 0.75,
+  voice: true, // dùng giọng thu sẵn (VOICEVOX) khi có; tắt thì dùng giọng đọc của trình duyệt
   char: 'chiikawa',
   sfx: true
 };

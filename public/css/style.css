@@ -748,3 +748,7 @@ body.is-playing .quick-chars { display: none; }
 }
 .pwa-toast-btn { min-height: 40px; padding: 0 0.9rem; border-radius: 999px; background: #fde047; color: #1e293b; font-weight: 900; font-size: 0.8125rem; }
 .pwa-toast-x { min-width: 40px; min-height: 40px; background: none; border: 0; color: #cbd5e1; font-size: 0.9rem; cursor: pointer; }
+
+/* Ghi công giọng đọc (bắt buộc theo điều khoản VOICEVOX) */
+.voice-credit { text-align: center; font-size: 0.75rem; font-weight: 700; color: #64748b; margin: 0.25rem 0 0; }
+.voice-credit b { color: #475569; }

@@ -237,7 +237,56 @@ const OPT_VEG_ICONS = ['🍅', '🥬', '🥕', '🥦', '🌽', '🍆', '🥒', '
 
 const MINI_DAIKON_SVG = `<svg viewBox="0 0 120 120" class="w-5 h-5 sm:w-6 sm:h-6 shrink-0 drop-shadow-sm"><g transform="translate(60,62) rotate(35) scale(0.95)"><path d="M-12,-34 L-20,-62 L-11,-65 L-4,-36 Z" fill="#8bc353" stroke="#3c3c3c" stroke-width="5" stroke-linejoin="round"/><path d="M2,-36 L14,-64 L23,-59 L9,-33 Z" fill="#8bc353" stroke="#3c3c3c" stroke-width="5" stroke-linejoin="round"/><path d="M-18,-30 C-16,-45 -10,-58 -6,-67 L3,-63 C-2,-52 -6,-40 -8,-29 Z" fill="#a3d96c" stroke="#3c3c3c" stroke-width="5" stroke-linejoin="round"/><path d="M-6,-32 C-2,-46 5,-58 11,-66 L20,-60 C13,-50 6,-39 2,-30 Z" fill="#a3d96c" stroke="#3c3c3c" stroke-width="5" stroke-linejoin="round"/><path d="M5,-28 C12,-39 20,-48 28,-54 L34,-45 C25,-38 17,-30 11,-22 Z" fill="#a3d96c" stroke="#3c3c3c" stroke-width="5" stroke-linejoin="round"/><path d="M-21,-24 C-12,-33 12,-33 21,-24 C27,-12 22,16 6,44 C2,51 -1,56 -4,59 C-7,62 -10,59 -8,54 C-6,49 -9,43 -14,32 C-24,10 -27,-12 -21,-24 Z" fill="#ffffff" stroke="#3c3c3c" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-19,-18 C-10,-26 10,-26 19,-18 C21,-10 20,-2 18,4 Q0,10 -18,4 C-20,-2 -21,-10 -19,-18 Z" fill="#e5f9d0"/></g></svg>`;
 
-function say(t) {
+/* ---- Phát âm: ưu tiên giọng thu sẵn (VOICEVOX:四国めたん, tools/gen-audio.py), không có thì dùng giọng trình duyệt ----
+   - audio/manifest.json: chữ → file mp3 (âm tiết đơn và từ thật; Katakana dùng chung file với Hiragana)
+   - cụm chữ ngẫu nhiên (Phần 2–3 Màn 1) được ghép từ các âm tiết đơn
+   - tốc độ: CFG.rate 0.75 là bình thường; kéo thanh tốc độ thì playbackRate đổi theo (giữ nguyên cao độ) */
+const VOICE = { files: null, cur: null, token: 0, ready: false };
+const VOICE_BASE = 'audio/';
+(function loadVoiceManifest() {
+  try {
+    fetch(VOICE_BASE + 'manifest.json').then(r => r.ok ? r.json() : null).then(m => { if (m && m.files) { VOICE.files = m.files; VOICE.ready = true; } }).catch(() => {});
+  } catch (e) { /* không có manifest: dùng giọng trình duyệt */ }
+})();
+
+// Tách chuỗi thành các âm tiết đơn (kana + ゃゅょ nhỏ); trả về null nếu có ký tự không phải kana
+function voiceUnits(t) {
+  const m = t.match(/[぀-ゟ゠-ヿ][ゃゅょャュョ]?/g);
+  return m && m.join('') === t ? m : null;
+}
+
+function voicePlaylist(t) {
+  if (!VOICE.files || CFG.voice === false) return null;
+  if (VOICE.files[t]) return [VOICE.files[t]];
+  const us = voiceUnits(t);
+  if (!us || us.length > 8) return null;
+  const fs = us.map(u => VOICE.files[u]);
+  return fs.every(Boolean) ? fs : null;
+}
+
+function stopVoice() {
+  VOICE.token++;
+  if (VOICE.cur) { try { VOICE.cur.pause(); } catch (e) { /* bỏ qua */ } VOICE.cur = null; }
+}
+
+function playPlaylist(list) {
+  const my = ++VOICE.token;
+  const rate = Math.min(1.5, Math.max(0.6, (+CFG.rate || 0.75) / 0.75));
+  let i = 0;
+  const next = () => {
+    if (my !== VOICE.token || i >= list.length) return;
+    const a = new Audio(VOICE_BASE + list[i++]);
+    a.preservesPitch = true; a.playbackRate = rate;
+    VOICE.cur = a;
+    a.onended = () => setTimeout(next, 60);
+    a.onerror = () => { if (my === VOICE.token) speakFallback(list.__text); };
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { /* trình duyệt chặn phát tự động: bỏ qua, lần bấm loa sẽ phát */ });
+  };
+  next();
+}
+
+function speakFallback(t) {
   try {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
@@ -248,6 +297,16 @@ function say(t) {
     const v = voices.find(v => v.lang && v.lang.startsWith('ja'));
     if (v) u.voice = v;
     window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function say(t) {
+  try {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    stopVoice();
+    const list = voicePlaylist(t);
+    if (list) { list.__text = t; playPlaylist(list); return; }
+    speakFallback(t);
   } catch (e) {}
 }
 
