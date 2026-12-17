@@ -193,6 +193,8 @@
         <div id="progPanel" class="prog-panel"></div>
       </fieldset>
 
+      <p class="voice-credit">Giọng đọc: <b>VOICEVOX:四国めたん</b></p>
+
       <!-- NÚT BẮT ĐẦU (dính đáy màn hình trên điện thoại) -->
       <div class="cta-bar flex items-stretch gap-2 sm:gap-3 sm:justify-center">
         <button id="go" class="mario-btn flex-1 sm:flex-none bg-gradient-to-b from-[#22c55e] to-[#16a34a] text-white font-black text-base px-6 sm:px-10 py-3 rounded-2xl flex items-center justify-center gap-2 min-h-[52px]">
@@ -329,6 +331,10 @@
           <section class="flex flex-col gap-2.5">
             <h3 class="cfg-h">Lượt chơi & số câu</h3>
             <div id="nums" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <label class="cfg-check">
+              <input type="checkbox" id="chk_voice" checked>
+              <span class="min-w-0"><span class="cfg-check-title">Giọng đọc thu sẵn (VOICEVOX:四国めたん)</span><span class="cfg-check-sub">Phát âm chuẩn, giống nhau trên mọi máy. Tắt để dùng giọng của trình duyệt.</span></span>
+            </label>
           </section>
           <section class="flex flex-col gap-2.5">
             <div class="flex items-end justify-between gap-2 flex-wrap">

@@ -1,0 +1,73 @@
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('fs'), path = require('path');
+const { openGame, ROOT } = require('./helpers');
+
+const KINDS = ['k_mean', 'k_read', 'k_listen', 'r1', 'ls', 'rn', 'r3', 'r5', 'm2_read_syllable', 'm2_read_word', 'm2_listen_word'];
+
+test('manifest: mọi file mp3 có thật, đủ ghi công', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio', 'manifest.json'), 'utf8'));
+  assert.equal(m.voice, 'VOICEVOX:四国めたん');
+  const files = new Set(Object.values(m.files));
+  assert.ok(files.size > 300);
+  for (const f of files) assert.ok(fs.existsSync(path.join(ROOT, 'audio', f)), 'thiếu file ' + f);
+  // Katakana dùng chung file với Hiragana
+  assert.equal(m.files['ア'], m.files['あ']);
+  assert.equal(m.files['キャ'], m.files['きゃ']);
+});
+
+test('mọi câu game có thể đọc đều có sẵn giọng thu (không rơi về giọng trình duyệt)', async () => {
+  const g = await openGame();
+  try {
+    const p = g.page;
+    await p.waitForFunction(() => VOICE.ready);
+    const miss = await p.evaluate(kinds => {
+      const bad = new Set();
+      for (const sc of ['hira', 'kata', 'mix']) {
+        CFG.script = sc;
+        for (const st of [1, 2, 3]) {
+          CFG.stageMode = st;
+          try { start(); } catch (e) {}
+          for (const k of kinds) for (let i = 0; i < 150; i++) { const q = mk(k); if (q && q.say && !voicePlaylist(q.say)) bad.add(k + ':' + q.say); }
+        }
+      }
+      return [...bad];
+    }, KINDS);
+    assert.deepEqual(miss, []);
+    assert.deepEqual(g.errors, []);
+  } finally { await g.close(); }
+});
+
+test('say(): chữ đơn phát 1 file, cụm ghép từ âm tiết, tắt giọng thu thì dùng giọng trình duyệt', async () => {
+  const g = await openGame();
+  try {
+    const p = g.page;
+    await p.waitForFunction(() => VOICE.ready);
+    const r = await p.evaluate(async () => {
+      const played = [], spoken = [];
+      window.Audio = function (src) { this.src = src; this.play = () => { played.push(src); setTimeout(() => this.onended && this.onended(), 5); return Promise.resolve(); }; this.pause = () => {}; };
+      window.speechSynthesis.speak = u => spoken.push(u.text);
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const out = {};
+      say('あ'); await wait(40); out.one = played.splice(0);
+      say('アイウ'); await wait(300); out.seq = played.splice(0);
+      say('きゃ'); await wait(40); out.yoon = played.splice(0);
+      say('zzz'); await wait(40); out.unknown = { played: played.splice(0), spoken: spoken.splice(0) };
+      CFG.voice = false; say('あ'); await wait(40); out.off = { played: played.splice(0), spoken: spoken.splice(0) };
+      CFG.voice = true; CFG.rate = 1.2; say('あ'); await wait(40); out.manifest = VOICE.files['あ'];
+      return out;
+    });
+    assert.equal(r.one.length, 1); assert.match(r.one[0], /^audio\/[0-9a-f]{10}\.mp3$/);
+    assert.equal(r.seq.length, 3);
+    assert.equal(r.yoon.length, 1);
+    assert.deepEqual(r.unknown.played, []); assert.deepEqual(r.unknown.spoken, ['zzz']);
+    assert.deepEqual(r.off.played, []); assert.deepEqual(r.off.spoken, ['あ']);
+    assert.deepEqual(g.errors, []);
+  } finally { await g.close(); }
+});
+
+test('âm thanh được lưu sẵn để chơi offline (có trong danh sách precache của sw.js)', () => {
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio', 'manifest.json'), 'utf8'));
+  assert.ok(sw.includes('audio/manifest.json'));
+  for (const f of new Set(Object.values(m.files))) assert.ok(sw.includes('audio/' + f), 'sw.js thiếu ' + f);
+});

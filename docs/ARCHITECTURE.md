@@ -13,6 +13,7 @@ jp-hkk/
 │  ├─ css/fonts.css        ← sinh khi build (khai báo font tự host), không commit
 │  ├─ fonts/               ← sinh khi build (file .woff2 đã cắt gọn), không commit
 │  ├─ assets/*.webp        ← ảnh nhân vật (Calcifer, Shisa), vườn rau và 4 ảnh nền "bake" sẵn (xem mục 8)
+│  ├─ audio/               ← khoảng 360 file mp3 giọng VOICEVOX + manifest.json (chữ → file)
 │  ├─ icons/               ← icon PWA (192, 512, maskable, apple-touch)
 │  ├─ manifest.webmanifest ← khai báo app cài được
 │  ├─ sw.js                ← service worker, sinh khi build, không commit
@@ -20,7 +21,7 @@ jp-hkk/
 │  ├─ _headers             ← header/cache cho Cloudflare (GitHub Pages bỏ qua)
 │  └─ js/                  ← 18 file JS (xem mục 2)
 ├─ src/tailwind.css        ← file nguồn để build css/tailwind.css
-├─ tools/                  ← script build: build-fonts, build-sw, build-icons, bake-scenery
+├─ tools/                  ← script build: build-fonts, build-sw, build-icons, bake-scenery; tạo âm thanh: collect-say.js, gen-audio.py
 ├─ tests/                  ← test tự động (node:test + Playwright)
 ├─ .github/workflows/      ← test.yml (CI) và pages.yml (deploy)
 ├─ docs/ARCHITECTURE.md    ← tài liệu này
@@ -45,7 +46,7 @@ jp-hkk/
 | 9–11 | `draw/veggies.js`, `draw/scenery.js`, `draw/characters.js` | Vẽ rau củ, phong cảnh, nhân vật bằng canvas |
 | 12 | `ui.js` | Chọn nhân vật / màn / bảng chữ, cập nhật tiêu đề và nút Chơi |
 | 12b | `progress.js` | Theo dõi tiến độ từng chữ, chọn câu ưu tiên chữ hay sai, ván ôn tập (mục 5b). Nạp **trước** `quiz.js` |
-| 13 | `quiz.js` | Tạo câu hỏi, hiện đáp án, chấm đúng/sai (có ghi tiến độ), màn kết thúc |
+| 13 | `quiz.js` | Tạo câu hỏi, hiện đáp án, chấm đúng/sai (có ghi tiến độ), màn kết thúc, phát âm `say()` (mục 6c) |
 | 14 | `settings.js` | Bảng cài đặt |
 | 15 | `draw/stage.js` | Vẽ sân khấu từng màn và thanh điểm/tiến độ (HUD) |
 | 16 | `main.js` | Vòng lặp game (`requestAnimationFrame`, 60 hoặc 30 lần/giây), tự hạ chất lượng khi máy chậm, khởi tạo |
@@ -149,6 +150,16 @@ Game vẽ lại toàn canvas mỗi khung hình nên máy yếu dễ lag. Có 3 m
 - **Font tự host** (`tools/build-fonts.js`): đọc `@fontsource/{nunito, be-vietnam-pro, m-plus-rounded-1c}`, chỉ giữ các "lát" (unicode-range) chứa ký tự thực sự dùng trong game (khoảng 0,9 MB). Không còn dùng Google Fonts.
 - Nút **Cài app** (`#installBtn`) hiện trên Chrome/Edge/Android. iPhone/iPad dùng Safari → Chia sẻ → Thêm vào Màn hình chính.
 
+## 6c. Phát âm (giọng thu sẵn VOICEVOX)
+
+- `say(t)` trong `quiz.js` đọc chuỗi `t` theo thứ tự ưu tiên: (1) file mp3 thu sẵn trong `audio/manifest.json`; (2) nếu `t` là cụm kana (tối đa 8 âm tiết) thì **ghép từ các file âm tiết đơn**, mỗi file cách nhau 60 ms; (3) không có thì dùng `speechSynthesis` của trình duyệt. `CFG.voice = false` (Cài đặt) bỏ qua bước 1–2.
+- Manifest: `{ voice, v, files: { "あ": "98fdfc0a74.mp3", "ア": "98fdfc0a74.mp3", "コーヒー": "….mp3", … } }`. Tên file là 10 ký tự đầu của SHA-1 chữ gốc. Katakana trỏ về file của Hiragana tương ứng.
+- Tốc độ: `CFG.rate` 0.75 là bình thường; kéo thanh tốc độ thì `playbackRate = rate / 0.75` (kẹp 0.6–1.5, giữ nguyên cao độ).
+- Trình duyệt chặn phát tự động thì bỏ qua lỗi (lần bấm loa sẽ phát). Âm thanh nằm trong danh sách precache nên chơi offline được.
+- **Tạo lại:** `tools/collect-say.js` chạy game, sinh câu hỏi nhiều lần ở cả 3 màn và 3 bảng chữ, phân loại thành `units` (âm tiết đơn) và `words` (từ thật) vào `tools/audio-texts.json`; `tools/gen-audio.py` gọi VOICEVOX Core, cắt khoảng lặng, chuẩn hóa âm lượng, nén mp3 mono 40 kbps, và kiểm tra cách đọc từng từ.
+- **Lưu ý:** VOICEVOX đọc `は` đứng một mình thành "wa" và `へ` thành "e", nên âm tiết đơn dùng ký hiệu kana (`ハ'`, `ヘ'`). `ぢ づ を` không có trong ký hiệu kana nên dùng `じ ず お` (phát âm trùng). Test `tests/audio.test.js` bảo đảm mọi câu game có thể đọc đều có sẵn file.
+- **Bắt buộc ghi công** `VOICEVOX:四国めたん` (trang chủ và Cài đặt), xem `THIRD-PARTY-NOTICES.md`.
+
 ## 7. Muốn sửa X thì sửa ở đâu
 
 | Muốn… | Sửa |
@@ -180,7 +191,7 @@ Cảnh nền (núi và bụi Màn 1, nền và tiền cảnh vườn Màn 2/3) �
 
 1. **Test chưa kiểm tra giao diện** (ảnh chụp, bố cục, hiệu ứng): chỉ kiểm tra logic và lỗi. Sửa hình ảnh vẫn cần xem bằng mắt.
 2. **Biến toàn cục + thứ tự nạp file:** dễ trùng tên (ví dụ `cv` là canvas, `sh` là hàm xáo bài). Nếu app lớn thêm nên chuyển sang ES module.
-3. **Phát âm** dùng giọng đọc có sẵn của trình duyệt (`speechSynthesis`, `ja-JP`): chất lượng tùy máy, có máy không có giọng tiếng Nhật.
+3. **Phát âm** dùng giọng thu sẵn (mục 6c) nên đã ổn định. Chữ mới thêm vào mà chưa tạo lại âm thanh sẽ rơi về giọng của trình duyệt (chất lượng tùy máy). Cụm ghép từ âm tiết đơn nghe hơi "rời" so với đọc liền.
 4. **Dữ liệu Kanji chưa được người dò lại:** âm Hán Việt và cách đọc nên được người giỏi tiếng Nhật kiểm tra.
 5. **Code vẽ rất dài** (khoảng 3.200 dòng canvas, lớn nhất `draw/scenery.js`): ít khi cần sửa nhưng khó đọc.
 6. **Tiến độ học chỉ nằm trong trình duyệt:** xóa dữ liệu trình duyệt hoặc đổi máy là mất nếu chưa **Xuất file** sao lưu; không có tài khoản hay đồng bộ tự động.
@@ -189,10 +200,9 @@ Cảnh nền (núi và bụi Màn 1, nền và tiền cảnh vườn Màn 2/3) �
 
 ## 10. Hướng mở rộng (theo thứ tự nên làm)
 
-Đã làm: test và CI, deploy GitHub Pages, tiến độ và ôn chữ hay sai, PWA offline, tự hạ chất lượng khi máy chậm.
+Đã làm: test và CI, deploy GitHub Pages, tiến độ và ôn chữ hay sai, PWA offline, tự hạ chất lượng khi máy chậm, sao lưu tiến độ, giọng thu sẵn VOICEVOX.
 
 1. Thay nhân vật bằng linh vật gốc (ví dụ củ cải), kèm nền và ảnh tự thiết kế.
 2. Kanji N4 và từ vựng; nhờ người giỏi tiếng Nhật dò dữ liệu Kanji.
-3. File mp3 phát âm chuẩn cho các chữ cơ bản (thay giọng đọc của trình duyệt).
-4. Bản đồ chọn màn, bảng đáp án đè lên cảnh (đổi bố cục, cần bàn trước).
-5. Đồng bộ tự động tiến độ giữa các thiết bị (cần tài khoản và máy chủ, là bước lớn; hiện đã có xuất/nhập file thủ công).
+3. Bản đồ chọn màn, bảng đáp án đè lên cảnh (đổi bố cục, cần bàn trước).
+4. Đồng bộ tự động tiến độ giữa các thiết bị (cần tài khoản và máy chủ, là bước lớn; hiện đã có xuất/nhập file thủ công).

@@ -21,6 +21,17 @@ Mọi đường dẫn trong game là tương đối nên chạy được dưới
 - Muốn vẽ lại icon: `npm run build:icons` (cần Playwright).
 - Service worker chỉ chạy trên HTTPS hoặc localhost. Khi trang bị nhúng trong iframe của Google Sites, trình duyệt có thể chặn lưu trữ nên offline/cài app có thể không hoạt động; mở trực tiếp link GitHub Pages thì bình thường.
 
+## Âm thanh (giọng VOICEVOX thu sẵn)
+
+Game phát âm bằng file mp3 thu sẵn, giọng **VOICEVOX:四国めたん**, nên giống nhau trên mọi máy (giọng đọc của trình duyệt khác nhau theo máy, có máy không có tiếng Nhật). Gồm khoảng 360 file (khoảng 1 MB): âm tiết đơn (Katakana dùng chung file với Hiragana) và từ vựng thật; cụm chữ ngẫu nhiên được ghép từ các âm tiết đơn. Chữ nào chưa có file thì tự dùng giọng của trình duyệt. Tắt trong **Cài đặt → Giọng đọc thu sẵn**.
+
+- **Bắt buộc ghi công** `VOICEVOX:四国めたん` (đã có ở trang chủ). Xem `THIRD-PARTY-NOTICES.md`, và tự đọc điều khoản hiện hành của VOICEVOX trước khi phát hành rộng hoặc thương mại.
+- File mp3 được commit nên build/deploy **không** cần VOICEVOX. Chỉ khi thêm/sửa chữ:
+  1. `node tools/collect-say.js > tools/audio-texts.json` (thu thập mọi chữ game có thể đọc).
+  2. Cài VOICEVOX Core (Python) và tải `0.vvm`, ONNX Runtime, từ điển Open JTalk vào một thư mục, rồi chạy
+     `VOICEVOX_DIR=<thư mục> python3 tools/gen-audio.py` (xem đầu file để biết chi tiết).
+  3. Script tự kiểm tra cách đọc của từng từ và in ra các từ đọc sai (ví dụ `は` trong `はは` bị đọc thành "wa" nên được ép đọc theo kana).
+
 ## Theo dõi tiến độ & ôn chữ hay sai
 
 - Mỗi chữ cái, từ và Kanji có bộ đếm đúng/sai và một "hộp" kiểu Leitner (0–4). Trả lời đúng ngay lần đầu thì lên hộp, sai thì về hộp 0; đạt hộp 3 (3 lần đúng liên tiếp) là "đã thuộc".
