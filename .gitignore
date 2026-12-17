@@ -1,2 +1,7 @@
 node_modules/
 .DS_Store
+
+# Sinh ra khi build (npm run build)
+public/fonts/
+public/css/fonts.css
+public/sw.js

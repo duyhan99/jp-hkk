@@ -3,11 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f24d86">
+<meta name="description" content="Game học Hiragana, Katakana và Kanji N5 cho người Việt, chơi offline được.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="だいこん Kana">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>だいこん Kana – Học Hiragana & Katakana cùng Chiikawa, Calcifer & Shisa</title>
-<!-- Google Fonts hỗ trợ đầy đủ Tiếng Việt & Tiếng Nhật phong cách Manga -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@800;900&family=Nunito:wght@700;800;900&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet">
+<!-- Font tự host (css/fonts.css sinh bởi npm run build: chỉ lấy các lát font thực sự dùng) -->
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/tailwind.css">
 <link rel="stylesheet" href="css/style.css">
 <!-- Canvas Confetti cho hiệu ứng pháo hoa chiến thắng -->
@@ -69,6 +76,9 @@
 
         <button id="sfxBtn" class="hdr-btn bg-[#fef08a]" title="Bật/Tắt âm thanh" aria-label="Bật/Tắt âm thanh">
           <span id="sfxIcon" class="inline-flex"></span>
+        </button>
+        <button id="installBtn" class="hdr-btn bg-[#dcfce7] hidden" title="Cài app lên thiết bị" aria-label="Cài app lên thiết bị">
+          <span data-icon="download" class="icon"></span><span class="hidden lg:inline">Cài app</span>
         </button>
         <button id="fsBtn" class="hdr-btn bg-[#e0f2fe]" title="Toàn màn hình" aria-label="Toàn màn hình">
           <span data-icon="maximize" class="icon"></span>
@@ -404,5 +414,6 @@
 <script src="js/settings.js"></script>
 <script src="js/draw/stage.js"></script>
 <script src="js/main.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>

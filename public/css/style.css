@@ -723,3 +723,25 @@ body.is-playing .quick-chars { display: none; }
 .prog-actions .mario-btn:disabled { opacity: 0.45; box-shadow: none; filter: grayscale(0.5); cursor: not-allowed; }
 .prog-reset { margin-left: auto; min-height: 44px; padding: 0 0.5rem; background: none; border: 0; color: #94a3b8; font-size: 0.75rem; font-weight: 800; text-decoration: underline; cursor: pointer; }
 .prog-reset:hover { color: #e11d48; }
+
+/* Thông báo bản cập nhật (PWA) */
+.pwa-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: calc(100vw - 24px);
+  padding: 0.5rem 0.6rem 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: #1e293b;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.6);
+}
+.pwa-toast-btn { min-height: 40px; padding: 0 0.9rem; border-radius: 999px; background: #fde047; color: #1e293b; font-weight: 900; font-size: 0.8125rem; }
+.pwa-toast-x { min-width: 40px; min-height: 40px; background: none; border: 0; color: #cbd5e1; font-size: 0.9rem; cursor: pointer; }
