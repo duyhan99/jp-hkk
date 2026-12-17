@@ -721,8 +721,11 @@ body.is-playing .quick-chars { display: none; }
 .prog-empty { margin: 0; font-size: 0.8125rem; font-weight: 700; color: #64748b; }
 .prog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .prog-actions .mario-btn:disabled { opacity: 0.45; box-shadow: none; filter: grayscale(0.5); cursor: not-allowed; }
-.prog-reset { margin-left: auto; min-height: 44px; padding: 0 0.5rem; background: none; border: 0; color: #94a3b8; font-size: 0.75rem; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.prog-reset { min-height: 44px; padding: 0 0.5rem; background: none; border: 0; color: #94a3b8; font-size: 0.75rem; font-weight: 800; text-decoration: underline; cursor: pointer; }
 .prog-reset:hover { color: #e11d48; }
+.prog-backup { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.25rem; margin-top: 0.25rem; font-size: 0.75rem; font-weight: 800; color: #64748b; }
+.prog-backup .prog-reset { color: #475569; }
+.prog-backup .prog-danger { margin-left: auto; color: #94a3b8; }
 
 /* Thông báo bản cập nhật (PWA) */
 .pwa-toast {

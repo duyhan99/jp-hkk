@@ -13,7 +13,40 @@ try {
   const raw = localStorage.getItem(PROG_KEY);
   if (raw) { const p = JSON.parse(raw); if (p && p.u) PROG = p; }
 } catch (e) { /* bỏ qua: dùng bộ nhớ tạm */ }
+// Xin trình duyệt đừng tự dọn dữ liệu khi thiếu bộ nhớ (không phải trình duyệt nào cũng cho; bỏ qua nếu bị từ chối)
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* bỏ qua */ }
 function progSave() { try { localStorage.setItem(PROG_KEY, JSON.stringify(PROG)); } catch (e) { /* bỏ qua */ } }
+
+// ---- Sao lưu: xuất / nhập tiến độ ra file JSON ----
+function progExport() {
+  const data = JSON.stringify({ app: 'jp-hkk', v: 1, saved: new Date().toISOString(), u: PROG.u });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  a.download = 'kana-tien-do-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+// Kiểm tra và làm sạch dữ liệu nhập; trả về { u } hoặc null nếu không hợp lệ
+function progParse(text) {
+  let d; try { d = JSON.parse(text); } catch (e) { return null; }
+  if (!d || d.app !== 'jp-hkk' || !d.u || typeof d.u !== 'object' || Array.isArray(d.u)) return null;
+  const out = {}, num = (n, max) => Number.isFinite(n) ? Math.max(0, Math.min(max, Math.floor(n))) : 0;
+  for (const [k, e] of Object.entries(d.u)) {
+    if (typeof k !== 'string' || k.length > 40 || !e || typeof e !== 'object') continue;
+    out[k] = { c: num(e.c, 1e6), w: num(e.w, 1e6), b: num(e.b, 4), t: num(e.t, 1e14) };
+  }
+  return { u: out };
+}
+// Gộp: với mỗi đơn vị giữ bản ghi gần đây hơn; trả về số đơn vị được thêm/cập nhật
+function progMerge(inc) {
+  let n = 0;
+  for (const [k, e] of Object.entries(inc.u)) {
+    const cur = PROG.u[k];
+    if (!cur || e.t > cur.t) { PROG.u[k] = e; n++; }
+  }
+  progSave();
+  return n;
+}
 
 // Ghi nhận 1 lần trả lời (lần đầu của câu): đúng → lên hộp, sai → về hộp 0
 function progRecord(unit, ok) {
@@ -163,13 +196,43 @@ function renderProgress() {
       <div class="prog-actions">
         <button type="button" id="reviewKana" class="mario-btn bg-[#fecdd3] text-[#9f1239] font-black text-xs sm:text-sm px-3 py-2 rounded-xl min-h-[44px]" ${nKana ? '' : 'disabled'}>Ôn chữ cái${nKana ? ` (${nKana})` : ''}</button>
         <button type="button" id="reviewKanji" class="mario-btn bg-[#ddd6fe] text-[#5b21b6] font-black text-xs sm:text-sm px-3 py-2 rounded-xl min-h-[44px]" ${nKanji ? '' : 'disabled'}>Ôn Kanji${nKanji ? ` (${nKanji})` : ''}</button>
-        <button type="button" id="progReset" class="prog-reset">Xóa tiến độ</button>
       </div>
+      <div class="prog-backup">
+        <span>Sao lưu:</span>
+        <button type="button" id="progExport" class="prog-reset">Xuất file</button>
+        <button type="button" id="progImport" class="prog-reset">Nhập file</button>
+        <button type="button" id="progReset" class="prog-reset prog-danger">Xóa tiến độ</button>
+        <input type="file" id="progFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="prog-note" id="progMsg" role="status" aria-live="polite">Tiến độ chỉ lưu trên thiết bị này. Dùng <b>Xuất</b> để sao lưu hoặc chuyển sang máy khác.</p>
     </div>`;
   const go = (type) => () => { if (startReview(type)) { start(); sayBubble('Ôn lại chữ hay sai nào!', 2); } };
   const rk = document.getElementById('reviewKana'), rj = document.getElementById('reviewKanji');
   if (rk) rk.onclick = go('kana');
   if (rj) rj.onclick = go('kanji');
+  const msg = (t) => { const m = document.getElementById('progMsg'); if (m) m.textContent = t; };
+  document.getElementById('progExport').onclick = () => {
+    if (!Object.keys(PROG.u).length) return msg('Chưa có tiến độ nào để xuất. Chơi vài màn trước nhé!');
+    progExport(); msg('Đã tải file sao lưu. Giữ file này để nhập lại khi cần.');
+  };
+  const file = document.getElementById('progFile');
+  document.getElementById('progImport').onclick = () => file.click();
+  file.onchange = () => {
+    const f = file.files && file.files[0]; file.value = '';
+    if (!f) return;
+    if (f.size > 2e6) return msg('File quá lớn, không phải file sao lưu của game.');
+    const r = new FileReader();
+    r.onload = () => {
+      const inc = progParse(String(r.result));
+      if (!inc) return msg('File không hợp lệ. Hãy chọn file sao lưu do game xuất ra (.json).');
+      const total = Object.keys(inc.u).length;
+      if (!confirm(`Nhập ${total} mục từ file sao lưu? Mục nào mới hơn sẽ được giữ, tiến độ hiện có không bị xóa.`)) return;
+      const n = progMerge(inc); renderProgress();
+      const m2 = document.getElementById('progMsg'); if (m2) m2.textContent = `Đã nhập xong: ${n} mục được cập nhật.`;
+    };
+    r.onerror = () => msg('Không đọc được file.');
+    r.readAsText(f);
+  };
   document.getElementById('progReset').onclick = () => {
     if (confirm('Xóa toàn bộ tiến độ học đã lưu trên trình duyệt này?')) { PROG = { u: {} }; progSave(); renderProgress(); }
   };
