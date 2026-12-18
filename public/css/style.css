@@ -752,3 +752,6 @@ body.is-playing .quick-chars { display: none; }
 /* Ghi công giọng đọc (bắt buộc theo điều khoản VOICEVOX) */
 .voice-credit { text-align: center; font-size: 0.75rem; font-weight: 700; color: #64748b; margin: 0.25rem 0 0; }
 .voice-credit b { color: #475569; }
+
+/* Đáp án: không cắt giữa từ, xuống dòng cân đối nếu thật sự không đủ chỗ */
+#opts .jp-text { overflow-wrap: anywhere; text-wrap: balance; }

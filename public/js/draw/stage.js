@@ -545,17 +545,23 @@ function drawStage1NearMarketDecor(ctx, x, gy, isFirstInPart3) {
   });
 
   if (isFirstInPart3) {
+    // Biển báo co giãn theo chiều dài chữ (font khác nhau thì chữ rộng khác nhau) và luôn nằm trọn trong khung cảnh
+    const label = '🏮 もうすぐ市場 (Gần đến chợ)';
+    ctx.font = '900 11.5px ' + FF;
+    const bw = Math.ceil(ctx.measureText(label).width) + 20, bh = 24;
+    const dx = Math.max(6 - (x - bw / 2), Math.min(0, LOGICAL_W - 6 - (x + bw / 2))); // kéo vào nếu tràn mép
     ctx.fillStyle = '#dc2626';
     ctx.strokeStyle = SOFT_EDGE;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.roundRect(-62, -114, 124, 22, 5);
+    ctx.roundRect(-bw / 2 + dx, -118, bw, bh, 6);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#fef08a';
-    ctx.font = '900 10.5px ' + FF;
     ctx.textAlign = 'center';
-    ctx.fillText('🏮 もうすぐ市場 (Gần đến chợ)', 0, -100);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, dx, -118 + bh / 2 + 0.5);
+    ctx.textBaseline = 'alphabetic';
   }
 
   ctx.restore();
@@ -638,15 +644,18 @@ function drawStage1Scene(ctx) {
       ctx.lineWidth = 2;
       ctx.fillRect(-3, -54, 6, 54);
       ctx.strokeRect(-3, -54, 6, 54);
+      ctx.font = '900 11.5px ' + FF;
+      const lbl = '🛒 だいこん車出発!', lw = Math.ceil(ctx.measureText(lbl).width) + 20;
       ctx.fillStyle = '#fde68a';
       ctx.beginPath();
-      ctx.roundRect(-64, -76, 128, 24, 5);
+      ctx.roundRect(-lw / 2, -78, lw, 24, 5);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#92400e';
-      ctx.font = '900 10.5px ' + FF;
       ctx.textAlign = 'center';
-      ctx.fillText('🛒 だいこん車出発!', 0, -60);
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lbl, 0, -65.5);
+      ctx.textBaseline = 'alphabetic';
       ctx.restore();
     } else if (e.s === 3) {
       // Phần 3: Khung cảnh gần đến chợ (cổng đèn lồng chợ Nhật Bản)

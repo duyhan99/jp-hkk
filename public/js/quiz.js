@@ -524,6 +524,9 @@ function ask() {
 
   const box = $('opts');
   box.innerHTML = '';
+  // Đáp án dài (romaji, từ dài) thì xếp 2 cột cho thoáng để không phải xuống dòng giữa từ; đáp án ngắn thì 4 cột từ màn rộng
+  const longest = Math.max(...cur.opts.map(o => [...String(o)].length));
+  box.className = 'grid gap-2 sm:gap-2.5 w-full ' + (longest > 8 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4');
   cur.opts.forEach((op, idx) => {
     const b = document.createElement('button');
     b.className = 'q-block-btn bg-white rounded-2xl py-1.5 sm:py-2 px-3 font-black text-sm sm:text-lg flex items-center justify-between gap-2';
