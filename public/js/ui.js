@@ -76,9 +76,11 @@ function selectStageMode(stageNum, silent) {
   const totalM2 = (+CFG.m2w1 || 15) + (+CFG.m2w2 || 15) + (+CFG.m2w3 || 15);
   updateHeaderTitle();
   const totalM3 = (+CFG.m3w1 || 10) + (+CFG.m3w2 || 10) + (+CFG.m3w3 || 10);
+  const m3Lv = CFG.m3_levels && CFG.m3_levels.length ? CFG.m3_levels : [5];
+  $('m3CountBadge').textContent = `${KANJI_ALL.filter(k => m3Lv.includes(k.lv || 5)).length} chữ`;
   if (CFG.stageMode === 3) {
     $('go').innerHTML = `${icon('play')}<span>Chơi Màn 3</span><span class="text-sm font-bold opacity-90">· ${totalM3} câu</span>`;
-    $('hdrSub').textContent = `Màn 3 (${totalM3} câu): Kanji N5 – nghĩa Hán Việt, cách đọc & nghe chọn chữ!`;
+    $('hdrSub').textContent = `Màn 3 (${totalM3} câu): Kanji ${kanjiLevelLabel()} – nghĩa Hán Việt, cách đọc & nghe chọn chữ!`;
   } else if (CFG.stageMode === 2) {
     $('go').innerHTML = `${icon('play')}<span>Chơi Màn 2</span><span class="text-sm font-bold opacity-90">· ${totalM2} câu</span>`;
     $('hdrSub').textContent = `Màn 2 (${totalM2} câu): Bảo vệ vườn cà chua & củ cải, cuối màn Shisa đến thu mua!`;
@@ -89,11 +91,17 @@ function selectStageMode(stageNum, silent) {
   }
 }
 
+// Nhãn cấp Kanji đang bật, ví dụ "N5", "N4" hoặc "N5+N4"
+function kanjiLevelLabel() {
+  const lv = (CFG.m3_levels && CFG.m3_levels.length ? CFG.m3_levels : [5]).slice().sort((a, b) => b - a);
+  return lv.map(x => 'N' + x).join('+');
+}
+
 // Tiêu đề header theo màn chơi & bảng chữ đang chọn
 function updateHeaderTitle() {
   if (CFG.stageMode === 3) {
     $('hdrBadge').textContent = '漢字 GAME';
-    $('hdrTitle').innerHTML = '<span class="hidden sm:inline">だいこん </span>KANJI N5<span class="hidden sm:inline"> WORLD</span>';
+    $('hdrTitle').innerHTML = `<span class="hidden sm:inline">だいこん </span>KANJI ${kanjiLevelLabel()}<span class="hidden sm:inline"> WORLD</span>`;
     return;
   }
   const script = curScript();

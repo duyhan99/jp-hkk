@@ -1,6 +1,6 @@
 # Kiến trúc dự án jp-hkk (だいこん Kana World)
 
-Game học tiếng Nhật (Hiragana, Katakana, Kanji N5) chạy hoàn toàn trên trình duyệt: không có server, không có cơ sở dữ liệu. Tổng khoảng 5.700 dòng JS, phần lớn là code vẽ hình bằng canvas. Chạy được offline và cài lên điện thoại như app (PWA).
+Game học tiếng Nhật (Hiragana, Katakana, Kanji N5 và N4) chạy hoàn toàn trên trình duyệt: không có server, không có cơ sở dữ liệu. Tổng khoảng 5.700 dòng JS, phần lớn là code vẽ hình bằng canvas. Chạy được offline và cài lên điện thoại như app (PWA).
 
 ## 1. Cấu trúc thư mục
 
@@ -40,7 +40,9 @@ jp-hkk/
 | 3 | `config.js` | Cài đặt mặc định (`DEFAULT`), tên các đợt (`STG_M1/M2/M3`), lời thoại nhân vật (`CHAR_INFO`) |
 | 4 | `data/hiragana.js` | 46 chữ (`H`), âm đục, âm ghép, từ vựng Hiragana |
 | 5 | `data/katakana.js` | `toKata()`, cặp chữ dễ nhầm (`KATA_CONFUSE`), từ ngoại lai |
-| 6 | `data/kanji-n5.js` | 102 Kanji (`KANJI_N5`), nhóm chủ đề, chữ giống nhau (`KANJI_SIMILAR`), 150 từ ví dụ |
+| 6 | `data/kanji-n5.js` | 102 Kanji viết tay (`KANJI_N5`: 79 chữ `lv: 5` + 23 chữ `lv: 4`), nhóm chủ đề (`KANJI_GROUPS`), chữ giống nhau (`KANJI_SIMILAR`) |
+| 6b | `data/kanji-n4.js` | 145 Kanji N4 (`KANJI_N4`), **file sinh tự động** bởi `tools/build-kanji.js` (mục 6d) |
+| 6c | `data/kanji-all.js` | Gộp `KANJI_ALL = KANJI_N5 + KANJI_N4`, mở rộng `KANJI_SIMILAR`, dựng `KANJI_WORDS` (từ ví dụ không trùng, kèm `lv`) |
 | 7 | `core.js` | Canvas, biến trạng thái game, `load()` / `savec()` cài đặt, mức chất lượng `QUALITY`, màu viền `SOFT_EDGE` |
 | 8 | `audio.js` | Âm thanh 8-bit tự tạo bằng Web Audio (không dùng file mp3) |
 | 9–11 | `draw/veggies.js`, `draw/scenery.js`, `draw/characters.js` | Vẽ rau củ, phong cảnh, nhân vật bằng canvas |
@@ -133,7 +135,7 @@ Game vẽ lại toàn canvas mỗi khung hình nên máy yếu dễ lag. Có 3 m
 | `npm run test:quick` | Bản nhanh (khoảng 6 giây), bỏ phần chơi hết 3 màn |
 | `npm run dev` | Chạy thử ở `http://localhost:5173` |
 
-- **Test** (`tests/`): `data.test.js` kiểm tra dữ liệu chữ và Kanji; `game.test.js` kiểm tra 3 dạng bảng chữ × 200 câu, luật tim/xu, chơi hết 3 màn và chất lượng tự động; `progress.test.js` kiểm tra ghi tiến độ và ôn tập; `pwa.test.js` kiểm tra offline và cập nhật. Playwright ghim `1.63.0` để khớp trình duyệt cài sẵn.
+- **Test** (`tests/`): `data.test.js` kiểm tra dữ liệu chữ và Kanji N5; `kanji.test.js` kiểm tra Kanji N5+N4 (không trùng, nhóm hợp lệ, từ chứa đúng chữ), lọc theo cấp (kể cả đáp án nhiễu) và Cài đặt cấp; `game.test.js` kiểm tra 3 dạng bảng chữ × 200 câu, luật tim/xu, chơi hết 3 màn và chất lượng tự động; `progress.test.js` kiểm tra ghi tiến độ và ôn tập; `pwa.test.js` kiểm tra offline và cập nhật. Playwright ghim `1.63.0` để khớp trình duyệt cài sẵn.
 - **CI** (`.github/workflows/test.yml`): mỗi lần push/PR chạy `npm ci`, cài Chromium, `npm run build`, `npm test`.
 - **Deploy** (`.github/workflows/pages.yml`): push lên `main` thì chạy `npm ci && npm run build` rồi đăng `public/` lên **GitHub Pages**, địa chỉ `https://duyhan99.github.io/jp-hkk/`.
   - Settings → Pages → Source phải là **GitHub Actions**. Nếu để *Deploy from a branch* thì GitHub xuất bản README bằng Jekyll thay vì game.
@@ -160,13 +162,22 @@ Game vẽ lại toàn canvas mỗi khung hình nên máy yếu dễ lag. Có 3 m
 - **Lưu ý:** VOICEVOX đọc `は` đứng một mình thành "wa" và `へ` thành "e", nên âm tiết đơn dùng ký hiệu kana (`ハ'`, `ヘ'`). `ぢ づ を` không có trong ký hiệu kana nên dùng `じ ず お` (phát âm trùng). Test `tests/audio.test.js` bảo đảm mọi câu game có thể đọc đều có sẵn file.
 - **Bắt buộc ghi công** `VOICEVOX:四国めたん` (trang chủ và Cài đặt), xem `THIRD-PARTY-NOTICES.md`.
 
+## 6d. Dữ liệu Kanji N4 và chọn cấp
+
+- **Nguồn:** danh sách N4 kiểu mới (`jlpt_new` = 4) từ `davidluzgouveia/kanji-data` (MIT); âm On/Kun, Hán Việt (trường `vietnam`) từ KANJIDIC2; từ ví dụ kiểm tra bằng JMdict. KANJIDIC2/JMdict là dữ liệu EDRDG (CC BY-SA 4.0), nên `kanji-n4.js` mang thông báo ghi công và phải giữ cùng giấy phép khi phân phối lại (xem `THIRD-PARTY-NOTICES.md`).
+- **`tools/build-kanji.js`:** đọc 3 file nguồn (đường dẫn qua biến môi trường, không nằm trong repo) và `tools/kanji-n4-authored.json` (nghĩa Việt, nhóm, từ ví dụ soạn tay). Báo **lỗi** nếu: thiếu/thừa chữ so với N4 còn thiếu, Hán Việt không có trong KANJIDIC2 (ngoại lệ có ghi lý do: 着 → Trước), hoặc từ ví dụ không có trong JMdict với đúng cách đọc. Cũng đối chiếu Hán Việt của 102 chữ N5.
+- **Cấp (`lv`):** `5` hoặc `4`. `KANJI_N5` có 79 chữ `lv: 5` và 23 chữ `lv: 4` (trước đây xếp N5; gồm 分, 耳 ngoài danh sách N5/N4 mới nên tạm xếp N4).
+- **Chọn cấp:** `CFG.m3_levels` (mặc định `[5]`; Cài đặt → Màn 3 → Cấp Kanji). `kanjiActive()` / `kanjiWordsActive()` lọc theo cấp; **đáp án nhiễu cũng chỉ lấy từ cấp đang bật** để không lộ chữ chưa học. Ván ôn tập lấy mọi cấp. Tiến độ có thanh riêng cho N5 và N4.
+- **Nhóm chủ đề:** thêm 3 nhóm cho N4 (`place`, `life`, `study`) ngoài 7 nhóm cũ.
+
 ## 7. Muốn sửa X thì sửa ở đâu
 
 | Muốn… | Sửa |
 |---|---|
 | Thêm từ vựng Katakana | `js/data/katakana.js` |
-| Thêm/sửa Kanji | `js/data/kanji-n5.js` |
-| Thêm Kanji N4 | Tạo `js/data/kanji-n4.js` cùng cấu trúc, nạp trong `index.html` sau `kanji-n5.js` |
+| Thêm/sửa Kanji N5 | `js/data/kanji-n5.js` (trường `lv: 5`) |
+| Thêm/sửa Kanji N4 | `tools/kanji-n4-authored.json` rồi chạy `tools/build-kanji.js` (không sửa tay `kanji-n4.js`) |
+| Đổi cấp Kanji mặc định | `js/config.js` → `m3_levels` |
 | Đổi số câu, số tim mặc định | `js/config.js` → `DEFAULT` |
 | Đổi lời thoại nhân vật | `js/config.js` → `CHAR_INFO` |
 | Thêm dạng câu hỏi | `js/quiz.js` → `mk()` / `mkKanji()`, rồi khai báo đợt trong `start()` |
@@ -192,7 +203,7 @@ Cảnh nền (núi và bụi Màn 1, nền và tiền cảnh vườn Màn 2/3) �
 1. **Test chưa kiểm tra giao diện** (ảnh chụp, bố cục, hiệu ứng): chỉ kiểm tra logic và lỗi. Sửa hình ảnh vẫn cần xem bằng mắt.
 2. **Biến toàn cục + thứ tự nạp file:** dễ trùng tên (ví dụ `cv` là canvas, `sh` là hàm xáo bài). Nếu app lớn thêm nên chuyển sang ES module.
 3. **Phát âm** dùng giọng thu sẵn (mục 6c) nên đã ổn định. Chữ mới thêm vào mà chưa tạo lại âm thanh sẽ rơi về giọng của trình duyệt (chất lượng tùy máy). Cụm ghép từ âm tiết đơn nghe hơi "rời" so với đọc liền.
-4. **Dữ liệu Kanji chưa được người dò lại:** âm Hán Việt và cách đọc nên được người giỏi tiếng Nhật kiểm tra.
+4. **Dữ liệu Kanji chưa được người dò lại.** N5: Hán Việt đã đối chiếu với KANJIDIC2 (khớp 100%) nhưng nghĩa và từ ví dụ do dự án soạn. N4: chữ, On/Kun, Hán Việt lấy từ KANJIDIC2 và từ ví dụ khớp JMdict, nhưng nghĩa tiếng Việt, nhóm chủ đề và việc chọn từ ví dụ chưa có giáo viên dò. Danh sách N5/N4 là của cộng đồng (JLPT không công bố chính thức).
 5. **Code vẽ rất dài** (khoảng 3.200 dòng canvas, lớn nhất `draw/scenery.js`): ít khi cần sửa nhưng khó đọc.
 6. **Tiến độ học chỉ nằm trong trình duyệt:** xóa dữ liệu trình duyệt hoặc đổi máy là mất nếu chưa **Xuất file** sao lưu; không có tài khoản hay đồng bộ tự động.
 7. **Hiệu năng trên máy rất yếu** mới đo bằng giả lập. Màn 1 vẫn nặng nhất (hàng củ cải đung đưa vẫn vẽ trực tiếp).
@@ -203,6 +214,6 @@ Cảnh nền (núi và bụi Màn 1, nền và tiền cảnh vườn Màn 2/3) �
 Đã làm: test và CI, deploy GitHub Pages, tiến độ và ôn chữ hay sai, PWA offline, tự hạ chất lượng khi máy chậm, sao lưu tiến độ, giọng thu sẵn VOICEVOX.
 
 1. Thay nhân vật bằng linh vật gốc (ví dụ củ cải), kèm nền và ảnh tự thiết kế.
-2. Kanji N4 và từ vựng; nhờ người giỏi tiếng Nhật dò dữ liệu Kanji.
+2. Nhờ người giỏi tiếng Nhật dò dữ liệu Kanji N4/N5; thêm từ vựng. (Kanji N4 đã có.)
 3. Bản đồ chọn màn, bảng đáp án đè lên cảnh (đổi bố cục, cần bàn trước).
 4. Đồng bộ tự động tiến độ giữa các thiết bị (cần tài khoản và máy chủ, là bước lớn; hiện đã có xuất/nhập file thủ công).

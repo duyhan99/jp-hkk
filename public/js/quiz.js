@@ -76,16 +76,22 @@ function m2Words(group) {
 }
 
 /* ---- MÀN 3: KANJI N5 ---- */
+// Cấp Kanji đang bật (mặc định N5). Đáp án nhiễu cũng chỉ lấy từ các cấp này để không lộ chữ chưa học.
+const kanjiLevels = () => (CFG.m3_levels && CFG.m3_levels.length ? CFG.m3_levels : [5]);
+const kanjiActive = () => { const lv = kanjiLevels(); return KANJI_ALL.filter(k => lv.includes(k.lv || 5)); };
+const kanjiWordsActive = () => { const lv = kanjiLevels(); return KANJI_WORDS.filter(w => lv.includes(w.lv || 5)); };
 const kanjiPool = () => {
-  if (REVIEW && REVIEW.kanji) return KANJI_N5.filter(k => REVIEW.kanji.has(k.k));
+  if (REVIEW && REVIEW.kanji) return KANJI_ALL.filter(k => REVIEW.kanji.has(k.k));
   const gs = Object.keys(KANJI_GROUPS).filter(g => CFG.m3_groups && CFG.m3_groups.includes(g));
   const use = gs.length ? gs : Object.keys(KANJI_GROUPS);
-  return KANJI_N5.filter(k => use.includes(k.g));
+  return kanjiActive().filter(k => use.includes(k.g));
 };
 const kanjiWordPool = () => {
   const ks = new Set(kanjiPool().map(k => k.k));
   return KANJI_WORDS.filter(w => ks.has(w.k));
 };
+// Từ làm đáp án nhiễu: theo cấp đang bật (ván ôn tập thì lấy mọi cấp vì chữ yếu có thể thuộc cấp nào cũng được)
+const kanjiWordsAll = () => (REVIEW && REVIEW.kanji ? KANJI_WORDS : kanjiWordsActive());
 const similarOf = ch => {
   const out = new Set();
   KANJI_SIMILAR.forEach(grp => { if (grp.includes(ch)) grp.forEach(x => x !== ch && out.add(x)); });
@@ -111,27 +117,31 @@ function pickDistinct(lists, n, keyFn, exclude) {
 function mkKanji(kind) {
   if (kind === 'k_mean') {
     const kj = drawFromDeck('k1', kanjiPool);
-    const sim = KANJI_N5.filter(x => similarOf(kj.k).includes(x.k));
-    const same = KANJI_N5.filter(x => x.g === kj.g && x.k !== kj.k);
-    const others = KANJI_N5.filter(x => x.k !== kj.k);
+    const act = REVIEW && REVIEW.kanji ? KANJI_ALL : kanjiActive();
+    const sim = act.filter(x => similarOf(kj.k).includes(x.k));
+    const same = act.filter(x => x.g === kj.g && x.k !== kj.k);
+    const others = act.filter(x => x.k !== kj.k);
     const wrong = pickDistinct([sim, same, others], 3, kanjiLabel, [kanjiLabel(kj)]).map(kanjiLabel);
     const word = kj.w[0];
     return { pr: '', big: kj.k, opts: sh([kanjiLabel(kj), ...wrong]), ans: kanjiLabel(kj), say: word[1] };
   }
   if (kind === 'k_read') {
     const w = drawFromDeck('k2', kanjiWordPool);
-    const near = KANJI_WORDS.filter(x => x.jp !== w.jp && Math.abs(x.kana.length - w.kana.length) <= 1);
-    const wrong = pickDistinct([w.wrong, near.filter(x => x.g === w.g).map(x => x.kana), near.map(x => x.kana)], 3, x => x, [w.kana]);
+    const pool = kanjiWordsAll().filter(x => x.jp !== w.jp);
+    const near = pool.filter(x => Math.abs(x.kana.length - w.kana.length) <= 1);
+    // Từ dài có ít từ cùng độ dài: dự phòng bằng mọi từ trong cấp đang bật, cuối cùng là mọi cấp
+    const wrong = pickDistinct([w.wrong, near.filter(x => x.g === w.g).map(x => x.kana), near.map(x => x.kana), pool.map(x => x.kana), KANJI_WORDS.map(x => x.kana)], 3, x => x, [w.kana]);
     return { pr: '', big: w.jp, opts: sh([w.kana, ...wrong]), ans: w.kana, say: w.kana };
   }
   // k_listen: nghe cách đọc, chọn từ viết bằng Kanji
   const w = drawFromDeck('k3', kanjiWordPool);
   const chars = [...w.jp];
   const simChars = chars.flatMap(similarOf);
-  const share = KANJI_WORDS.filter(x => x.jp !== w.jp && [...x.jp].some(c => chars.includes(c) || simChars.includes(c)));
-  const same = KANJI_WORDS.filter(x => x.jp !== w.jp && x.g === w.g);
+  const all = kanjiWordsAll();
+  const share = all.filter(x => x.jp !== w.jp && [...x.jp].some(c => chars.includes(c) || simChars.includes(c)));
+  const same = all.filter(x => x.jp !== w.jp && x.g === w.g);
   const okKana = x => x.kana !== w.kana;
-  const wrong = pickDistinct([share.filter(okKana), same.filter(okKana), KANJI_WORDS.filter(okKana)], 3, x => x.jp, [w.jp]).map(x => x.jp);
+  const wrong = pickDistinct([share.filter(okKana), same.filter(okKana), all.filter(okKana)], 3, x => x.jp, [w.jp]).map(x => x.jp);
   return { pr: '', big: '🔊', opts: sh([w.jp, ...wrong]), ans: w.jp, say: w.kana };
 }
 

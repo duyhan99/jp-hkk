@@ -1,6 +1,6 @@
 # だいこん Kana World
 
-Game học **Hiragana, Katakana & Kanji N5** (Chiikawa, Calcifer & Shisa). Đây là bản tách file từ app nhúng trên Google Sites, đã thêm Katakana và Kanji N5.
+Game học **Hiragana, Katakana & Kanji N5/N4** (Chiikawa, Calcifer & Shisa). Đây là bản tách file từ app nhúng trên Google Sites, đã thêm Katakana và Kanji N5.
 
 Giải thích chi tiết cách code hoạt động: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -21,6 +21,16 @@ Mọi đường dẫn trong game là tương đối nên chạy được dưới
 - Muốn vẽ lại icon: `npm run build:icons` (cần Playwright).
 - Service worker chỉ chạy trên HTTPS hoặc localhost. Khi trang bị nhúng trong iframe của Google Sites, trình duyệt có thể chặn lưu trữ nên offline/cài app có thể không hoạt động; mở trực tiếp link GitHub Pages thì bình thường.
 
+## Dữ liệu Kanji (N5 và N4)
+
+- Cấp N5/N4 theo **danh sách JLPT kiểu mới** của [davidluzgouveia/kanji-data](https://github.com/davidluzgouveia/kanji-data) (N5 = 79 chữ, N4 = 166 chữ). JLPT không công bố danh sách Kanji chính thức nên đây là danh sách của cộng đồng. 23 chữ trước đây xếp N5 (会, 口, 古, 多, 安…) nay thuộc N4; mặc định Màn 3 chỉ ra N5 (79 chữ).
+- **Kanji N4 (145 chữ mới)** nằm ở `public/js/data/kanji-n4.js`, là **file sinh tự động**: chữ, âm On/Kun và Hán Việt lấy từ **KANJIDIC2**; từ ví dụ được kiểm tra có trong **JMdict** với đúng cách đọc. Nghĩa tiếng Việt, nhóm chủ đề và từ ví dụ do dự án soạn trong `tools/kanji-n4-authored.json`.
+- **Phần N4 chưa được giáo viên/người bản ngữ dò lại**, nên dùng tham khảo (Cài đặt có ghi chú). Đối chiếu Hán Việt của cả 102 chữ N5 hiện có với KANJIDIC2: khớp 100%.
+- Tạo lại: tải KANJIDIC2 JSON và JMdict JSON (từ GitHub `scriptin/jmdict-simplified`, mục Releases) và `kanji.json`, rồi
+  `KANJIDIC2_JSON=… KANJI_DATA_JSON=… JMDICT_JSON=… node tools/build-kanji.js` (script báo lỗi nếu Hán Việt hoặc từ ví dụ không khớp nguồn).
+  Sau đó chạy lại phần "Âm thanh" bên dưới để có mp3 cho từ mới.
+- Dữ liệu KANJIDIC2/JMdict thuộc EDRDG, giấy phép CC BY-SA 4.0: xem `THIRD-PARTY-NOTICES.md`.
+
 ## Âm thanh (giọng VOICEVOX thu sẵn)
 
 Game phát âm bằng file mp3 thu sẵn, giọng **VOICEVOX:四国めたん**, nên giống nhau trên mọi máy (giọng đọc của trình duyệt khác nhau theo máy, có máy không có tiếng Nhật). Gồm khoảng 360 file (khoảng 1 MB): âm tiết đơn (Katakana dùng chung file với Hiragana) và từ vựng thật; cụm chữ ngẫu nhiên được ghép từ các âm tiết đơn. Chữ nào chưa có file thì tự dùng giọng của trình duyệt. Tắt trong **Cài đặt → Giọng đọc thu sẵn**.
@@ -36,7 +46,7 @@ Game phát âm bằng file mp3 thu sẵn, giọng **VOICEVOX:四国めたん**, 
 
 - Mỗi chữ cái, từ và Kanji có bộ đếm đúng/sai và một "hộp" kiểu Leitner (0–4). Trả lời đúng ngay lần đầu thì lên hộp, sai thì về hộp 0; đạt hộp 3 (3 lần đúng liên tiếp) là "đã thuộc".
 - Bộ bài được xáo có trọng số: chữ hay sai hoặc lâu chưa gặp có xu hướng xuất hiện sớm hơn. Câu vừa sai sẽ quay lại sau khoảng 2 câu.
-- Màn hình chính có bảng **Tiến độ & ôn chữ hay sai**: thanh tiến độ (Hiragana, Katakana, Kanji N5), các chữ đang yếu, và nút **Ôn chữ cái** / **Ôn Kanji** (ván ngắn dùng lại Màn 1 hoặc Màn 3 với nhóm chữ yếu).
+- Màn hình chính có bảng **Tiến độ & ôn chữ hay sai**: thanh tiến độ (Hiragana, Katakana, Kanji N5, Kanji N4), các chữ đang yếu, và nút **Ôn chữ cái** / **Ôn Kanji** (ván ngắn dùng lại Màn 1 hoặc Màn 3 với nhóm chữ yếu).
 - Dữ liệu lưu trong localStorage (`hira-progress-v1`), không gửi đi đâu. Mã nguồn: `public/js/progress.js`. Chữ ở Màn 2 (âm đục, từ) cũng được ghi nhận để ưu tiên câu hỏi, nhưng chưa có nút ôn riêng.
 - **Sao lưu tiến độ:** hàng "Sao lưu" dưới bảng có **Xuất file** (tải file `.json`), **Nhập file** (gộp vào tiến độ hiện có, mục mới hơn được giữ) và **Xóa tiến độ**. Dùng để chuyển sang máy khác hoặc phòng khi xóa dữ liệu trình duyệt. Game cũng xin trình duyệt giữ dữ liệu lâu dài (`navigator.storage.persist()`).
 - Trên iPhone/iPad, app cài lên Màn hình chính và Safari có kho lưu riêng, nên không chia sẻ tiến độ cho nhau.
@@ -78,7 +88,9 @@ public/                  ← toàn bộ website (deploy thư mục này)
     config.js            ← cài đặt mặc định, lời thoại nhân vật
     data/hiragana.js     ← 46 chữ + âm đục/ghép + từ vựng Hiragana
     data/katakana.js     ← Katakana, cặp chữ dễ nhầm, từ ngoại lai
-    data/kanji-n5.js     ← 102 Kanji N5 (Hán Việt, nghĩa, On/Kun, từ ví dụ)
+    data/kanji-n5.js     ← 102 Kanji viết tay (79 N5 + 23 chữ N4; Hán Việt, nghĩa, On/Kun, từ ví dụ)
+    data/kanji-n4.js     ← 145 Kanji N4, FILE SINH TỰ ĐỘNG (tools/build-kanji.js)
+    data/kanji-all.js    ← gộp N5+N4 (KANJI_ALL), KANJI_SIMILAR mở rộng, KANJI_WORDS
     core.js              ← canvas, trạng thái game, lưu localStorage
     audio.js             ← âm thanh 8-bit
     draw/*.js            ← vẽ rau củ, phong cảnh, nhân vật, sân khấu
@@ -107,13 +119,13 @@ Thêm class Tailwind mới vào HTML/JS thì chạy lại `npm run build:css` (h
 |---|---|
 | 1 | 46 chữ cái (Hiragana / Katakana / Trộn): đọc chữ, đọc cụm, nghe chọn chữ |
 | 2 | Âm đục, âm ghép, trường âm, っ/ッ, ん/ン qua từ vựng |
-| 3 | Kanji N5: Kanji → Hán Việt & nghĩa, đọc từ Kanji, nghe chọn Kanji |
+| 3 | Kanji N5/N4: Kanji → Hán Việt & nghĩa, đọc từ Kanji, nghe chọn Kanji. Chọn cấp trong **Cài đặt → Màn 3 → Cấp Kanji** (mặc định N5) |
 
 ## Thêm nội dung
 
 - **Từ vựng Katakana**: thêm object `{ jp, romaji, mean, wrongR, wrongJ }` vào `K_CHOON_WORDS`, `K_SOKUON_HATSUON_WORDS` hoặc `K_DAKU_YOON_WORDS` trong `public/js/data/katakana.js`. `wrongR` là 3 cách đọc sai, `wrongJ` là 3 cách viết sai (dùng cho dạng nghe).
 - **Cặp chữ dễ nhầm**: sửa `KATA_CONFUSE` (theo romaji).
-- **Kanji**: thêm object vào `KANJI_N5` trong `public/js/data/kanji-n5.js`. Từ ví dụ dạng `['学校', 'がっこう', 'trường học', ['がくこう', ...]]`, phần tử thứ 4 (không bắt buộc) là các cách đọc sai hay gặp, sẽ được ưu tiên làm đáp án nhiễu. Chữ trông giống nhau khai báo trong `KANJI_SIMILAR`. Muốn làm N4 có thể tạo file `kanji-n4.js` cùng cấu trúc.
+- **Kanji N5**: thêm object vào `KANJI_N5` trong `public/js/data/kanji-n5.js` (nhớ trường `lv: 5`). **Kanji N4**: thêm vào `tools/kanji-n4-authored.json` rồi chạy `tools/build-kanji.js`. Từ ví dụ dạng `['学校', 'がっこう', 'trường học', ['がくこう', ...]]`, phần tử thứ 4 (không bắt buộc) là các cách đọc sai hay gặp, sẽ được ưu tiên làm đáp án nhiễu. Chữ trông giống nhau khai báo trong `KANJI_SIMILAR`. Muốn làm N4 có thể tạo file `kanji-n4.js` cùng cấu trúc.
 - Trường âm ー ghi romaji bằng nguyên âm đôi: コーヒー = `koohii`.
 
 ## Deploy lên Cloudflare Pages

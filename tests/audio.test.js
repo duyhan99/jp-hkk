@@ -22,6 +22,7 @@ test('mọi câu game có thể đọc đều có sẵn giọng thu (không rơi
     await p.waitForFunction(() => VOICE.ready);
     const miss = await p.evaluate(kinds => {
       const bad = new Set();
+      CFG.m3_levels = [5, 4]; CFG.m3_groups = Object.keys(KANJI_GROUPS); // Màn 3: cả Kanji N5 và N4
       for (const sc of ['hira', 'kata', 'mix']) {
         CFG.script = sc;
         for (const st of [1, 2, 3]) {
