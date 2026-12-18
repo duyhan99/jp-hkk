@@ -17,7 +17,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'public' / 'audio'
 STYLE_ID = 2            # 四国めたん ノーマル
-SPEED_UNIT, SPEED_WORD = 0.85, 0.9
+# Thông số giọng (chỉnh bằng tham số dòng lệnh, xem --help). Mặc định = bản đang dùng trong game.
+#   speed: tốc độ đọc (1.0 = bình thường; nhỏ hơn = chậm hơn)   intonation: độ nhấn nhá ngữ điệu (1.0 = bình thường; lớn hơn = rõ trọng âm hơn)
+#   pitch: cao độ (-0.15…0.15 là vùng nghe tự nhiên)           volume ở build được chuẩn hóa bằng loudnorm nên không chỉnh ở đây
+PARAMS = {'speed_unit': 0.95, 'speed_word': 1.0, 'intonation': 1.0, 'pitch': 0.0}
 VOICE_CREDIT = 'VOICEVOX:四国めたん'
 
 def to_kata(s):
@@ -35,7 +38,26 @@ def norm(r):  # dạng dài âm: ウ sau hàng オ đọc như オ (きょう = 
 def fname(text):
     return hashlib.sha1(text.encode('utf-8')).hexdigest()[:10] + '.mp3'
 
+def parse_args():
+    import argparse
+    ap = argparse.ArgumentParser(description='Tạo mp3 giọng VOICEVOX cho game (xem tools/README hoặc docs/ARCHITECTURE.md).')
+    ap.add_argument('--force', action='store_true', help='tạo lại cả file đã có')
+    ap.add_argument('--speed-unit', type=float, help='tốc độ âm tiết đơn (mặc định %(default)s)', default=PARAMS['speed_unit'])
+    ap.add_argument('--speed-word', type=float, help='tốc độ từ (mặc định %(default)s)', default=PARAMS['speed_word'])
+    ap.add_argument('--intonation', type=float, help='ngữ điệu, 1.0 bình thường (mặc định %(default)s)', default=PARAMS['intonation'])
+    ap.add_argument('--pitch', type=float, help='cao độ, 0 bình thường (mặc định %(default)s)', default=PARAMS['pitch'])
+    ap.add_argument('--style', type=int, default=STYLE_ID, help='id giọng VOICEVOX (2 = 四国めたん ノーマル, 3 = ずんだもん, 8 = 春日部つむぎ, 10 = 雨晴はう); đổi giọng thì phải đổi VOICE_CREDIT')
+    ap.add_argument('--out', help='thư mục xuất (mặc định public/audio); dùng để nghe thử trước khi ghi đè')
+    ap.add_argument('--only', help='chỉ tạo các chuỗi này, cách nhau bằng dấu phẩy (nghe thử nhanh)')
+    return ap.parse_args()
+
 def main():
+    global OUT
+    a = parse_args()
+    PARAMS.update(speed_unit=a.speed_unit, speed_word=a.speed_word, intonation=a.intonation, pitch=a.pitch)
+    global STYLE_ID
+    STYLE_ID = a.style
+    if a.out: OUT = Path(a.out).resolve()
     from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
     vv = Path(os.environ.get('VOICEVOX_DIR', '/home/user/vv-work/vv'))
     ort = Onnxruntime.load_once(filename=str(next((vv / 'onnxruntime').glob('*/lib/libvoicevox_onnxruntime.so*'))))
@@ -44,7 +66,10 @@ def main():
         syn.load_voice_model(m)
 
     texts = json.load(open(ROOT / 'tools' / 'audio-texts.json', encoding='utf-8'))
-    force = '--force' in sys.argv
+    force = a.force
+    if a.only:
+        keep = set(a.only.split(','))
+        texts = {'units': [u for u in texts['units'] if u in keep], 'words': [w for w in texts['words'] if w in keep]}
     OUT.mkdir(parents=True, exist_ok=True)
     files, problems = {}, []
 
@@ -69,6 +94,8 @@ def main():
         elif kana_mode: q = syn.create_audio_query_from_kana(to_kata(SAME_SOUND.get(text, text)) + "'", STYLE_ID)
         else: q = syn.create_audio_query(text, STYLE_ID)
         q.speed_scale = speed
+        q.intonation_scale = PARAMS['intonation']
+        q.pitch_scale = PARAMS['pitch']
         q.pre_phoneme_length, q.post_phoneme_length = 0.05, 0.1
         return syn.synthesis(q, STYLE_ID), moras(q)
 
@@ -81,7 +108,7 @@ def main():
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', t.name, '-af', af, '-ac', '1', '-ar', '24000',
                             '-c:a', 'libmp3lame', '-b:a', '40k', str(dst)], check=True)
 
-    jobs = [(u, True, SPEED_UNIT) for u in texts['units']] + [(w, False, SPEED_WORD) for w in texts['words']]
+    jobs = [(u, True, PARAMS['speed_unit']) for u in texts['units']] + [(w, False, PARAMS['speed_word']) for w in texts['words']]
     for i, (text, kana_mode, speed) in enumerate(jobs, 1):
         dst = OUT / fname(text)
         if not kana_mode:  # kiểm tra cách đọc của từ khớp với chữ viết (bắt lỗi kiểu は → ワ)

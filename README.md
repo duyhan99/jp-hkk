@@ -40,6 +40,7 @@ Game phát âm bằng file mp3 thu sẵn, giọng **VOICEVOX:四国めたん**, 
   1. `node tools/collect-say.js > tools/audio-texts.json` (thu thập mọi chữ game có thể đọc).
   2. Cài VOICEVOX Core (Python) và tải `0.vvm`, ONNX Runtime, từ điển Open JTalk vào một thư mục, rồi chạy
      `VOICEVOX_DIR=<thư mục> python3 tools/gen-audio.py` (xem đầu file để biết chi tiết).
+     Chỉnh giọng: `--speed-unit`, `--speed-word` (mặc định 0,95 / 1,0), `--intonation` (1,0), `--pitch` (0), `--style` (2 = 四国めたん ノーマル). Nghe thử không ghi đè game: `--out /tmp/thu --only あ,はは,がっこう`.
   3. Script tự kiểm tra cách đọc của từng từ và in ra các từ đọc sai (ví dụ `は` trong `はは` bị đọc thành "wa" nên được ép đọc theo kana).
 
 ## Theo dõi tiến độ & ôn chữ hay sai
