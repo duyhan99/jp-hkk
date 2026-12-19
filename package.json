@@ -1,6 +1,7 @@
 {
   "name": "daikon-kana",
   "private": true,
+  "license": "MIT",
   "version": "1.0.0",
   "description": "Game học Hiragana & Katakana (static site, deploy Cloudflare Pages)",
   "scripts": {
