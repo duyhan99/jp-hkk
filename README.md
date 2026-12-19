@@ -144,3 +144,7 @@ Vẫn có thể giữ Google Sites: Insert → Embed → **By URL** → dán lin
 ## Lưu ý
 
 Nhân vật Chiikawa/Calcifer và chướng ngại vật kiểu Mario là tài sản trí tuệ của bên khác. Dùng cá nhân/lớp học thì ổn, nhưng nếu public rộng hoặc thương mại hóa nên thay bằng nhân vật tự thiết kế.
+
+## Giấy phép
+
+Mã nguồn: **MIT** (xem `LICENSE`). Không áp dụng cho dữ liệu `kanji-n4.js` (CC BY-SA 4.0, EDRDG), âm thanh VOICEVOX (cần ghi công `VOICEVOX:四国めたん`), nhân vật/hình ảnh của bên thứ ba, và thư viện/font có giấy phép riêng. Chi tiết: `THIRD-PARTY-NOTICES.md`.

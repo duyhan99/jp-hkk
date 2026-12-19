@@ -27,10 +27,15 @@ Các file trong `public/audio/` (âm tiết và từ vựng) được tạo bằ
   Danh sách này dựng từ KANJIDIC và các danh sách cộng đồng; JLPT không công bố danh sách Kanji chính thức.
   Dự án **không** dùng các trường dữ liệu WaniKani (`wk_*`) trong kho đó.
 - Nghĩa tiếng Việt, nhóm chủ đề và từ ví dụ do dự án soạn, chưa được giáo viên dò lại.
-- **Lưu ý giấy phép dự án:** repo này hiện chưa có file `LICENSE`. Người duy trì cần chọn giấy phép cho mã nguồn,
-  và nhớ rằng phần dữ liệu phái sinh từ EDRDG phải giữ CC BY-SA 4.0.
+- **Giấy phép dự án:** mã nguồn theo MIT (file `LICENSE`). Riêng `kanji-n4.js` (dữ liệu phái sinh từ EDRDG) giữ **CC BY-SA 4.0**, không thuộc phạm vi MIT.
 
 ## Thư viện chạy trong trình duyệt
 
 - [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC), copy vào `public/vendor/` khi build.
 - Font Nunito, Be Vietnam Pro, M PLUS Rounded 1c qua `@fontsource/*` (SIL Open Font License 1.1), tự host trong `public/fonts/` khi build.
+
+## Nhân vật và hình ảnh
+
+Game có nhắc đến hoặc mô phỏng phong cách các nhân vật như Chiikawa, Calcifer, Shisa. Tên, hình ảnh và hình tượng
+của các nhân vật này thuộc về chủ sở hữu tương ứng, **không** nằm trong giấy phép MIT của dự án và dự án không cấp quyền gì với chúng.
+Muốn phát hành rộng hoặc thương mại cần thay bằng hình ảnh gốc hoặc có giấy phép rõ ràng.
