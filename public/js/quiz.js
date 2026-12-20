@@ -363,7 +363,12 @@ function start() {
   let k = 0;
   m2Decks = { w1: [], w2: [], w3: [] };
 
-  if (CFG.stageMode >= 2) {
+  if (CFG.stageMode === 4) {
+    // Mưa kana: mỗi chữ là một câu 'r1' (đọc 1 chữ); engine riêng ở draw/rain.js
+    for (let j = 0; j < (+CFG.rainN || 30); j++) ev.push({ x: 0, s: 1, kind: 'r1', done: false });
+    m2Decks = { w1: [], w2: [], w3: [] };
+    rainStartGame();
+  } else if (CFG.stageMode >= 2) {
     const thiefTypes = ['goomba_thief', 'mole_thief', 'crow_thief'];
     if (REVIEW && REVIEW.boss) {
       // Boss ôn chữ hay sai: mỗi câu đúng là một đòn đánh; số câu theo số chữ cần ôn (8–14)
@@ -459,7 +464,7 @@ $('homeBtn').onclick = () => {
 
 $('btnReplaySame').onclick = () => start();
 $('btnSwitchStage').onclick = () => {
-  selectStageMode(CFG.stageMode % 3 + 1);
+  selectStageMode(CFG.stageMode % 4 + 1);
   start();
 };
 $('btnBackMenu').onclick = () => $('homeBtn').onclick();
@@ -572,6 +577,7 @@ function spawnSparkles(x, y, col = '#fde047', count = 16) {
 
 function choose(op, btn) {
   if (mode !== 'quiz') return;
+  if (CFG.stageMode === 4) return rainChoose(op, btn);
   const info = CHAR_INFO[CFG.char] || CHAR_INFO.chiikawa;
 
   if (op === cur.ans) {
@@ -683,21 +689,23 @@ function end(win) {
     fireConfetti();
     coins += 10;
     score += 1000;
-    $('endBadge').textContent = REVIEW && REVIEW.boss ? '👹 ĐÃ ĐÁNH BẠI モジバケ!' : '🌺 SHISA LÁI XE ĐẾN THU MUA CÀ CHUA & CỦ CẢI!';
+    $('endBadge').textContent = CFG.stageMode === 4 ? '☔ HỨNG XONG CƠN MƯA CHỮ!' : REVIEW && REVIEW.boss ? '👹 ĐÃ ĐÁNH BẠI モジバケ!' : '🌺 SHISA LÁI XE ĐẾN THU MUA CÀ CHUA & CỦ CẢI!';
     $('endBadge').className = 'px-3 py-0.5 rounded-full bg-yellow-400 border-2 border-[#2b1810] text-[#2b1810] font-black text-xs sm:text-sm shadow';
     $('endTitle').textContent = `🎉 Hoàn thành xuất sắc cùng ${charName}! (Điểm: ${score} • 🪙 ${coins})`;
     $('endDesc').textContent = REVIEW && REVIEW.boss
       ? bossEndText(true)
+      : CFG.stageMode === 4
+      ? `Bạn đã hứng ${RAIN.caught}/${ev.length} giọt chữ, combo cao nhất x${RAIN.best} (Điểm: ${score}). Chữ nào hay sai sẽ được ghi vào bảng tiến độ để ôn lại.`
       : CFG.stageMode === 3
       ? `Bạn đã vượt qua ${ev.length} câu hỏi Kanji N5 và bảo vệ khu vườn thành công! Shisa (シーサー) đã chạy xe tải đến thu mua cà chua 🍅 và củ cải trắng 大根 của bạn!`
       : CFG.stageMode === 2
       ? `Bạn đã trả lời đúng toàn bộ ${ev.length} câu hỏi và bảo vệ khu vườn thành công! Shisa (シーサー) đã chạy xe tải đến thu mua cà chua 🍅 và củ cải trắng 大根 từ vườn của bạn!`
       : `Bạn đã vượt qua ${ev.length} thử thách nhổ củ cải trắng! Shisa (シーサー) đã chạy xe tải đến tận vườn thu mua toàn bộ cà chua 🍅 và củ cải trắng 大根 của bạn!`;
   } else {
-    $('endBadge').textContent = REVIEW && REVIEW.boss ? '💔 HẾT TIM, モジバケ THẮNG' : '💔 HẾT LƯỢT TIM BẢO VỆ VƯỜN';
+    $('endBadge').textContent = CFG.stageMode === 4 ? '💔 HẾT TIM, CHỮ RƠI HẾT RỒI' : REVIEW && REVIEW.boss ? '💔 HẾT TIM, モジバケ THẮNG' : '💔 HẾT LƯỢT TIM BẢO VỆ VƯỜN';
     $('endBadge').className = 'px-3 py-0.5 rounded-full bg-rose-500 border-2 border-[#2b1810] text-white font-black text-xs sm:text-sm shadow';
     $('endTitle').textContent = `😢 Đừng bỏ cuộc nhé! Hãy thử lại cùng ${charName}!`;
-    $('endDesc').textContent = REVIEW && REVIEW.boss ? bossEndText(false) : `Bạn đã hoàn thành ${i}/${ev.length} câu hỏi (Điểm: ${score}). Hãy bấm "Chơi lại màn này" để tiếp tục bảo vệ vườn rau và đón xe thu mua của Shisa nhé!`;
+    $('endDesc').textContent = REVIEW && REVIEW.boss ? bossEndText(false) : CFG.stageMode === 4 ? `Bạn đã hứng ${RAIN.caught}/${ev.length} giọt chữ, combo cao nhất x${RAIN.best} (Điểm: ${score}). Bấm "Chơi lại màn này" để thử lại.` : `Bạn đã hoàn thành ${i}/${ev.length} câu hỏi (Điểm: ${score}). Hãy bấm "Chơi lại màn này" để tiếp tục bảo vệ vườn rau và đón xe thu mua của Shisa nhé!`;
   }
 
   $('btnSwitchStage').style.display = REVIEW && REVIEW.boss ? 'none' : ''; // ván Boss: không có 'sang màn kế'
@@ -705,7 +713,8 @@ function end(win) {
   $('btnSwitchStage').innerHTML = {
     1: 'Sang Màn 2 · Biến âm',
     2: 'Sang Màn 3 · Kanji N5',
-    3: 'Về Màn 1 · Chữ cái'
+    3: 'Sang Màn 4 · Mưa kana',
+    4: 'Về Màn 1 · Chữ cái'
   }[CFG.stageMode] + icon('arrow-right');
 
   syncStageSizeAndHiDPI();

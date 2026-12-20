@@ -122,6 +122,7 @@ Thêm class Tailwind mới vào HTML/JS thì chạy lại `npm run build:css` (h
 | 1 | 46 chữ cái (Hiragana / Katakana / Trộn): đọc chữ, đọc cụm, nghe chọn chữ |
 | 2 | Âm đục, âm ghép, trường âm, っ/ッ, ん/ン qua từ vựng |
 | 3 | Kanji N5/N4: Kanji → Hán Việt & nghĩa, đọc từ Kanji, nghe chọn Kanji. Chọn cấp trong **Cài đặt → Màn 3 → Cấp Kanji** (mặc định N5) |
+| 4 | **Mưa kana**: mỗi lần một chữ kana rơi từ trời, chọn đúng cách đọc trước khi chạm đất. Combo càng cao chữ rơi càng nhanh; chọn sai mất tim nhưng chữ vẫn rơi. Dùng bảng chữ đã chọn ở bước 3 (Hiragana / Katakana / Trộn). Số chữ mỗi ván: `CFG.rainN` (mặc định 30). |
 
 ## Thêm nội dung
 

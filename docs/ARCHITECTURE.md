@@ -51,6 +51,7 @@ jp-hkk/
 | 13 | `quiz.js` | Tạo câu hỏi, hiện đáp án, chấm đúng/sai (có ghi tiến độ), màn kết thúc, phát âm `say()` (mục 6c) |
 | 14 | `settings.js` | Bảng cài đặt |
 | 15 | `draw/stage.js` | Vẽ sân khấu từng màn và thanh điểm/tiến độ (HUD) |
+| 15b | `draw/rain.js` | Màn 4 Mưa kana: cập nhật, vẽ và chấm câu (mục 5b-3). Nạp sau `draw/stage.js` |
 | 16 | `main.js` | Vòng lặp game (`requestAnimationFrame`, 60 hoặc 30 lần/giây), tự hạ chất lượng khi máy chậm, khởi tạo |
 | 17 | `pwa.js` | Đăng ký service worker, thông báo có bản mới, nút Cài app |
 
@@ -114,6 +115,14 @@ Trang chủ ──[Chơi]──► start(): tạo danh sách câu hỏi ev[] the
 - `start()`: nhánh `REVIEW.boss` dựng `ev` gồm 8–14 đòn (`2 × số chữ yếu`), kind `r1`/`ls` (chữ cái, `stageMode` = 2) hoặc `k_mean`/`k_read`/`k_listen` (Kanji, `stageMode` = 3), `thiefType: 'boss'`. Câu hỏi lấy từ `REVIEW.kana` / `REVIEW.kanji` như chế độ ôn thường.
 - Vẽ: `drawBoss()` trong `draw/stage.js` (vẽ bằng canvas, nhân vật gốc). Tái dùng `m2ThiefFly` (0→1 = trúng đòn: rung, mắt ✕) và `m2StolenAnim` (đòn phản công khi sai: lao tới). Thanh máu = `bossHpShown` (làm mượt trong `update()` về `(ev.length - i) / ev.length`). Thắng: boss mờ dần, không vẽ Shisa.
 - `end()`: `bossEndText()` tổng kết số chữ hay sai trước/sau ván (một chữ chỉ ra khỏi danh sách hay sai khi lên hộp 2), ẩn nút "sang màn kế". Test: `tests/boss.test.js`.
+
+### 5b-3. Màn 4: Mưa kana (`draw/rain.js`)
+
+- `stageMode = 4`, có engine riêng, được chọn **trước** nhánh `stageMode >= 2` ở `update()`, `draw()`, `start()` và `choose()` (các chỗ đó đều có nhánh `=== 4` đứng đầu). Nút "sang màn kế" quay vòng 1→2→3→4→1 (`% 4 + 1`).
+- Mỗi chữ là một câu `r1` (đọc 1 chữ, dùng lại `mk()` nên đáp án nhiễu, bảng chữ và `CFG.pool` đều như Màn 1). Số chữ mỗi ván: `CFG.rainN` (30).
+- `mode`: `walk` = nghỉ giữa 2 câu, `quiz` = chữ đang rơi, `anim` = hiệu ứng ngắn sau đáp án, `win`/`over`. Trạng thái nằm trong đối tượng `RAIN` (vị trí, combo, số chữ hứng được).
+- Tốc độ rơi: 8,5 giây, giảm 0,35 giây mỗi combo, tối thiểu 3,4 giây. Chạm đất: mất tim, tô đáp án đúng, ghi chữ sai vào tiến độ. Chọn sai: mất tim, chữ vẫn rơi. Hết tim: `RAIN.over` rồi `end(false)`.
+- Vẽ: nền vườn của Màn 2 phủ màu mưa, nhân vật chạy tới dưới chữ đang rơi. Test: `tests/rain.test.js`.
 
 ### 5c. Chất lượng đồ họa tự động (`core.js`, `main.js`)
 

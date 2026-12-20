@@ -71,14 +71,18 @@ function selectStageMode(stageNum, silent) {
   });
   // Màn 3 (Kanji) không dùng bước chọn bảng chữ
   $('scriptField').classList.toggle('is-disabled', CFG.stageMode === 3);
-  $('scriptHint').textContent = CFG.stageMode === 3 ? '(Màn 3 dùng Kanji)' : '(Màn 1 & 2)';
+  $('scriptHint').textContent = CFG.stageMode === 3 ? '(Màn 3 dùng Kanji)' : CFG.stageMode === 4 ? '(Màn 1, 2 & 4)' : '(Màn 1 & 2)';
 
   const totalM2 = (+CFG.m2w1 || 15) + (+CFG.m2w2 || 15) + (+CFG.m2w3 || 15);
   updateHeaderTitle();
   const totalM3 = (+CFG.m3w1 || 10) + (+CFG.m3w2 || 10) + (+CFG.m3w3 || 10);
   const m3Lv = CFG.m3_levels && CFG.m3_levels.length ? CFG.m3_levels : [5];
   $('m3CountBadge').textContent = `${KANJI_ALL.filter(k => m3Lv.includes(k.lv || 5)).length} chữ`;
-  if (CFG.stageMode === 3) {
+  if (CFG.stageMode === 4) {
+    const n = +CFG.rainN || 30;
+    $('go').innerHTML = `${icon('play')}<span>Chơi Màn 4</span><span class="text-sm font-bold opacity-90">· ${n} chữ</span>`;
+    $('hdrSub').textContent = `Màn 4 (${n} chữ): Mưa kana, chọn đúng cách đọc trước khi chữ chạm đất, combo càng cao chữ rơi càng nhanh!`;
+  } else if (CFG.stageMode === 3) {
     $('go').innerHTML = `${icon('play')}<span>Chơi Màn 3</span><span class="text-sm font-bold opacity-90">· ${totalM3} câu</span>`;
     $('hdrSub').textContent = `Màn 3 (${totalM3} câu): Kanji ${kanjiLevelLabel()} – nghĩa Hán Việt, cách đọc & nghe chọn chữ!`;
   } else if (CFG.stageMode === 2) {
