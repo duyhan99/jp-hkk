@@ -743,6 +743,100 @@ function drawStage2BackdropLive(ctx) {
   drawSakuraTree(ctx, 275, 250, 0.68);
 }
 
+/* ---- Boss ôn chữ hay sai: モジバケ (Quái chữ lỗi), nhân vật gốc của dự án ----
+   Một khối mực tím có sừng, bụng hiện chữ đang hỏi, các mảnh chữ vỡ bay quanh. Câu đúng làm nó rung và tụt máu;
+   câu sai nó lao tới. m2ThiefFly (0→1) = phản ứng trúng đòn, m2StolenAnim (0.85→0) = đòn phản công. */
+const isBoss = () => !!(REVIEW && REVIEW.boss);
+function drawBoss(ctx, bx, gy) {
+  const kana = REVIEW.type === 'kana';
+  const c1 = kana ? '#8b5cf6' : '#14b8a6', c2 = kana ? '#4c1d95' : '#115e59', glow = kana ? '#c4b5fd' : '#99f6e4';
+  const hurt = m2ThiefFly > 0 && m2ThiefFly < 1 ? 1 - m2ThiefFly : 0;
+  const atk = m2StolenAnim > 0 ? 1 - m2StolenAnim / 0.85 : 0;
+  const win = mode === 'win';
+  const fade = win ? Math.max(0, 1 - winT / 1.1) : 1;
+  if (fade <= 0) return;
+  const wob = REDUCE_MOTION ? 0 : Math.sin(T * 3);
+  const shake = REDUCE_MOTION ? 0 : Math.sin(T * 70) * 6 * hurt;
+  const lunge = Math.sin(Math.min(1, atk) * Math.PI) * 78;
+
+  ctx.save();
+  ctx.globalAlpha = fade;
+  ctx.translate(bx - lunge + shake, gy);
+  // Bóng dưới chân
+  ctx.fillStyle = 'rgba(30, 20, 40, 0.28)';
+  ctx.beginPath(); ctx.ellipse(0, 2, 62 - lunge * 0.1, 9, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.save();
+  ctx.scale(1 + wob * 0.025 + hurt * 0.08, 1 - wob * 0.03 - hurt * 0.1);
+  // Mảnh chữ vỡ bay quanh
+  ctx.font = '900 20px ' + FF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ['?', '□', '✕', '？'].forEach((g, k) => {
+    const a = T * 1.4 + k * 1.6;
+    ctx.globalAlpha = fade * 0.55;
+    ctx.fillStyle = glow;
+    ctx.fillText(g, Math.cos(a) * 84, -70 + Math.sin(a * 1.3) * 50);
+  });
+  ctx.globalAlpha = fade;
+  // Thân: khối mực có chân lượn
+  const g = ctx.createLinearGradient(0, -132, 0, 10);
+  g.addColorStop(0, c1); g.addColorStop(1, c2);
+  ctx.fillStyle = g; ctx.strokeStyle = SOFT_EDGE; ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.moveTo(-62, 0);
+  ctx.bezierCurveTo(-82, -70, -50, -132, 0, -132);
+  ctx.bezierCurveTo(50, -132, 82, -70, 62, 0);
+  ctx.quadraticCurveTo(48, 13, 34, 0); ctx.quadraticCurveTo(20, 14, 6, 0);
+  ctx.quadraticCurveTo(-8, 14, -22, 0); ctx.quadraticCurveTo(-36, 13, -48, 0);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Sừng
+  ctx.fillStyle = '#fde68a';
+  [-1, 1].forEach(sd => { ctx.beginPath(); ctx.moveTo(sd * 24, -126); ctx.lineTo(sd * 40, -156); ctx.lineTo(sd * 46, -118); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+  // Bụng sáng hiện chữ đang hỏi
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.beginPath(); ctx.roundRect(-32, -64, 64, 44, 14); ctx.fill();
+  const q = mode === 'quiz' && cur && cur.big && cur.big !== '🔊' && [...cur.big].length <= 3 ? cur.big : '？';
+  ctx.fillStyle = c2; ctx.font = '900 ' + (q.length > 2 ? 20 : 28) + 'px ' + FF;
+  ctx.fillText(q, 0, -41);
+  // Mắt: giận dữ, trúng đòn thì thành dấu ✕
+  [-1, 1].forEach(sd => {
+    const ex = sd * 25, ey = -92;
+    if (hurt > 0.15) {
+      ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.moveTo(ex - 7, ey - 7); ctx.lineTo(ex + 7, ey + 7); ctx.moveTo(ex + 7, ey - 7); ctx.lineTo(ex - 7, ey + 7); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = SOFT_EDGE; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(ex, ey, 11, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1e1b2e';
+      ctx.beginPath(); ctx.arc(ex - 3, ey + 1, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 3.4; // lông mày xếch
+      ctx.beginPath(); ctx.moveTo(ex - sd * 12, ey - 19 + (sd < 0 ? 5 : -2)); ctx.lineTo(ex + sd * 11, ey - 19 + (sd < 0 ? -2 : 5)); ctx.stroke();
+    }
+  });
+  // Miệng răng cưa
+  ctx.fillStyle = '#1e1b2e'; ctx.strokeStyle = SOFT_EDGE; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-20, -72); ctx.lineTo(-12, -65); ctx.lineTo(-4, -72); ctx.lineTo(4, -65); ctx.lineTo(12, -72); ctx.lineTo(20, -65);
+  ctx.lineTo(20, -70); ctx.lineTo(-20, -70); ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  // Thanh máu + tên
+  if (!win) {
+    const hp = Math.max(0, Math.min(1, bossHpShown));
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '900 12px ' + FF; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+    ctx.strokeStyle = 'rgba(30,20,40,0.7)'; ctx.lineWidth = 3;
+    ctx.strokeText('モジバケ', 0, -171); ctx.fillText('モジバケ', 0, -171);
+    ctx.fillStyle = 'rgba(30,20,40,0.55)';
+    ctx.beginPath(); ctx.roundRect(-52, -166, 104, 10, 5); ctx.fill();
+    const hg = ctx.createLinearGradient(-52, 0, 52, 0); hg.addColorStop(0, '#f87171'); hg.addColorStop(1, '#fb923c');
+    ctx.fillStyle = hg;
+    if (hp > 0.01) { ctx.beginPath(); ctx.roundRect(-52, -166, 104 * hp, 10, 5); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(-52, -166, 104, 10, 5); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.textBaseline = 'alphabetic';
+}
+
 function drawStage2Scene(ctx) {
   if (window.USE_BAKED_STAGE2 !== false && stage2BakedReady()) drawStage2Backdrop(ctx);
   else drawStage2BackdropLive(ctx);
@@ -776,7 +870,9 @@ function drawStage2Scene(ctx) {
     drawTomatoFruit(ctx, m2Projectile.x, m2Projectile.y, 11);
   }
 
-  if (mode === 'win') {
+  if (isBoss()) {
+    drawBoss(ctx, m2ThiefX, GY + 6);
+  } else if (mode === 'win') {
     drawShisaBuyerScene(ctx, GY + 6, anim, 560, 128);
   } else if (i < ev.length) {
     const curEv = ev[i];
@@ -1062,7 +1158,9 @@ function drawHUD(ctx) {
   const curEv = ev[Math.min(i, Math.max(0, ev.length - 1))];
   const stgIdx = curEv ? curEv.s - 1 : 0;
   const stageTitle = curStageArr[stgIdx] || curStageArr[0];
-  const stgLabel = mode === 'win'
+  const stgLabel = isBoss()
+    ? (mode === 'win' ? '👹 モジバケを倒した!' : `👹 モジバケ • Đòn ${Math.min(i + 1, ev.length)}/${ev.length}`)
+    : mode === 'win'
     ? '🌺 完結!! Shisa đang thu mua cà chua & củ cải!'
     : CFG.stageMode === 1
     ? `Câu ${Math.min(i + 1, ev.length)}/${ev.length}`

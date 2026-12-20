@@ -108,6 +108,13 @@ Trang chủ ──[Chơi]──► start(): tạo danh sách câu hỏi ev[] the
 - **Sao lưu:** hàng "Sao lưu" dưới bảng tiến độ có **Xuất file** (tải `kana-tien-do-<ngày>.json`), **Nhập file** và **Xóa tiến độ**. Nhập là **gộp**: mỗi mục giữ bản ghi có `t` (lần chơi cuối) mới hơn, không xóa tiến độ hiện có. `progParse()` kiểm tra định dạng (`app: "jp-hkk"`), giới hạn kích thước và làm sạch số liệu trước khi gộp. Đây cũng là cách chuyển tiến độ sang máy khác.
 - **Giữ dữ liệu lâu dài:** khi nạp, `progress.js` gọi `navigator.storage.persist()` để trình duyệt ít tự dọn `localStorage` khi thiếu bộ nhớ. Trình duyệt có thể từ chối, game bỏ qua. Trên iPhone, app cài lên Màn hình chính và Safari có kho lưu riêng nên không chia sẻ tiến độ cho nhau.
 
+### 5b-2. Boss ôn chữ hay sai (モジバケ)
+
+- Vào bằng `startReview(type, true)` (nút `#bossKana` / `#bossKanji` ở bảng tiến độ). Không có `stageMode` riêng: Boss là **cờ `REVIEW.boss`** chạy trên engine Màn 2/3 (nhân vật bên trái, kẻ địch bên phải), nên tự reset cùng `REVIEW` (khi chọn màn, về trang chủ, `go`).
+- `start()`: nhánh `REVIEW.boss` dựng `ev` gồm 8–14 đòn (`2 × số chữ yếu`), kind `r1`/`ls` (chữ cái, `stageMode` = 2) hoặc `k_mean`/`k_read`/`k_listen` (Kanji, `stageMode` = 3), `thiefType: 'boss'`. Câu hỏi lấy từ `REVIEW.kana` / `REVIEW.kanji` như chế độ ôn thường.
+- Vẽ: `drawBoss()` trong `draw/stage.js` (vẽ bằng canvas, nhân vật gốc). Tái dùng `m2ThiefFly` (0→1 = trúng đòn: rung, mắt ✕) và `m2StolenAnim` (đòn phản công khi sai: lao tới). Thanh máu = `bossHpShown` (làm mượt trong `update()` về `(ev.length - i) / ev.length`). Thắng: boss mờ dần, không vẽ Shisa.
+- `end()`: `bossEndText()` tổng kết số chữ hay sai trước/sau ván (một chữ chỉ ra khỏi danh sách hay sai khi lên hộp 2), ẩn nút "sang màn kế". Test: `tests/boss.test.js`.
+
 ### 5c. Chất lượng đồ họa tự động (`core.js`, `main.js`)
 
 Game vẽ lại toàn canvas mỗi khung hình nên máy yếu dễ lag. Có 3 mức, tự hạ khi đo thấy chậm:

@@ -365,6 +365,13 @@ function start() {
 
   if (CFG.stageMode >= 2) {
     const thiefTypes = ['goomba_thief', 'mole_thief', 'crow_thief'];
+    if (REVIEW && REVIEW.boss) {
+      // Boss ôn chữ hay sai: mỗi câu đúng là một đòn đánh; số câu theo số chữ cần ôn (8–14)
+      const nWeak = REVIEW.type === 'kana' ? REVIEW.kana.length : REVIEW.kanji.size;
+      const n = Math.min(14, Math.max(8, nWeak * 2));
+      const kinds = REVIEW.type === 'kana' ? ['r1', 'r1', 'ls'] : ['k_mean', 'k_read', 'k_listen'];
+      for (let j = 0; j < n; j++) ev.push({ x: 0, s: 1, kind: kinds[j % kinds.length], thiefType: 'boss', done: false });
+    } else {
     const waves = CFG.stageMode === 3
       ? (REVIEW ? [[1, 'k_mean', 6], [2, 'k_read', 6], [3, 'k_listen', 6]] : [[1, 'k_mean', +CFG.m3w1 || 10], [2, 'k_read', +CFG.m3w2 || 10], [3, 'k_listen', +CFG.m3w3 || 10]])
       : [[1, 'm2_read_syllable', +CFG.m2w1 || 15], [2, 'm2_read_word', +CFG.m2w2 || 15], [3, 'm2_listen_word', +CFG.m2w3 || 15]];
@@ -380,6 +387,8 @@ function start() {
         k++;
       }
     }
+    }
+    bossHpShown = 1;
     m2ThiefX = 760;
     m2ThiefFly = 0;
     m2StolenAnim = 0;
@@ -444,7 +453,7 @@ $('homeBtn').onclick = () => {
   $('ov').classList.remove('hidden');
   $('homeBtn').classList.add('hidden');
   renderCharacterPreviews();
-  REVIEW = null;
+  selectStageMode(CFG.stageMode || 1, true); // thoát ôn tập/Boss, trả tiêu đề về như thường (cũng đặt REVIEW = null)
   renderProgress();
 };
 
@@ -587,7 +596,7 @@ function choose(op, btn) {
       m2Projectile = { x: 280, y: GY - 34, targetX: m2ThiefX };
       m2ThiefFly = 0.01;
       spawnSparkles(m2ThiefX, GY - 28, '#4ade80', 18);
-      addFloatingText(`+${pts} 🍅 どろぼう退散!`, m2ThiefX - 40, GY - 65, '#4ade80');
+      addFloatingText(REVIEW && REVIEW.boss ? `+${pts} 💥 ヒット!` : `+${pts} 🍅 どろぼう退散!`, m2ThiefX - 40, GY - 65, '#4ade80');
     } else {
       const worldX = ev[i].x - 65;
       const screenX = worldX - cam;
@@ -617,7 +626,7 @@ function choose(op, btn) {
 
     if (CFG.stageMode >= 2) {
       m2StolenAnim = 0.85;
-      addFloatingText('-1 ❤️ 畑が危ない!', 140, GY - 85, '#f87171');
+      addFloatingText(REVIEW && REVIEW.boss ? '-1 ❤️ モジバケの反撃!' : '-1 ❤️ 畑が危ない!', 140, GY - 85, '#f87171');
     } else {
       addFloatingText('-1 ❤️ ざんねん!', PX, GY - 75, '#f87171');
     }
@@ -644,6 +653,19 @@ function fireConfetti() {
   }
 }
 
+// Lời tổng kết ván Boss: số chữ hay sai trước và sau ván (câu đúng ngay lần đầu đưa chữ lên hộp cao hơn)
+function bossEndText(win) {
+  const left = REVIEW.type === 'kana' ? new Set(progWeak().kana.map(o => o.h[1])).size : progWeak().kanji.length;
+  const unit = REVIEW.type === 'kana' ? 'chữ cái' : 'Kanji';
+  // một chữ chỉ ra khỏi danh sách hay sai khi lên hộp 2 (đúng ngay lần đầu 2 lần), nên đôi khi số chưa giảm sau 1 ván
+  const state = left < REVIEW.weakBefore
+    ? `Chữ ${unit} hay sai: ${REVIEW.weakBefore} → ${left}.`
+    : `Chữ ${unit} hay sai: còn ${left} (một chữ cần đúng ngay lần đầu vài lần nữa mới thoát danh sách).`;
+  return win
+    ? `Bạn đã đánh bại モジバケ sau ${ev.length} đòn (Điểm: ${score}). ${state} Chơi lại để đánh tiếp, những chữ còn sai sẽ quay lại sớm!`
+    : `モジバケ vẫn còn đứng vững: bạn đã tung ${i}/${ev.length} đòn (Điểm: ${score}). ${state} Bấm "Chơi lại màn này" để đấu lại.`;
+}
+
 function end(win) {
   renderProgress();
   mode = win ? 'win' : 'over';
@@ -661,21 +683,25 @@ function end(win) {
     fireConfetti();
     coins += 10;
     score += 1000;
-    $('endBadge').textContent = '🌺 SHISA LÁI XE ĐẾN THU MUA CÀ CHUA & CỦ CẢI!';
+    $('endBadge').textContent = REVIEW && REVIEW.boss ? '👹 ĐÃ ĐÁNH BẠI モジバケ!' : '🌺 SHISA LÁI XE ĐẾN THU MUA CÀ CHUA & CỦ CẢI!';
     $('endBadge').className = 'px-3 py-0.5 rounded-full bg-yellow-400 border-2 border-[#2b1810] text-[#2b1810] font-black text-xs sm:text-sm shadow';
     $('endTitle').textContent = `🎉 Hoàn thành xuất sắc cùng ${charName}! (Điểm: ${score} • 🪙 ${coins})`;
-    $('endDesc').textContent = CFG.stageMode === 3
+    $('endDesc').textContent = REVIEW && REVIEW.boss
+      ? bossEndText(true)
+      : CFG.stageMode === 3
       ? `Bạn đã vượt qua ${ev.length} câu hỏi Kanji N5 và bảo vệ khu vườn thành công! Shisa (シーサー) đã chạy xe tải đến thu mua cà chua 🍅 và củ cải trắng 大根 của bạn!`
       : CFG.stageMode === 2
       ? `Bạn đã trả lời đúng toàn bộ ${ev.length} câu hỏi và bảo vệ khu vườn thành công! Shisa (シーサー) đã chạy xe tải đến thu mua cà chua 🍅 và củ cải trắng 大根 từ vườn của bạn!`
       : `Bạn đã vượt qua ${ev.length} thử thách nhổ củ cải trắng! Shisa (シーサー) đã chạy xe tải đến tận vườn thu mua toàn bộ cà chua 🍅 và củ cải trắng 大根 của bạn!`;
   } else {
-    $('endBadge').textContent = '💔 HẾT LƯỢT TIM BẢO VỆ VƯỜN';
+    $('endBadge').textContent = REVIEW && REVIEW.boss ? '💔 HẾT TIM, モジバケ THẮNG' : '💔 HẾT LƯỢT TIM BẢO VỆ VƯỜN';
     $('endBadge').className = 'px-3 py-0.5 rounded-full bg-rose-500 border-2 border-[#2b1810] text-white font-black text-xs sm:text-sm shadow';
     $('endTitle').textContent = `😢 Đừng bỏ cuộc nhé! Hãy thử lại cùng ${charName}!`;
-    $('endDesc').textContent = `Bạn đã hoàn thành ${i}/${ev.length} câu hỏi (Điểm: ${score}). Hãy bấm "Chơi lại màn này" để tiếp tục bảo vệ vườn rau và đón xe thu mua của Shisa nhé!`;
+    $('endDesc').textContent = REVIEW && REVIEW.boss ? bossEndText(false) : `Bạn đã hoàn thành ${i}/${ev.length} câu hỏi (Điểm: ${score}). Hãy bấm "Chơi lại màn này" để tiếp tục bảo vệ vườn rau và đón xe thu mua của Shisa nhé!`;
   }
 
+  $('btnSwitchStage').style.display = REVIEW && REVIEW.boss ? 'none' : ''; // ván Boss: không có 'sang màn kế'
+  if (win && REVIEW && REVIEW.boss) spawnSparkles(m2ThiefX, GY - 60, '#c4b5fd', 44);
   $('btnSwitchStage').innerHTML = {
     1: 'Sang Màn 2 · Biến âm',
     2: 'Sang Màn 3 · Kanji N5',
