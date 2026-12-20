@@ -48,6 +48,7 @@ Game phát âm bằng file mp3 thu sẵn, giọng **VOICEVOX:四国めたん**, 
 - Mỗi chữ cái, từ và Kanji có bộ đếm đúng/sai và một "hộp" kiểu Leitner (0–4). Trả lời đúng ngay lần đầu thì lên hộp, sai thì về hộp 0; đạt hộp 3 (3 lần đúng liên tiếp) là "đã thuộc".
 - Bộ bài được xáo có trọng số: chữ hay sai hoặc lâu chưa gặp có xu hướng xuất hiện sớm hơn. Câu vừa sai sẽ quay lại sau khoảng 2 câu.
 - Màn hình chính có bảng **Tiến độ & ôn chữ hay sai**: thanh tiến độ (Hiragana, Katakana, Kanji N5, Kanji N4), các chữ đang yếu, và nút **Ôn chữ cái** / **Ôn Kanji** (ván ngắn dùng lại Màn 1 hoặc Màn 3 với nhóm chữ yếu).
+- **Boss ôn chữ hay sai:** hai nút **👹 Boss chữ cái** / **👹 Boss Kanji** dưới bảng mở một ván đấu với モジバケ (nhân vật gốc của dự án). 8–14 đòn, mỗi câu đúng làm Boss tụt máu, câu sai Boss phản công và mất tim. Câu hỏi chỉ lấy từ chữ bạn hay sai. Cuối ván có tổng kết số chữ hay sai trước và sau.
 - Dữ liệu lưu trong localStorage (`hira-progress-v1`), không gửi đi đâu. Mã nguồn: `public/js/progress.js`. Chữ ở Màn 2 (âm đục, từ) cũng được ghi nhận để ưu tiên câu hỏi, nhưng chưa có nút ôn riêng.
 - **Sao lưu tiến độ:** hàng "Sao lưu" dưới bảng có **Xuất file** (tải file `.json`), **Nhập file** (gộp vào tiến độ hiện có, mục mới hơn được giữ) và **Xóa tiến độ**. Dùng để chuyển sang máy khác hoặc phòng khi xóa dữ liệu trình duyệt. Game cũng xin trình duyệt giữ dữ liệu lâu dài (`navigator.storage.persist()`).
 - Trên iPhone/iPad, app cài lên Màn hình chính và Safari có kho lưu riêng, nên không chia sẻ tiến độ cho nhau.

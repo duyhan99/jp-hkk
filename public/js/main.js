@@ -10,6 +10,10 @@ function update(dt) {
   if (heartPulse > 0) heartPulse = Math.max(0, heartPulse - dt);
   if (coinFx.length) coinFx = coinFx.filter(c => (c.t += dt) < c.d);
   if (m2StolenAnim > 0) m2StolenAnim = Math.max(0, m2StolenAnim - dt);
+  if (REVIEW && REVIEW.boss && ev.length) {
+    const left = ev.length - i - (mode === 'anim' ? 1 : 0);
+    bossHpShown += (Math.max(0, left) / ev.length - bossHpShown) * Math.min(1, dt * 6);
+  }
 
   sp.forEach(p => {
     p.x += p.vx * dt;
@@ -59,7 +63,7 @@ function update(dt) {
         if (i >= ev.length) {
           end(true);
         } else {
-          m2ThiefX = 830;
+          m2ThiefX = REVIEW && REVIEW.boss ? 535 : 830; // Boss đứng yên, kẻ trộm thì chạy vào lại
           m2ThiefFly = 0;
           mode = 'walk';
           showWalkPlaceholderQuiz();

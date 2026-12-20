@@ -145,7 +145,7 @@ function progWeak() {
 
 /* ---- Chế độ ôn tập: dùng lại Màn 1 (chữ cái) hoặc Màn 3 (Kanji) với bộ chữ giới hạn ---- */
 let REVIEW = null; // { type: 'kana'|'kanji', kana: [entries H], script, kanji: Set }
-function startReview(type) {
+function startReview(type, boss) {
   const weak = progWeak();
   if (type === 'kana') {
     if (!weak.kana.length) return false;
@@ -158,12 +158,19 @@ function startReview(type) {
       pool = pool.concat(need.slice(0, 8 - pool.length));
     }
     const scripts = new Set(weak.kana.map(o => o.sc));
-    selectStageMode(1, true);
+    selectStageMode(boss ? 2 : 1, true); // boss dùng khung Màn 2 (nhân vật bên trái, kẻ địch bên phải)
     REVIEW = { type: 'kana', kana: pool, script: scripts.size === 1 ? [...scripts][0] : 'mix' };
   } else {
     if (!weak.kanji.length) return false;
     selectStageMode(3, true);
     REVIEW = { type: 'kanji', kanji: new Set(weak.kanji.slice(0, 20).map(o => o.kj.k)) };
+  }
+  if (boss) {
+    REVIEW.boss = true;
+    REVIEW.weakBefore = type === 'kana' ? new Set(weak.kana.map(o => o.h[1])).size : weak.kanji.length;
+    $('hdrBadge').textContent = 'ボス GAME';
+    $('hdrTitle').innerHTML = '<span class="hidden sm:inline">だいこん </span>BOSS ÔN CHỮ<span class="hidden sm:inline"> HAY SAI</span>';
+    $('hdrSub').textContent = 'Đánh bại モジバケ: trả lời đúng các chữ bạn hay sai để làm nó yếu dần!';
   }
   return true;
 }
@@ -196,6 +203,8 @@ function renderProgress() {
     <div class="prog-weak">
       ${chips.length ? `<div class="weak-chips" aria-label="Chữ hay sai">${chips.join('')}</div>` : `<p class="prog-empty">Chưa có chữ nào hay sai. Chơi vài màn để game ghi nhận nhé!</p>`}
       <div class="prog-actions">
+        <button type="button" id="bossKana" class="mario-btn bg-[#fed7aa] text-[#9a3412] font-black text-xs sm:text-sm px-3 py-2 rounded-xl min-h-[44px]" ${nKana ? '' : 'disabled'} aria-label="Đánh Boss bằng chữ cái hay sai">👹 Boss chữ cái${nKana ? ` (${nKana})` : ''}</button>
+        <button type="button" id="bossKanji" class="mario-btn bg-[#fed7aa] text-[#9a3412] font-black text-xs sm:text-sm px-3 py-2 rounded-xl min-h-[44px]" ${nKanji ? '' : 'disabled'} aria-label="Đánh Boss bằng Kanji hay sai">👹 Boss Kanji${nKanji ? ` (${nKanji})` : ''}</button>
         <button type="button" id="reviewKana" class="mario-btn bg-[#fecdd3] text-[#9f1239] font-black text-xs sm:text-sm px-3 py-2 rounded-xl min-h-[44px]" ${nKana ? '' : 'disabled'}>Ôn chữ cái${nKana ? ` (${nKana})` : ''}</button>
         <button type="button" id="reviewKanji" class="mario-btn bg-[#ddd6fe] text-[#5b21b6] font-black text-xs sm:text-sm px-3 py-2 rounded-xl min-h-[44px]" ${nKanji ? '' : 'disabled'}>Ôn Kanji${nKanji ? ` (${nKanji})` : ''}</button>
       </div>
@@ -212,6 +221,10 @@ function renderProgress() {
   const rk = document.getElementById('reviewKana'), rj = document.getElementById('reviewKanji');
   if (rk) rk.onclick = go('kana');
   if (rj) rj.onclick = go('kanji');
+  const goBoss = (type) => () => { if (startReview(type, true)) { start(); sayBubble('モジバケが現れた!', 2); } };
+  const bk = document.getElementById('bossKana'), bj = document.getElementById('bossKanji');
+  if (bk) bk.onclick = goBoss('kana');
+  if (bj) bj.onclick = goBoss('kanji');
   const msg = (t) => { const m = document.getElementById('progMsg'); if (m) m.textContent = t; };
   document.getElementById('progExport').onclick = () => {
     if (!Object.keys(PROG.u).length) return msg('Chưa có tiến độ nào để xuất. Chơi vài màn trước nhé!');

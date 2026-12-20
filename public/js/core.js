@@ -70,6 +70,7 @@ let floatingTexts = [];
 
 // Biến trạng thái riêng cho Màn 2 (Bảo vệ vườn cà chua & rau cải)
 let m2ThiefX = 650;
+let bossHpShown = 1; // thanh máu hiển thị của Boss (mượt dần về giá trị thật)
 let m2ThiefFly = 0; // Tiến trình tên trộm bị đánh văng lên trời
 let m2StolenAnim = 0; // Hiệu ứng tên trộm chôm rau củ khi chọn sai
 let m2Projectile = null; // Quả cà chua / cầu lửa năng lượng bay từ nhân vật sang tên trộm
