@@ -138,7 +138,7 @@
       <!-- 2. MÀN CHƠI -->
       <fieldset class="flex flex-col gap-2">
         <legend class="step-title"><span class="step-num bg-[#0284c7]">2</span> Màn chơi</legend>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3">
           <button type="button" data-stage-mode="1" aria-pressed="true" class="mode-card selected rounded-2xl bg-gradient-to-br from-[#f0fdf4] to-[#dcfce7] p-2.5 sm:p-3 flex md:flex-col items-center md:items-start gap-3 md:gap-2 text-left">
             <span class="mode-icon">
               <svg viewBox="0 0 120 120" class="w-full h-full" aria-hidden="true"><g transform="translate(60,62) rotate(35) scale(0.95)"><path d="M-12,-34 L-20,-62 L-11,-65 L-4,-36 Z" fill="#4ade80" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/><path d="M-6,-32 C-2,-46 5,-58 11,-66 L20,-60 C13,-50 6,-39 2,-30 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/><path d="M5,-28 C12,-39 20,-48 28,-54 L34,-45 C25,-38 17,-30 11,-22 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/><path d="M-21,-24 C-12,-33 12,-33 21,-24 C27,-12 22,16 6,44 C2,51 -1,56 -4,59 C-7,62 -10,59 -8,54 C-6,49 -9,43 -14,32 C-24,10 -27,-12 -21,-24 Z" fill="#ffffff" stroke="#1e293b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-19,-18 C-10,-26 10,-26 19,-18 C21,-10 20,-2 18,4 Q0,10 -18,4 C-20,-2 -21,-10 -19,-18 Z" fill="#e5f9d0"/></g></svg>
@@ -183,6 +183,18 @@
               <span class="mode-tag bg-sky-700">MÀN 4 · MƯA KANA</span>
               <span class="font-black text-sm sm:text-base text-slate-900 leading-snug">Hứng Giọt Chữ</span>
               <span class="text-xs font-semibold text-slate-600 leading-snug">Chữ rơi xuống, chọn đúng trước khi chạm đất</span>
+            </span>
+            <span class="mode-check" aria-hidden="true">✓</span>
+          </button>
+
+          <button type="button" data-stage-mode="5" aria-pressed="false" class="mode-card rounded-2xl bg-gradient-to-br from-[#fffbeb] to-[#fef3c7] p-2.5 sm:p-3 flex md:flex-col items-center md:items-start gap-3 md:gap-2 text-left">
+            <span class="mode-icon">
+              <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true"><rect x="6" y="9" width="24" height="24" rx="6" fill="#fff" stroke="#1e293b" stroke-width="3.5"/><text x="18" y="28" text-anchor="middle" font-size="18" font-weight="900" fill="#1e293b" font-family="Nunito, sans-serif">あ</text><rect x="34" y="31" width="24" height="24" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="3.5" stroke-dasharray="5 3"/><text x="46" y="48" text-anchor="middle" font-size="13" font-weight="900" fill="#1e293b" font-family="Nunito, sans-serif">a</text><path d="M30 24 L38 30" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/></svg>
+            </span>
+            <span class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <span class="mode-tag bg-amber-700">MÀN 5 · GHÉP CẶP</span>
+              <span class="font-black text-sm sm:text-base text-slate-900 leading-snug">Kéo Chữ Vào Rổ</span>
+              <span class="text-xs font-semibold text-slate-600 leading-snug">Kéo thả chữ vào cách đọc, không bị thua</span>
             </span>
             <span class="mode-check" aria-hidden="true">✓</span>
           </button>
@@ -285,6 +297,17 @@
 
         <!-- 4 Ô đáp án to rõ, dễ thao tác -->
         <div id="opts" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 w-full"></div>
+      </div>
+
+      <!-- MÀN 5: bảng ghép cặp kéo thả (ẩn ở các màn khác) -->
+      <div id="matchBody" class="hidden flex flex-col gap-2 w-full">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span id="matchRound" class="px-3 py-0.5 rounded-full bg-[#fef08a] border-2 border-[#1e293b] text-[#1e293b] text-xs sm:text-sm font-black">Vòng 1/4</span>
+          <p class="text-[11px] sm:text-xs font-bold text-slate-600 flex-1 min-w-[10rem] text-center">Kéo chữ thả vào cách đọc đúng, hoặc chạm chữ rồi chạm cách đọc.</p>
+          <button type="button" id="matchPeek" class="mario-btn bg-[#fef08a] text-[#1e293b] font-black text-xs sm:text-sm px-3 py-1.5 rounded-xl min-h-[44px]">Gợi ý (2)</button>
+        </div>
+        <div id="matchTiles" class="grid grid-cols-3 sm:grid-cols-6 gap-2" aria-label="Các chữ cần ghép"></div>
+        <div id="matchSlots" class="grid grid-cols-3 sm:grid-cols-6 gap-2" aria-label="Các cách đọc"></div>
       </div>
 
       <!-- BẢNG TỔNG KẾT CHIẾN THẮNG CUỐI MÀN -->
@@ -447,6 +470,7 @@
 <script src="js/settings.js"></script>
 <script src="js/draw/stage.js"></script>
 <script src="js/draw/rain.js"></script>
+<script src="js/match.js"></script>
 <script src="js/main.js"></script>
 <script src="js/pwa.js"></script>
 </body>
