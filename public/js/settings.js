@@ -102,6 +102,7 @@ function buildSettingsUI() {
   updateGridCount();
 
   $('chk_voice').checked = CFG.voice !== false;
+  $('chk_kreading').checked = CFG.kanjiReading !== false;
   $('chk_daku').checked = !!CFG.m2_daku;
   $('chk_yoon').checked = !!CFG.m2_yoon;
   $('chk_choon').checked = !!CFG.m2_choon;
@@ -212,6 +213,7 @@ $('save').onclick = () => {
   CFG.pool = sel.length === H.length ? null : sel;
 
   CFG.voice = $('chk_voice').checked;
+  CFG.kanjiReading = $('chk_kreading').checked;
   CFG.m2_daku = $('chk_daku').checked;
   CFG.m2_yoon = $('chk_yoon').checked;
   CFG.m2_choon = $('chk_choon').checked;

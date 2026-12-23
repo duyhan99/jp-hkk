@@ -54,6 +54,7 @@ jp-hkk/
 | 15b | `draw/rain.js` | Màn 4 Mưa kana: cập nhật, vẽ và chấm câu (mục 5b-3). Nạp sau `draw/stage.js` |
 | 15c | `match.js` | Màn 5 Ghép cặp kéo thả: bảng DOM, kéo thả, gợi ý, cảnh canvas (mục 5b-4). Nạp sau `draw/rain.js` |
 | 15d | `typing.js` | Màn 6 Gõ romaji tốc độ: ô nhập, đo thời gian/CPM/chính xác, hạng, kỷ lục (mục 5b-5). Nạp sau `match.js` |
+| 15e | `reading.js` | `kanaToRomaji()` và dòng phiên âm `#bigRead` dưới chữ Kanji ở Màn 3 (`CFG.kanjiReading`). Nạp sau `progress.js` |
 | 16 | `main.js` | Vòng lặp game (`requestAnimationFrame`, 60 hoặc 30 lần/giây), tự hạ chất lượng khi máy chậm, khởi tạo |
 | 17 | `pwa.js` | Đăng ký service worker, thông báo có bản mới, nút Cài app |
 

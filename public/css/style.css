@@ -798,3 +798,15 @@ body.is-playing .quick-chars { display: none; }
 }
 .type-input:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 4px #99f6e4, 0 4px 0 rgba(30, 41, 59, .25); }
 .type-input::placeholder { color: #94a3b8; font-weight: 700; letter-spacing: 0; }
+
+/* Phiên âm dưới chữ Kanji (Màn 3) */
+#bigRead { min-height: 1.5rem; }
+.read-chip {
+  display: inline-flex; align-items: baseline; gap: .3rem; padding: .1rem .6rem; border-radius: 999px;
+  background: #fef9c3; border: 2px solid #1e293b; color: #1e293b; font-size: .8rem; font-weight: 800; line-height: 1.4;
+}
+.read-chip b { font-size: .7rem; color: #be123c; font-weight: 900; }
+.read-chip i { font-style: normal; color: #0f766e; font-weight: 800; }
+.read-chip em { font-style: normal; color: #475569; font-weight: 700; }
+.read-word { background: #dcfce7; }
+@media (min-width: 640px) { .read-chip { font-size: .9rem; } }
