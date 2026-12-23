@@ -46,7 +46,7 @@ function readingBox() { return $('bigRead'); }
 function readingHide() { const b = readingBox(); if (b) { b.classList.add('hidden'); b.innerHTML = ''; } }
 
 // Một ô nhỏ: "ひ · hi"
-const readingChip = (label, kana) => `<span class="read-chip"><b>${label}</b> <span class="jp-text">${kana}</span> <i>${kanaToRomaji(kana)}</i></span>`;
+const readingChip = (label, kana) => `<span class="read-chip ${label === '音' ? 'read-on' : 'read-kun'}"><b>${label}</b><span class="jp-text read-kana">${kana}</span><i>${kanaToRomaji(kana)}</i></span>`;
 function splitReadings(str) { return String(str || '').split('・').map(x => x.trim()).filter(Boolean); }
 
 function readingHtml(r) {
