@@ -561,11 +561,14 @@ function ask() {
     const b = document.createElement('button');
     b.className = 'q-block-btn bg-white rounded-2xl py-1.5 sm:py-2 px-3 font-black text-sm sm:text-lg flex items-center justify-between gap-2';
     const vegIcon = OPT_VEG_ICONS[(i + idx) % OPT_VEG_ICONS.length];
+    // Đáp án Kanji "HÁN VIỆT · nghĩa": tách 2 tầng chữ (Hán Việt đậm, nghĩa nhạt hơn) cho dễ quét mắt
+    const two = cur.read && cur.read.kind === 'char' && String(op).includes(' · ') ? String(op).split(' · ') : null;
+    const label = two ? `<span class="opt-hv">${two[0]}</span><span class="sr-only"> · </span><span class="opt-mean">${two.slice(1).join(' · ')}</span>` : op;
     b.innerHTML = `
       <span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-lg bg-white border-2 border-[#1e293b] text-[#1e293b]">
         ${idx + 1}<span class="hidden sm:inline" aria-hidden="true">${vegIcon}</span>
       </span>
-      <span class="jp-text flex-1 text-center tracking-wide text-[#1e293b] ${op.length > 9 ? 'text-sm sm:text-base leading-snug' : ''}">${op}</span>
+      <span class="jp-text flex-1 text-center tracking-wide text-[#1e293b] ${two ? 'opt-two' : op.length > 9 ? 'text-sm sm:text-base leading-snug' : ''}">${label}</span>
     `;
     b.onclick = () => {
       b.blur();

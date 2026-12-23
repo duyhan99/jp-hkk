@@ -799,14 +799,28 @@ body.is-playing .quick-chars { display: none; }
 .type-input:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 4px #99f6e4, 0 4px 0 rgba(30, 41, 59, .25); }
 .type-input::placeholder { color: #94a3b8; font-weight: 700; letter-spacing: 0; }
 
-/* Phiên âm dưới chữ Kanji (Màn 3) */
-#bigRead { min-height: 1.5rem; }
+/* Phiên âm dưới chữ Kanji (Màn 3): mỗi chip một dòng, không xuống dòng giữa chip */
+#bigRead { min-height: 1.75rem; gap: .4rem .5rem; }
 .read-chip {
-  display: inline-flex; align-items: baseline; gap: .3rem; padding: .1rem .6rem; border-radius: 999px;
-  background: #fef9c3; border: 2px solid #1e293b; color: #1e293b; font-size: .8rem; font-weight: 800; line-height: 1.4;
+  display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; max-width: 100%;
+  padding: .12rem .65rem .12rem .2rem; border-radius: 999px; border: 2px solid #1e293b; color: #1e293b;
+  font-size: .85rem; line-height: 1.35; background: #fffbeb;
 }
-.read-chip b { font-size: .7rem; color: #be123c; font-weight: 900; }
-.read-chip i { font-style: normal; color: #0f766e; font-weight: 800; }
-.read-chip em { font-style: normal; color: #475569; font-weight: 700; }
-.read-word { background: #dcfce7; }
-@media (min-width: 640px) { .read-chip { font-size: .9rem; } }
+.read-chip b {
+  display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 999px; flex: none;
+  font-size: .75rem; font-weight: 900; color: #fff; background: #be123c;
+}
+.read-kun b { background: #0f766e; }
+.read-kana { font-weight: 800; letter-spacing: .04em; }
+.read-chip i { font-style: normal; font-weight: 700; color: #475569; letter-spacing: .02em; }
+.read-chip i::before { content: "·"; margin-right: .4rem; color: #94a3b8; }
+.read-chip em { font-style: normal; font-weight: 600; color: #475569; }
+.read-word { padding-left: .65rem; background: #dcfce7; white-space: normal; flex-wrap: wrap; justify-content: center; }
+@media (min-width: 640px) { .read-chip { font-size: .95rem; } }
+
+/* Đáp án Kanji 2 tầng: Hán Việt (đậm, hoa) trên, nghĩa (nhạt hơn, thường) dưới */
+.opt-two { display: flex; flex-direction: column; align-items: center; gap: .1rem; min-width: 0; line-height: 1.2; }
+.opt-hv, .opt-mean, .read-chip i, .read-chip em { font-family: 'Be Vietnam Pro', 'Nunito', system-ui, sans-serif; }
+.opt-hv { font-weight: 800; font-size: .92rem; letter-spacing: .05em; color: #0f172a; }
+.opt-mean { font-weight: 600; font-size: .8rem; letter-spacing: 0; color: #475569; text-wrap: balance; overflow-wrap: anywhere; }
+@media (min-width: 640px) { .opt-hv { font-size: 1.15rem; } .opt-mean { font-size: .95rem; } }
