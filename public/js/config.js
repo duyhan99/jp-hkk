@@ -12,6 +12,7 @@ const DEFAULT = {
   pool: null, // null = tất cả 46 chữ (chỉ số dùng chung cho Hiragana & Katakana)
   script: 'hira', // 'hira' | 'kata' | 'mix' (Trộn Hiragana + Katakana)
   // Cài đặt Màn 2 (Tăng số lượng câu hỏi: 15 câu mỗi đợt = 45 câu mặc định!)
+  typeN: 30, // Màn 6 Gõ nhanh: số chữ mỗi ván
   matchRounds: 4, // Màn 5 Ghép cặp: số vòng
   matchPairs: 6, // và số cặp mỗi vòng
   rainN: 30, // Màn 4 Mưa kana: số chữ mỗi ván

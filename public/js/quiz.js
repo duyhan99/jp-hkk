@@ -364,7 +364,12 @@ function start() {
   let k = 0;
   m2Decks = { w1: [], w2: [], w3: [] };
 
-  if (CFG.stageMode === 5) {
+  if (CFG.stageMode === 6) {
+    // Gõ nhanh: mỗi phần tử ev là một chữ; logic ở typing.js
+    for (let j = 0; j < typeN(); j++) ev.push({ x: 0, s: 1, kind: 'type', done: false });
+    m2Decks = { w1: [], w2: [], w3: [] };
+    typeStartGame();
+  } else if (CFG.stageMode === 5) {
     // Ghép cặp: mỗi phần tử ev là một vòng; bảng ghép dựng ở match.js
     for (let j = 0; j < matchRounds(); j++) ev.push({ x: 0, s: 1, kind: 'match', done: false });
     m2Decks = { w1: [], w2: [], w3: [] };
@@ -442,6 +447,7 @@ function start() {
 
   document.body.classList.add('is-playing');
   $('matchBody').classList.add('hidden');
+  $('typeBody').classList.add('hidden');
   renderCharacterPreviews();
   $('ov').classList.add('hidden');
   $('st').classList.add('hidden');
@@ -449,6 +455,7 @@ function start() {
   $('homeBtn').classList.remove('hidden');
   showWalkPlaceholderQuiz();
   if (CFG.stageMode === 5) matchPrepareUI();
+  if (CFG.stageMode === 6) typePrepareUI();
   syncStageSizeAndHiDPI();
   running = true;
 
@@ -472,7 +479,7 @@ $('homeBtn').onclick = () => {
 
 $('btnReplaySame').onclick = () => start();
 $('btnSwitchStage').onclick = () => {
-  selectStageMode(CFG.stageMode % 5 + 1);
+  selectStageMode(CFG.stageMode % 6 + 1);
   start();
 };
 $('btnBackMenu').onclick = () => $('homeBtn').onclick();
@@ -585,7 +592,7 @@ function spawnSparkles(x, y, col = '#fde047', count = 16) {
 }
 
 function choose(op, btn) {
-  if (mode !== 'quiz' || CFG.stageMode === 5) return; // Màn 5 không dùng nút đáp án
+  if (mode !== 'quiz' || CFG.stageMode >= 5) return; // Màn 5, 6 không dùng nút đáp án
   if (CFG.stageMode === 4) return rainChoose(op, btn);
   const info = CHAR_INFO[CFG.char] || CHAR_INFO.chiikawa;
 
@@ -699,11 +706,13 @@ function end(win) {
     fireConfetti();
     coins += 10;
     score += 1000;
-    $('endBadge').textContent = CFG.stageMode === 5 ? `🈴 ${matchGrade()}!` : CFG.stageMode === 4 ? '☔ HỨNG XONG CƠN MƯA CHỮ!' : REVIEW && REVIEW.boss ? '👹 ĐÃ ĐÁNH BẠI モジバケ!' : '🌺 SHISA LÁI XE ĐẾN THU MUA CÀ CHUA & CỦ CẢI!';
+    $('endBadge').textContent = CFG.stageMode === 6 ? `⌨️ HẠNG ${TYPE.result.rank}!` : CFG.stageMode === 5 ? `🈴 ${matchGrade()}!` : CFG.stageMode === 4 ? '☔ HỨNG XONG CƠN MƯA CHỮ!' : REVIEW && REVIEW.boss ? '👹 ĐÃ ĐÁNH BẠI モジバケ!' : '🌺 SHISA LÁI XE ĐẾN THU MUA CÀ CHUA & CỦ CẢI!';
     $('endBadge').className = 'px-3 py-0.5 rounded-full bg-yellow-400 border-2 border-[#2b1810] text-[#2b1810] font-black text-xs sm:text-sm shadow';
     $('endTitle').textContent = `🎉 Hoàn thành xuất sắc cùng ${charName}! (Điểm: ${score} • 🪙 ${coins})`;
     $('endDesc').textContent = REVIEW && REVIEW.boss
       ? bossEndText(true)
+      : CFG.stageMode === 6
+      ? typeEndText()
       : CFG.stageMode === 5
       ? `Bạn đã ghép đúng ${MATCH.total} cặp trong ${matchRounds()} vòng, sai ${MATCH.miss} lần. Xếp loại: ${matchGrade()}${MATCH.miss === 0 ? ' 🎌 Hoàn hảo!' : ''}. Chữ nào sai sẽ được ghi vào bảng tiến độ để ôn lại.`
       : CFG.stageMode === 4
@@ -727,7 +736,8 @@ function end(win) {
     2: 'Sang Màn 3 · Kanji N5',
     3: 'Sang Màn 4 · Mưa kana',
     4: 'Sang Màn 5 · Ghép cặp',
-    5: 'Về Màn 1 · Chữ cái'
+    5: 'Sang Màn 6 · Gõ nhanh',
+    6: 'Về Màn 1 · Chữ cái'
   }[CFG.stageMode] + icon('arrow-right');
 
   syncStageSizeAndHiDPI();

@@ -124,6 +124,7 @@ Thêm class Tailwind mới vào HTML/JS thì chạy lại `npm run build:css` (h
 | 3 | Kanji N5/N4: Kanji → Hán Việt & nghĩa, đọc từ Kanji, nghe chọn Kanji. Chọn cấp trong **Cài đặt → Màn 3 → Cấp Kanji** (mặc định N5) | Có dòng **phiên âm (hiragana + romaji)** dưới chữ Kanji, bật/tắt trong Cài đặt: câu hỏi nghĩa hiện luôn âm On/Kun, câu hỏi cách đọc và nghe chỉ hiện sau khi trả lời đúng (không lộ đáp án).
 | 4 | **Mưa kana**: mỗi lần một chữ kana rơi từ trời, chọn đúng cách đọc trước khi chạm đất. Combo càng cao chữ rơi càng nhanh; chọn sai mất tim nhưng chữ vẫn rơi. Dùng bảng chữ đã chọn ở bước 3 (Hiragana / Katakana / Trộn). Số chữ mỗi ván: `CFG.rainN` (mặc định 30). |
 | 5 | **Ghép cặp kéo thả**: mỗi vòng 6 chữ kana và 6 cách đọc, kéo chữ thả vào cách đọc đúng (chuột, cảm ứng) hoặc chạm chữ rồi chạm cách đọc (điện thoại, bàn phím). Có nút Gợi ý (2 lần mỗi vòng). Không bị thua: sai thì ô chữ rung và hiện cách đọc thật, cuối ván xếp loại 満点 / 合格. Mỗi cặp đúng thêm một quả cà chua vào rổ. 4 vòng (`CFG.matchRounds`), 6 cặp (`CFG.matchPairs`). |
+| 6 | **Gõ romaji tốc độ**: hiện từng chữ kana lớn, gõ cách đọc bằng bàn phím (hoặc bàn phím ảo trên điện thoại). Không bị thua: tính thời gian, chữ/phút và độ chính xác phím, cuối ván xếp hạng S/A/B/C và lưu kỷ lục theo bảng chữ (`hira-typing-v1`). Phím sai bị từ chối (tính lỗi), chấp nhận cả cách gõ si/ti/tu/hu/zi. 30 chữ mỗi ván (`CFG.typeN`). |
 
 ## Thêm nội dung
 
