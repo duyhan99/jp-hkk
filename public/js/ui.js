@@ -71,14 +71,18 @@ function selectStageMode(stageNum, silent) {
   });
   // Màn 3 (Kanji) không dùng bước chọn bảng chữ
   $('scriptField').classList.toggle('is-disabled', CFG.stageMode === 3);
-  $('scriptHint').textContent = CFG.stageMode === 3 ? '(Màn 3 dùng Kanji)' : CFG.stageMode === 4 || CFG.stageMode === 5 ? '(Màn 1, 2, 4 & 5)' : '(Màn 1 & 2)';
+  $('scriptHint').textContent = CFG.stageMode === 3 ? '(Màn 3 dùng Kanji)' : [4, 5, 6].includes(CFG.stageMode) ? '(Màn 1, 2, 4, 5 & 6)' : '(Màn 1 & 2)';
 
   const totalM2 = (+CFG.m2w1 || 15) + (+CFG.m2w2 || 15) + (+CFG.m2w3 || 15);
   updateHeaderTitle();
   const totalM3 = (+CFG.m3w1 || 10) + (+CFG.m3w2 || 10) + (+CFG.m3w3 || 10);
   const m3Lv = CFG.m3_levels && CFG.m3_levels.length ? CFG.m3_levels : [5];
   $('m3CountBadge').textContent = `${KANJI_ALL.filter(k => m3Lv.includes(k.lv || 5)).length} chữ`;
-  if (CFG.stageMode === 5) {
+  if (CFG.stageMode === 6) {
+    const n = typeN();
+    $('go').innerHTML = `${icon('play')}<span>Chơi Màn 6</span><span class="text-sm font-bold opacity-90">· ${n} chữ</span>`;
+    $('hdrSub').textContent = `Màn 6 (${n} chữ): Gõ romaji thật nhanh và chính xác, xếp hạng S đến C, lưu kỷ lục. Không bị thua!`;
+  } else if (CFG.stageMode === 5) {
     const r = matchRounds();
     $('go').innerHTML = `${icon('play')}<span>Chơi Màn 5</span><span class="text-sm font-bold opacity-90">· ${r} vòng</span>`;
     $('hdrSub').textContent = `Màn 5 (${r} vòng × ${matchPairsN()} cặp): Kéo chữ vào cách đọc đúng để cho cà chua vào rổ. Không bị thua!`;

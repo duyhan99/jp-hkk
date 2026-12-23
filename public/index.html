@@ -138,7 +138,7 @@
       <!-- 2. MÀN CHƠI -->
       <fieldset class="flex flex-col gap-2">
         <legend class="step-title"><span class="step-num bg-[#0284c7]">2</span> Màn chơi</legend>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
           <button type="button" data-stage-mode="1" aria-pressed="true" class="mode-card selected rounded-2xl bg-gradient-to-br from-[#f0fdf4] to-[#dcfce7] p-2.5 sm:p-3 flex md:flex-col items-center md:items-start gap-3 md:gap-2 text-left">
             <span class="mode-icon">
               <svg viewBox="0 0 120 120" class="w-full h-full" aria-hidden="true"><g transform="translate(60,62) rotate(35) scale(0.95)"><path d="M-12,-34 L-20,-62 L-11,-65 L-4,-36 Z" fill="#4ade80" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/><path d="M-6,-32 C-2,-46 5,-58 11,-66 L20,-60 C13,-50 6,-39 2,-30 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/><path d="M5,-28 C12,-39 20,-48 28,-54 L34,-45 C25,-38 17,-30 11,-22 Z" fill="#a3d96c" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round"/><path d="M-21,-24 C-12,-33 12,-33 21,-24 C27,-12 22,16 6,44 C2,51 -1,56 -4,59 C-7,62 -10,59 -8,54 C-6,49 -9,43 -14,32 C-24,10 -27,-12 -21,-24 Z" fill="#ffffff" stroke="#1e293b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-19,-18 C-10,-26 10,-26 19,-18 C21,-10 20,-2 18,4 Q0,10 -18,4 C-20,-2 -21,-10 -19,-18 Z" fill="#e5f9d0"/></g></svg>
@@ -195,6 +195,18 @@
               <span class="mode-tag bg-amber-700">MÀN 5 · GHÉP CẶP</span>
               <span class="font-black text-sm sm:text-base text-slate-900 leading-snug">Kéo Chữ Vào Rổ</span>
               <span class="text-xs font-semibold text-slate-600 leading-snug">Kéo thả chữ vào cách đọc, không bị thua</span>
+            </span>
+            <span class="mode-check" aria-hidden="true">✓</span>
+          </button>
+
+          <button type="button" data-stage-mode="6" aria-pressed="false" class="mode-card rounded-2xl bg-gradient-to-br from-[#f0fdfa] to-[#ccfbf1] p-2.5 sm:p-3 flex md:flex-col items-center md:items-start gap-3 md:gap-2 text-left">
+            <span class="mode-icon">
+              <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true"><rect x="5" y="16" width="54" height="34" rx="8" fill="#fff" stroke="#1e293b" stroke-width="3.5"/><g fill="#1e293b"><rect x="12" y="23" width="7" height="6" rx="1.5"/><rect x="22" y="23" width="7" height="6" rx="1.5"/><rect x="32" y="23" width="7" height="6" rx="1.5"/><rect x="42" y="23" width="7" height="6" rx="1.5"/><rect x="17" y="33" width="7" height="6" rx="1.5"/><rect x="27" y="33" width="7" height="6" rx="1.5"/><rect x="37" y="33" width="7" height="6" rx="1.5"/></g><rect x="19" y="42" width="26" height="4" rx="2" fill="#0d9488"/></svg>
+            </span>
+            <span class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <span class="mode-tag bg-teal-700">MÀN 6 · GÕ NHANH</span>
+              <span class="font-black text-sm sm:text-base text-slate-900 leading-snug">Chạy Đua Bàn Phím</span>
+              <span class="text-xs font-semibold text-slate-600 leading-snug">Gõ romaji thật nhanh, xếp hạng S đến C</span>
             </span>
             <span class="mode-check" aria-hidden="true">✓</span>
           </button>
@@ -297,6 +309,17 @@
 
         <!-- 4 Ô đáp án to rõ, dễ thao tác -->
         <div id="opts" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 w-full"></div>
+      </div>
+
+      <!-- MÀN 6: gõ romaji tốc độ (ẩn ở các màn khác) -->
+      <div id="typeBody" class="hidden flex flex-col items-center gap-2 w-full">
+        <div class="flex items-center justify-between gap-2 flex-wrap w-full">
+          <span id="typeStat" class="px-3 py-0.5 rounded-full bg-[#fef08a] border-2 border-[#1e293b] text-[#1e293b] text-xs sm:text-sm font-black">0 chữ/phút · chính xác 100%</span>
+          <p class="text-[11px] sm:text-xs font-bold text-slate-600 flex-1 min-w-[10rem] text-center">Gõ cách đọc của chữ (a, ka, shi...). Phím sai bị bỏ qua, gõ tiếp phím đúng.</p>
+        </div>
+        <label for="typeInput" class="sr-only">Gõ cách đọc của chữ đang hiện</label>
+        <input id="typeInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="4" placeholder="gõ romaji..." class="type-input">
+        <p id="typeAcc" class="text-xs sm:text-sm font-black text-rose-600 min-h-[1.25rem]" role="status" aria-live="polite"></p>
       </div>
 
       <!-- MÀN 5: bảng ghép cặp kéo thả (ẩn ở các màn khác) -->
@@ -471,6 +494,7 @@
 <script src="js/draw/stage.js"></script>
 <script src="js/draw/rain.js"></script>
 <script src="js/match.js"></script>
+<script src="js/typing.js"></script>
 <script src="js/main.js"></script>
 <script src="js/pwa.js"></script>
 </body>
