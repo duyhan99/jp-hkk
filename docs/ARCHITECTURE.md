@@ -53,6 +53,7 @@ jp-hkk/
 | 15 | `draw/stage.js` | Vẽ sân khấu từng màn và thanh điểm/tiến độ (HUD) |
 | 15b | `draw/rain.js` | Màn 4 Mưa kana: cập nhật, vẽ và chấm câu (mục 5b-3). Nạp sau `draw/stage.js` |
 | 15c | `match.js` | Màn 5 Ghép cặp kéo thả: bảng DOM, kéo thả, gợi ý, cảnh canvas (mục 5b-4). Nạp sau `draw/rain.js` |
+| 15d | `typing.js` | Màn 6 Gõ romaji tốc độ: ô nhập, đo thời gian/CPM/chính xác, hạng, kỷ lục (mục 5b-5). Nạp sau `match.js` |
 | 16 | `main.js` | Vòng lặp game (`requestAnimationFrame`, 60 hoặc 30 lần/giây), tự hạ chất lượng khi máy chậm, khởi tạo |
 | 17 | `pwa.js` | Đăng ký service worker, thông báo có bản mới, nút Cài app |
 
@@ -133,6 +134,14 @@ Trang chủ ──[Chơi]──► start(): tạo danh sách câu hỏi ev[] the
 - Mỗi vòng rút 6 chữ từ bộ bài `m1_r1` (ưu tiên chữ hay sai, không trùng cách đọc), nên tiến độ ghi như Màn 1: sai lần đầu hoặc được gợi ý thì **không** tính là nhớ. Gợi ý tối đa 2 lần mỗi vòng.
 - Không có tim và không thua: HUD hiện số lần sai (`✗`), cuối ván xếp loại `matchGrade()`: 満点 (không sai) / 合格 / がんばった.
 - Cảnh canvas: nhân vật và rổ cà chua, mỗi cặp đúng thêm một quả. CSS ở `css/style.css` (`.match-tile`, `.match-slot`). Test: `tests/match.test.js`.
+
+### 5b-5. Màn 6: Gõ romaji tốc độ (`typing.js`)
+
+- `stageMode = 6`, nhánh `=== 6` đứng đầu ở `update`, `draw`, `start`; `choose()` bỏ qua Màn 5 và 6. Không có tim và không thua (HUD hiện số lần gõ sai, dùng chung chỗ với Màn 5).
+- Nhập liệu qua một `<input id="typeInput">` thật (để hiện bàn phím ảo trên điện thoại), xử lý ở sự kiện `input`: lọc chỉ a–z, so với tập cách gõ chấp nhận (`typeAccepted()`: Hepburn + Kunrei `si/ti/tu/hu/zi`). Phím không dẫn tới đáp án nào bị **từ chối** (khôi phục ô nhập, tính 1 lỗi), gõ đủ một cách gõ hợp lệ là qua chữ kế tiếp ngay (không có độ trễ).
+- Đồng hồ là **thời gian game** (`TYPE.clock`, chạy từ phím đầu tiên), nên tua nhanh bằng `__SPEED` khi test. CPM = số chữ / thời gian × 60; độ chính xác = phím đúng / (đúng + sai). Hạng `typeRank()`: S ≥ 45 CPM và ≥ 95%, A ≥ 30 và ≥ 90%, B ≥ 18 và ≥ 80%, còn lại C.
+- Kỷ lục lưu theo bảng chữ ở `localStorage` key `hira-typing-v1` (`{hira|kata|mix: {cpm, acc, time}}`), chỉ ghi đè khi CPM cao hơn.
+- Chữ lấy từ bộ bài `m1_r1` (ưu tiên chữ hay sai). Chữ gõ sai phím nào thì tính là sai trong tiến độ, gõ đúng liền mạch tính là đúng. Nếu ô nhập mất focus, phím chữ cái đầu tiên đưa focus về ô nhập. Test: `tests/typing.test.js`.
 
 ### 5c. Chất lượng đồ họa tự động (`core.js`, `main.js`)
 

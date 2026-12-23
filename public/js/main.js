@@ -35,7 +35,9 @@ function update(dt) {
 
   if (!running) return;
 
-  if (CFG.stageMode === 5) {
+  if (CFG.stageMode === 6) {
+    updateType(dt);
+  } else if (CFG.stageMode === 5) {
     updateMatch(dt);
   } else if (CFG.stageMode === 4) {
     updateRain(dt);
@@ -110,7 +112,9 @@ function draw() {
   c.scale(dpr, dpr);
   c.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-  if (CFG.stageMode === 5) {
+  if (CFG.stageMode === 6) {
+    drawTypeScene(c);
+  } else if (CFG.stageMode === 5) {
     drawMatchScene(c);
   } else if (CFG.stageMode === 4) {
     drawRainScene(c);

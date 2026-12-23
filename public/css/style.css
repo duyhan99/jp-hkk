@@ -789,3 +789,12 @@ body.is-playing .quick-chars { display: none; }
   .match-tile, .match-slot { transition: none; }
   .match-tile.shake, .match-slot.bad { animation: none; }
 }
+
+/* Màn 6: gõ romaji tốc độ */
+.type-input {
+  width: min(100%, 22rem); text-align: center; font-size: 1.8rem; font-weight: 900; letter-spacing: .06em;
+  padding: .35rem .75rem; border: 3px solid #1e293b; border-radius: 16px; background: #fff; color: #1e293b;
+  box-shadow: 0 4px 0 rgba(30, 41, 59, .25); text-transform: lowercase;
+}
+.type-input:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 4px #99f6e4, 0 4px 0 rgba(30, 41, 59, .25); }
+.type-input::placeholder { color: #94a3b8; font-weight: 700; letter-spacing: 0; }

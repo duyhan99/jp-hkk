@@ -60,7 +60,7 @@ test('Màn 5: chạm chữ rồi chạm cách đọc (điện thoại), gợi ý
     }
     const r = await p.evaluate(() => ({ mode, total: MATCH.total, miss: MATCH.miss, lives, badge: $('endBadge').textContent, desc: $('endDesc').textContent, next: $('btnSwitchStage').textContent, over: document.documentElement.scrollWidth > innerWidth, boardHidden: $('matchBody').classList.contains('hidden') }));
     assert.equal(r.mode, 'win'); assert.equal(r.total, 24); assert.equal(r.miss, 0);
-    assert.match(r.badge, /満点/); assert.match(r.desc, /24 cặp/); assert.match(r.next, /Về Màn 1/);
+    assert.match(r.badge, /満点/); assert.match(r.desc, /24 cặp/); assert.match(r.next, /Sang Màn 6/);
     assert.equal(r.over, false); assert.equal(r.boardHidden, true);
     assert.deepEqual(g.errors, []);
   } finally { await g.close(); }
