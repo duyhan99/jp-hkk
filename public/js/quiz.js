@@ -123,7 +123,7 @@ function mkKanji(kind) {
     const others = act.filter(x => x.k !== kj.k);
     const wrong = pickDistinct([sim, same, others], 3, kanjiLabel, [kanjiLabel(kj)]).map(kanjiLabel);
     const word = kj.w[0];
-    return { pr: '', big: kj.k, opts: sh([kanjiLabel(kj), ...wrong]), ans: kanjiLabel(kj), say: word[1] };
+    return { pr: '', big: kj.k, opts: sh([kanjiLabel(kj), ...wrong]), ans: kanjiLabel(kj), say: word[1], read: { kind: 'char', on: kj.on, kun: kj.kun } };
   }
   if (kind === 'k_read') {
     const w = drawFromDeck('k2', kanjiWordPool);
@@ -131,7 +131,7 @@ function mkKanji(kind) {
     const near = pool.filter(x => Math.abs(x.kana.length - w.kana.length) <= 1);
     // Từ dài có ít từ cùng độ dài: dự phòng bằng mọi từ trong cấp đang bật, cuối cùng là mọi cấp
     const wrong = pickDistinct([w.wrong, near.filter(x => x.g === w.g).map(x => x.kana), near.map(x => x.kana), pool.map(x => x.kana), KANJI_WORDS.map(x => x.kana)], 3, x => x, [w.kana]);
-    return { pr: '', big: w.jp, opts: sh([w.kana, ...wrong]), ans: w.kana, say: w.kana };
+    return { pr: '', big: w.jp, opts: sh([w.kana, ...wrong]), ans: w.kana, say: w.kana, read: { kind: 'word', jp: w.jp, kana: w.kana, mean: w.mean, reveal: true } };
   }
   // k_listen: nghe cách đọc, chọn từ viết bằng Kanji
   const w = drawFromDeck('k3', kanjiWordPool);
@@ -142,7 +142,7 @@ function mkKanji(kind) {
   const same = all.filter(x => x.jp !== w.jp && x.g === w.g);
   const okKana = x => x.kana !== w.kana;
   const wrong = pickDistinct([share.filter(okKana), same.filter(okKana), all.filter(okKana)], 3, x => x.jp, [w.jp]).map(x => x.jp);
-  return { pr: '', big: '🔊', opts: sh([w.jp, ...wrong]), ans: w.jp, say: w.kana };
+  return { pr: '', big: '🔊', opts: sh([w.jp, ...wrong]), ans: w.jp, say: w.kana, read: { kind: 'word', jp: w.jp, kana: w.kana, mean: w.mean, reveal: true } };
 }
 
 // Gắn đơn vị học + bộ bài vào câu hỏi (để ghi nhận tiến độ và cho câu sai quay lại sớm)
@@ -338,6 +338,7 @@ function showWalkPlaceholderQuiz() {
   $('pr').classList.add('hidden');
   $('wordMeaning').classList.add('hidden');
   $('big').textContent = '・・・';
+  readingHide();
   $('sp').classList.add('hidden');
   const box = $('opts');
   box.innerHTML = '';
@@ -524,6 +525,7 @@ function ask() {
   $('big').onclick = () => {
     if (cur && cur.say) say(cur.say);
   };
+  readingShowForQuestion(cur);
 
   const pair = QUESTION_VEG_PAIRS[i % QUESTION_VEG_PAIRS.length];
   $('vegLeft').textContent = pair[0];
@@ -594,6 +596,7 @@ function choose(op, btn) {
     playMarioSfx('coin');
     playMarioSfx('kick');
     if (cur.say) say(cur.say);
+    readingReveal(cur);
 
     const pts = CFG.stageMode === 3 ? 200 : CFG.stageMode === 2 ? 150 : 100;
     score += pts;

@@ -789,3 +789,15 @@ body.is-playing .quick-chars { display: none; }
   .match-tile, .match-slot { transition: none; }
   .match-tile.shake, .match-slot.bad { animation: none; }
 }
+
+/* Phiên âm dưới chữ Kanji (Màn 3) */
+#bigRead { min-height: 1.5rem; }
+.read-chip {
+  display: inline-flex; align-items: baseline; gap: .3rem; padding: .1rem .6rem; border-radius: 999px;
+  background: #fef9c3; border: 2px solid #1e293b; color: #1e293b; font-size: .8rem; font-weight: 800; line-height: 1.4;
+}
+.read-chip b { font-size: .7rem; color: #be123c; font-weight: 900; }
+.read-chip i { font-style: normal; color: #0f766e; font-weight: 800; }
+.read-chip em { font-style: normal; color: #475569; font-weight: 700; }
+.read-word { background: #dcfce7; }
+@media (min-width: 640px) { .read-chip { font-size: .9rem; } }

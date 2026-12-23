@@ -296,6 +296,9 @@
         </div>
 
         <!-- 4 Ô đáp án to rõ, dễ thao tác -->
+        <!-- Phiên âm dưới chữ Kanji (Màn 3), xem reading.js -->
+        <div id="bigRead" class="hidden flex flex-wrap items-center justify-center gap-1.5 w-full" aria-live="polite"></div>
+
         <div id="opts" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 w-full"></div>
       </div>
 
@@ -419,6 +422,10 @@
         <div id="cfgPanel3" role="tabpanel" aria-labelledby="tabCfg3" class="hidden flex flex-col gap-5">
           <section class="flex flex-col gap-2.5">
             <h3 class="cfg-h">Cấp Kanji</h3>
+            <label class="cfg-check">
+              <input type="checkbox" id="chk_kreading" checked>
+              <span class="min-w-0"><span class="cfg-check-title">Phiên âm dưới chữ Kanji</span><span class="cfg-check-sub">Hiện cách đọc hiragana và romaji. Câu hỏi "cách đọc" và "nghe" chỉ hiện sau khi bạn trả lời đúng để không lộ đáp án.</span></span>
+            </label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label class="cfg-check">
                 <input type="checkbox" id="chk_lv5" checked>
@@ -466,6 +473,7 @@
 <script src="js/draw/characters.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/progress.js"></script>
+<script src="js/reading.js"></script>
 <script src="js/quiz.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/draw/stage.js"></script>
