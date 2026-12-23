@@ -755,3 +755,37 @@ body.is-playing .quick-chars { display: none; }
 
 /* Đáp án: không cắt giữa từ, xuống dòng cân đối nếu thật sự không đủ chỗ */
 #opts .jp-text { overflow-wrap: anywhere; text-wrap: balance; }
+
+/* Màn 5: ghép cặp kéo thả */
+.match-tile, .match-slot {
+  min-height: 52px; border-radius: 16px; font-weight: 900; color: #1e293b;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
+  transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease, border-color .12s ease, opacity .2s ease;
+}
+.match-tile {
+  background: #fff; border: 3px solid #1e293b; font-size: 1.7rem; box-shadow: 0 4px 0 rgba(30, 41, 59, .25);
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; position: relative;
+}
+.match-tile:active { cursor: grabbing; }
+.match-tile.sel { transform: translateY(-3px); border-color: #0284c7; box-shadow: 0 0 0 3px #7dd3fc, 0 6px 0 rgba(30, 41, 59, .25); }
+.match-tile.drag-src { opacity: .3; }
+.match-tile.gone { opacity: 0; pointer-events: none; transform: scale(.6); }
+.match-tile.peek::after {
+  content: attr(data-rom); position: absolute; right: 6px; bottom: 3px; font-size: .62rem; font-weight: 900; color: #be123c;
+}
+.match-tile.shake, .match-slot.bad { animation: matchShake .35s; }
+.match-tile.hint, .match-slot.hint { box-shadow: 0 0 0 4px #fde047; border-color: #ca8a04; }
+.match-ghost { position: fixed; z-index: 9999; pointer-events: none; margin: 0; opacity: .92; transform: scale(1.08) rotate(-3deg); box-shadow: 0 10px 20px rgba(30, 41, 59, .35); }
+.match-slot {
+  background: #f8fafc; border: 3px dashed #94a3b8; font-size: 1.05rem; cursor: pointer; gap: 2px;
+}
+.match-slot .match-rom { letter-spacing: .02em; }
+.match-slot .match-got { font-size: 1.15rem; min-height: 1.2em; color: #15803d; }
+.match-slot.over { border-color: #0284c7; background: #e0f2fe; transform: scale(1.04); }
+.match-slot.ok { border-style: solid; border-color: #16a34a; background: #dcfce7; cursor: default; }
+.match-slot.bad { border-color: #e11d48; background: #ffe4e6; }
+@keyframes matchShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 80% { transform: translateX(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .match-tile, .match-slot { transition: none; }
+  .match-tile.shake, .match-slot.bad { animation: none; }
+}

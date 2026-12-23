@@ -1100,11 +1100,13 @@ function drawHUD(ctx) {
   // Tim / xu / sao vẽ riêng từng phần để tạo phản ứng nhẹ khi mất tim hoặc nhận xu
   ctx.font = '900 13.5px ' + FF;
   ctx.textBaseline = 'alphabetic';
-  const total = CFG.lives || 3;
+  const matchHud = CFG.stageMode === 5; // Màn 5 không có tim: hiện số lần sai
+  const total = matchHud ? 1 : CFG.lives || 3;
   const hw = ctx.measureText('❤️').width + 1;
   const hk = heartPulse > 0 && !REDUCE_MOTION ? heartPulse / 0.7 : 0; // 1 → 0
   const shakeH = hk ? Math.sin(hk * 28) * 3 * hk : 0;
   for (let h = 0; h < total; h++) {
+    if (matchHud) { ctx.fillStyle = '#9f1239'; ctx.textAlign = 'left'; ctx.fillText(`✗ ${MATCH.miss}`, 22, 32); break; }
     const lost = h >= lives;
     const justLost = lost && h === lives && hk > 0;
     ctx.save();
@@ -1124,7 +1126,7 @@ function drawHUD(ctx) {
     ctx.restore();
   }
   ctx.textAlign = 'left';
-  const cx0 = 22 + total * hw + 12;
+  const cx0 = matchHud ? 22 + ctx.measureText(`✗ ${MATCH.miss}`).width + 16 : 22 + total * hw + 12;
   const cp = coinPulse > 0 && !REDUCE_MOTION ? Math.sin((1 - coinPulse / 0.55) * Math.PI) : 0;
   const coinTxt = `🪙 ${coins}`;
   const cwid = ctx.measureText(coinTxt).width;
@@ -1158,7 +1160,9 @@ function drawHUD(ctx) {
   const curEv = ev[Math.min(i, Math.max(0, ev.length - 1))];
   const stgIdx = curEv ? curEv.s - 1 : 0;
   const stageTitle = curStageArr[stgIdx] || curStageArr[0];
-  const stgLabel = CFG.stageMode === 4
+  const stgLabel = CFG.stageMode === 5
+    ? (mode === 'win' ? '🈴 完結!! Rổ cà chua đã đầy!' : `🍅 Ghép cặp • Vòng ${Math.min(MATCH.round + 1, matchRounds())}/${matchRounds()}`)
+    : CFG.stageMode === 4
     ? (mode === 'win' ? '☔ 完結!! Hứng xong cơn mưa chữ!' : `☔ Mưa kana • Chữ ${Math.min(i + 1, ev.length)}/${ev.length}`)
     : isBoss()
     ? (mode === 'win' ? '👹 モジバケを倒した!' : `👹 モジバケ • Đòn ${Math.min(i + 1, ev.length)}/${ev.length}`)

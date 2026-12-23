@@ -363,7 +363,12 @@ function start() {
   let k = 0;
   m2Decks = { w1: [], w2: [], w3: [] };
 
-  if (CFG.stageMode === 4) {
+  if (CFG.stageMode === 5) {
+    // Ghép cặp: mỗi phần tử ev là một vòng; bảng ghép dựng ở match.js
+    for (let j = 0; j < matchRounds(); j++) ev.push({ x: 0, s: 1, kind: 'match', done: false });
+    m2Decks = { w1: [], w2: [], w3: [] };
+    matchStartGame();
+  } else if (CFG.stageMode === 4) {
     // Mưa kana: mỗi chữ là một câu 'r1' (đọc 1 chữ); engine riêng ở draw/rain.js
     for (let j = 0; j < (+CFG.rainN || 30); j++) ev.push({ x: 0, s: 1, kind: 'r1', done: false });
     m2Decks = { w1: [], w2: [], w3: [] };
@@ -435,12 +440,14 @@ function start() {
   floatingTexts = [];
 
   document.body.classList.add('is-playing');
+  $('matchBody').classList.add('hidden');
   renderCharacterPreviews();
   $('ov').classList.add('hidden');
   $('st').classList.add('hidden');
   $('stageWrap').classList.remove('hidden');
   $('homeBtn').classList.remove('hidden');
   showWalkPlaceholderQuiz();
+  if (CFG.stageMode === 5) matchPrepareUI();
   syncStageSizeAndHiDPI();
   running = true;
 
@@ -464,7 +471,7 @@ $('homeBtn').onclick = () => {
 
 $('btnReplaySame').onclick = () => start();
 $('btnSwitchStage').onclick = () => {
-  selectStageMode(CFG.stageMode % 4 + 1);
+  selectStageMode(CFG.stageMode % 5 + 1);
   start();
 };
 $('btnBackMenu').onclick = () => $('homeBtn').onclick();
@@ -576,7 +583,7 @@ function spawnSparkles(x, y, col = '#fde047', count = 16) {
 }
 
 function choose(op, btn) {
-  if (mode !== 'quiz') return;
+  if (mode !== 'quiz' || CFG.stageMode === 5) return; // Màn 5 không dùng nút đáp án
   if (CFG.stageMode === 4) return rainChoose(op, btn);
   const info = CHAR_INFO[CFG.char] || CHAR_INFO.chiikawa;
 
@@ -689,11 +696,13 @@ function end(win) {
     fireConfetti();
     coins += 10;
     score += 1000;
-    $('endBadge').textContent = CFG.stageMode === 4 ? '☔ HỨNG XONG CƠN MƯA CHỮ!' : REVIEW && REVIEW.boss ? '👹 ĐÃ ĐÁNH BẠI モジバケ!' : '🌺 SHISA LÁI XE ĐẾN THU MUA CÀ CHUA & CỦ CẢI!';
+    $('endBadge').textContent = CFG.stageMode === 5 ? `🈴 ${matchGrade()}!` : CFG.stageMode === 4 ? '☔ HỨNG XONG CƠN MƯA CHỮ!' : REVIEW && REVIEW.boss ? '👹 ĐÃ ĐÁNH BẠI モジバケ!' : '🌺 SHISA LÁI XE ĐẾN THU MUA CÀ CHUA & CỦ CẢI!';
     $('endBadge').className = 'px-3 py-0.5 rounded-full bg-yellow-400 border-2 border-[#2b1810] text-[#2b1810] font-black text-xs sm:text-sm shadow';
     $('endTitle').textContent = `🎉 Hoàn thành xuất sắc cùng ${charName}! (Điểm: ${score} • 🪙 ${coins})`;
     $('endDesc').textContent = REVIEW && REVIEW.boss
       ? bossEndText(true)
+      : CFG.stageMode === 5
+      ? `Bạn đã ghép đúng ${MATCH.total} cặp trong ${matchRounds()} vòng, sai ${MATCH.miss} lần. Xếp loại: ${matchGrade()}${MATCH.miss === 0 ? ' 🎌 Hoàn hảo!' : ''}. Chữ nào sai sẽ được ghi vào bảng tiến độ để ôn lại.`
       : CFG.stageMode === 4
       ? `Bạn đã hứng ${RAIN.caught}/${ev.length} giọt chữ, combo cao nhất x${RAIN.best} (Điểm: ${score}). Chữ nào hay sai sẽ được ghi vào bảng tiến độ để ôn lại.`
       : CFG.stageMode === 3
@@ -714,7 +723,8 @@ function end(win) {
     1: 'Sang Màn 2 · Biến âm',
     2: 'Sang Màn 3 · Kanji N5',
     3: 'Sang Màn 4 · Mưa kana',
-    4: 'Về Màn 1 · Chữ cái'
+    4: 'Sang Màn 5 · Ghép cặp',
+    5: 'Về Màn 1 · Chữ cái'
   }[CFG.stageMode] + icon('arrow-right');
 
   syncStageSizeAndHiDPI();

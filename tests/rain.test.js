@@ -27,7 +27,7 @@ test('Mưa kana: chơi thắng bằng cách luôn chọn đúng, combo và tổn
     assert.equal(r.lives, 3);
     assert.match(r.badge, /HỨNG XONG/);
     assert.match(r.desc, /30\/30/);
-    assert.match(r.next, /Về Màn 1/);
+    assert.match(r.next, /Sang Màn 5/);
     assert.deepEqual(g.errors, []);
   } finally { await g.close(); }
 });
