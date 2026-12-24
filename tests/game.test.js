@@ -101,15 +101,37 @@ test('?quality=0 ép mức thấp: không tự đổi, vẽ 30fps, chơi đượ
   } finally { await g.close(); }
 });
 
-test('máy chậm (CPU giả lập chậm 8x) thì tự hạ chất lượng và nhớ lại', { timeout: 60000 }, async () => {
+// Bộ theo dõi khung hình (qualityWatch): kiểm tra bằng khoảng thời gian khung GIẢ để kết quả không phụ thuộc tốc độ CPU
+// của máy chạy test (bản cũ giả lập CPU chậm 8x rồi chờ, nên lúc đạt lúc không tuỳ máy).
+test('máy chậm (khung hình trung bình trên 24ms) thì tự hạ chất lượng và nhớ lại sau khi tải lại', { timeout: 60000 }, async () => {
   const g = await openGame({ width: 1000, height: 760 });
   try {
     const p = g.page;
-    const cdp = await p.context().newCDPSession(p);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 8 });
-    await p.evaluate(() => { selectStageMode(1); start(); });
-    await p.waitForFunction(() => QUALITY.level < 2, null, { timeout: 40000, polling: 500 });
-    assert.equal(await p.evaluate(() => localStorage.getItem('hira-quality')), String(await p.evaluate(() => QUALITY.level)));
+    // Dừng vòng lặp thật để chỉ có các khung giả đi vào bộ theo dõi
+    const feed = (gaps) => p.evaluate(gs => { window.requestAnimationFrame = () => 0; mode = 'walk'; qWin.n = 0; qWin.sum = 0; gs.forEach(gp => qualityWatch(gp)); return { level: QUALITY.level, saved: localStorage.getItem('hira-quality'), n: qWin.n }; }, gaps);
+    const rep = (v, n) => Array(n).fill(v);
+
+    assert.equal(await p.evaluate(() => QUALITY.level), 2, 'mặc định mức cao');
+    // 60 khung ~16ms: máy khoẻ, giữ nguyên
+    let r = await feed(rep(16, 60));
+    assert.equal(r.level, 2); assert.equal(r.saved, null);
+    // khung dừng quá 250ms (đổi tab, giật 1 lần): xoá cửa sổ đo, không hạ nhầm
+    r = await feed([...rep(16, 30), 400, ...rep(16, 25)]);
+    assert.equal(r.level, 2); assert.ok(r.n < 60);
+    // 60 khung 40ms (25fps): hạ 1 mức và lưu lại
+    r = await feed(rep(40, 60));
+    assert.equal(r.level, 1); assert.equal(r.saved, '1');
+    // vẫn chậm thì hạ tiếp tới mức thấp nhất rồi dừng
+    r = await feed(rep(40, 60));
+    assert.equal(r.level, 0); assert.equal(r.saved, '0');
+    r = await feed(rep(40, 60));
+    assert.equal(r.level, 0);
+
+    // Tải lại: mức đã lưu được nhớ
+    await p.reload();
+    await p.waitForFunction(() => typeof start === 'function');
+    assert.equal(await p.evaluate(() => QUALITY.level), 0);
+    assert.equal(await p.evaluate(() => QUALITY.fps), 30);
     assert.deepEqual(g.errors, []);
   } finally { await g.close(); }
 });
