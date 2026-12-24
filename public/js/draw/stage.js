@@ -1070,6 +1070,8 @@ function hudLabel() {
     ? (mode === 'win' ? '☔ 完結!! Hứng xong cơn mưa chữ!' : `☔ Mưa kana • Chữ ${Math.min(i + 1, ev.length)}/${ev.length}`)
     : isBoss()
     ? (mode === 'win' ? '👹 モジバケを倒した!' : `👹 モジバケ • Đòn ${Math.min(i + 1, ev.length)}/${ev.length}`)
+    : REVIEW && REVIEW.type === 'daily'
+    ? (mode === 'win' ? '📅 Ôn xong!' : `📅 Ôn hôm nay • Câu ${Math.min(i + 1, ev.length)}/${ev.length}`)
     : mode === 'win'
     ? '🌺 完結!! Shisa đang thu mua cà chua & củ cải!'
     : CFG.stageMode === 1

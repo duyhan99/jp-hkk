@@ -87,7 +87,7 @@ function typeCorrect() {
   if (!c.wrong) { progRecord(c.unit, true); TYPE.firstTry++; } else { progRecord(c.unit, false); missAdd({ jp: c.jp, sub: c.rom, say: c.jp }); }
   TYPE.glyphs++; TYPE.pop = 0.18;
   playMarioSfx('coin');
-  score += c.wrong ? 50 : 100; coins += 1; coinPulse = 0.4;
+  score += c.wrong ? 50 : 100; earnCoins(1); coinPulse = 0.4;
   spawnSparkles(440, 120, '#fde047', 8);
   i = TYPE.glyphs;
   if (TYPE.glyphs >= typeN()) { typeFinish(); return; }

@@ -19,7 +19,7 @@ function progSave() { try { localStorage.setItem(PROG_KEY, JSON.stringify(PROG))
 
 // ---- Sao lưu: xuất / nhập tiến độ ra file JSON ----
 function progExport() {
-  const data = JSON.stringify({ app: 'jp-hkk', v: 1, saved: new Date().toISOString(), u: PROG.u });
+  const data = JSON.stringify({ app: 'jp-hkk', v: 1, saved: new Date().toISOString(), u: PROG.u, d: DAILY });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
   a.download = 'kana-tien-do-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -35,7 +35,7 @@ function progParse(text) {
     if (typeof k !== 'string' || k.length > 40 || !e || typeof e !== 'object') continue;
     out[k] = { c: num(e.c, 1e6), w: num(e.w, 1e6), b: num(e.b, 4), t: num(e.t, 1e14) };
   }
-  return { u: out };
+  return d.d ? { u: out, d: cleanDaily(d.d) } : { u: out };
 }
 // Gộp: với mỗi đơn vị giữ bản ghi gần đây hơn; trả về số đơn vị được thêm/cập nhật
 function progMerge(inc) {
@@ -45,6 +45,7 @@ function progMerge(inc) {
     if (!cur || e.t > cur.t) { PROG.u[k] = e; n++; }
   }
   progSave();
+  if (inc.d) dailyMerge(inc.d);
   return n;
 }
 
@@ -144,7 +145,7 @@ function progWeak() {
 }
 
 /* ---- Chế độ ôn tập: dùng lại Màn 1 (chữ cái) hoặc Màn 3 (Kanji) với bộ chữ giới hạn ---- */
-let REVIEW = null; // { type: 'kana'|'kanji', kana: [entries H], script, kanji: Set }
+let REVIEW = null; // { type: 'kana'|'kanji'|'daily' (xem daily.js), kana: [entries H], script, kanji: Set }
 function startReview(type, boss) {
   const weak = progWeak();
   if (type === 'kana') {
@@ -177,6 +178,7 @@ function startReview(type, boss) {
 
 /* ---- Giao diện bảng tiến độ ở màn hình chính ---- */
 function renderProgress() {
+  renderDaily();
   const box = document.getElementById('progPanel');
   if (!box) return;
   const s = progSummary(), w = progWeak();
@@ -249,6 +251,6 @@ function renderProgress() {
     r.readAsText(f);
   };
   document.getElementById('progReset').onclick = () => {
-    if (confirm('Xóa toàn bộ tiến độ học đã lưu trên trình duyệt này?')) { PROG = { u: {} }; progSave(); renderProgress(); }
+    if (confirm('Xóa toàn bộ tiến độ học đã lưu trên trình duyệt này? Xu, phụ kiện và chuỗi ngày học vẫn được giữ.')) { PROG = { u: {} }; progSave(); renderProgress(); }
   };
 }

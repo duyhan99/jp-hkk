@@ -162,13 +162,7 @@ $('learn').addEventListener('click', e => {
 });
 $('learn').addEventListener('keydown', e => {
   if (e.key === 'Escape') return closeLearn();
-  if (e.key === 'Tab') { // giữ focus trong hộp thoại
-    const f = [...$('learn').querySelectorAll('button')].filter(b => b.offsetParent && b.tabIndex >= 0);
-    const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    return;
-  }
+  trapTab($('learn'), e);
   const tabs = ['hira', 'kata', 'kanji'];
   if (e.target.dataset.learnTab && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
     LEARN.tab = tabs[(tabs.indexOf(LEARN.tab) + (e.key === 'ArrowRight' ? 1 : 2)) % 3];

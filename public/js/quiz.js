@@ -26,7 +26,9 @@ function distract(ch) {
 }
 
 let lastDraw = null; // { deckKey, item } của lần rút bài gần nhất (để gắn đơn vị học vào câu hỏi)
+let forced = null;   // ôn hằng ngày: ép câu hỏi dùng đúng mục này thay vì rút bài ({ item, script })
 function drawFromDeck(deckKey, buildPoolFn) {
+  if (forced) { lastDraw = { deckKey, item: forced.item }; return forced.item; }
   if (!m2Decks[deckKey] || m2Decks[deckKey].length === 0) {
     // xáo bài có trọng số: chữ hay sai / lâu chưa gặp có xu hướng được rút trước
     m2Decks[deckKey] = weightedShuffle(buildPoolFn(), it => progDeckWeight(deckKey, it));
@@ -91,7 +93,7 @@ const kanjiWordPool = () => {
   return KANJI_WORDS.filter(w => ks.has(w.k));
 };
 // Từ làm đáp án nhiễu: theo cấp đang bật (ván ôn tập thì lấy mọi cấp vì chữ yếu có thể thuộc cấp nào cũng được)
-const kanjiWordsAll = () => (REVIEW && REVIEW.kanji ? KANJI_WORDS : kanjiWordsActive());
+const kanjiWordsAll = () => (REVIEW ? KANJI_WORDS : kanjiWordsActive());
 const similarOf = ch => {
   const out = new Set();
   KANJI_SIMILAR.forEach(grp => { if (grp.includes(ch)) grp.forEach(x => x !== ch && out.add(x)); });
@@ -117,7 +119,7 @@ function pickDistinct(lists, n, keyFn, exclude) {
 function mkKanji(kind) {
   if (kind === 'k_mean') {
     const kj = drawFromDeck('k1', kanjiPool);
-    const act = REVIEW && REVIEW.kanji ? KANJI_ALL : kanjiActive();
+    const act = REVIEW ? KANJI_ALL : kanjiActive();
     const sim = act.filter(x => similarOf(kj.k).includes(x.k));
     const same = act.filter(x => x.g === kj.g && x.k !== kj.k);
     const others = act.filter(x => x.k !== kj.k);
@@ -159,7 +161,7 @@ function mk(kind) {
 
 function mkRaw(kind) {
   if (kind.startsWith('k_')) return mkKanji(kind);
-  const S = pickScript();
+  const S = (forced && forced.script) || pickScript();
 
   if (kind === 'm2_read_syllable') {
     const item = drawFromDeck('w1', () => {
@@ -381,7 +383,9 @@ function start() {
     rainStartGame();
   } else if (CFG.stageMode >= 2) {
     const thiefTypes = ['goomba_thief', 'mole_thief', 'crow_thief'];
-    if (REVIEW && REVIEW.boss) {
+    if (REVIEW && REVIEW.type === 'daily') {
+      REVIEW.queue.forEach((unit, j) => ev.push({ x: 520, s: 1, kind: 'daily', unit, thiefType: thiefTypes[j % thiefTypes.length], done: false }));
+    } else if (REVIEW && REVIEW.boss) {
       // Boss ôn chữ hay sai: mỗi câu đúng là một đòn đánh; số câu theo số chữ cần ôn (8–14)
       const nWeak = REVIEW.type === 'kana' ? REVIEW.kana.length : REVIEW.kanji.size;
       const n = Math.min(14, Math.max(8, nWeak * 2));
@@ -474,11 +478,11 @@ $('homeBtn').onclick = () => {
   $('ov').classList.remove('hidden');
   $('homeBtn').classList.add('hidden');
   renderCharacterPreviews();
-  selectStageMode(CFG.stageMode || 1, true); // thoát ôn tập/Boss, trả tiêu đề về như thường (cũng đặt REVIEW = null)
+  selectStageMode((REVIEW && REVIEW.back) || CFG.stageMode || 1, true); // thoát ôn tập/Boss, trả tiêu đề về như thường (cũng đặt REVIEW = null)
   renderProgress();
 };
 
-$('btnReplaySame').onclick = () => start();
+$('btnReplaySame').onclick = () => { if (!(REVIEW && REVIEW.type === 'daily')) start(); else if (!startDaily()) $('homeBtn').onclick(); };
 $('btnSwitchStage').onclick = () => {
   selectStageMode(CFG.stageMode % 6 + 1);
   start();
@@ -517,7 +521,9 @@ if ($('fsBtn')) {
    ============================================================================================ */
 function ask() {
   const e = ev[i];
-  cur = mk(e.kind);
+  forced = e.unit ? questionOfUnit(e.unit) : null;
+  cur = mk(forced ? forced.kind : e.kind);
+  forced = null;
 
   $('p').classList.remove('hidden');
   $('quizBody').classList.remove('hidden');
@@ -611,7 +617,7 @@ function choose(op, btn) {
 
     const pts = CFG.stageMode === 3 ? 200 : CFG.stageMode === 2 ? 150 : 100;
     score += pts;
-    coins += 1;
+    earnCoins(1);
     coinPulse = 0.55;
     if (!REDUCE_MOTION) {
       const fx = CFG.stageMode >= 2 ? m2ThiefX : ev[i].x - 65 - cam;
@@ -644,6 +650,8 @@ function choose(op, btn) {
       // cho chữ vừa sai quay lại sớm (sau ~2 câu nữa)
       const dk = m2Decks[cur.deckKey];
       if (dk) dk.splice(Math.max(0, dk.length - 2), 0, cur.item);
+      // ôn hằng ngày: hỏi lại chữ vừa sai một lần ở cuối ván
+      if (ev[i].unit && !ev[i].again) ev.push({ ...ev[i], again: true });
     }
     btn.classList.add('bad');
     btn.disabled = true;
@@ -711,7 +719,7 @@ function end(win) {
   if (win) {
     playMarioSfx('win');
     fireConfetti();
-    coins += 10;
+    earnCoins(10, false);
     score += 1000;
     $('endBadge').textContent = CFG.stageMode === 6 ? `⌨️ HẠNG ${TYPE.result.rank}!` : CFG.stageMode === 5 ? `🈴 ${matchGrade()}!` : CFG.stageMode === 4 ? '☔ HỨNG XONG CƠN MƯA CHỮ!' : REVIEW && REVIEW.boss ? '👹 ĐÃ ĐÁNH BẠI モジバケ!' : '🌺 SHISA LÁI XE ĐẾN THU MUA CÀ CHUA & CỦ CẢI!';
     $('endBadge').className = 'px-3 py-0.5 rounded-full bg-yellow-400 border-2 border-[#2b1810] text-[#2b1810] font-black text-xs sm:text-sm shadow';
@@ -736,7 +744,13 @@ function end(win) {
     $('endDesc').textContent = REVIEW && REVIEW.boss ? bossEndText(false) : CFG.stageMode === 4 ? `Bạn đã hứng ${RAIN.caught}/${ev.length} giọt chữ, combo cao nhất x${RAIN.best} (Điểm: ${score}). Bấm "Chơi lại màn này" để thử lại.` : `Bạn đã hoàn thành ${i}/${ev.length} câu hỏi (Điểm: ${score}). Hãy bấm "Chơi lại màn này" để tiếp tục bảo vệ vườn rau và đón xe thu mua của Shisa nhé!`;
   }
 
-  $('btnSwitchStage').style.display = REVIEW && REVIEW.boss ? 'none' : ''; // ván Boss: không có 'sang màn kế'
+  const daily = !!REVIEW && REVIEW.type === 'daily';
+  if (daily) $('endDesc').textContent = dailyReviewEndText(win);
+  $('endDesc').textContent += dailyEndText();
+  renderDaily(); // xu thưởng thắng ván vừa cộng thêm
+  $('btnReplaySame').style.display = daily && !dailyDue().length ? 'none' : ''; // hết chữ đến hạn thì không còn gì để ôn tiếp
+  $('replayLabel').textContent = daily ? 'Ôn tiếp' : 'Chơi lại màn này';
+  $('btnSwitchStage').style.display = daily || (REVIEW && REVIEW.boss) ? 'none' : ''; // ván Boss, ôn hằng ngày: không có 'sang màn kế'
   if (win && REVIEW && REVIEW.boss) spawnSparkles(m2ThiefX, GY - 60, '#c4b5fd', 44);
   $('btnSwitchStage').innerHTML = {
     1: 'Sang Màn 2 · Biến âm',

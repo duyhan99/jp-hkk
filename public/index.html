@@ -104,6 +104,9 @@
         </span>
       </div>
 
+      <!-- HÔM NAY: chuỗi ngày, mục tiêu, lịch ôn, cửa hàng (daily.js) -->
+      <section id="dailyCard" class="daily-card" aria-label="Hôm nay"></section>
+
       <!-- HỌC TRƯỚC KHI CHƠI: mở bảng chữ (learn.js) -->
       <button type="button" id="learnBtn" class="learn-open">
         <span class="learn-open-jp jp-text" aria-hidden="true">あア漢</span>
@@ -371,7 +374,7 @@
         </div>
         <div class="end-actions flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mt-1">
           <button id="btnReplaySame" class="mario-btn bg-gradient-to-b from-[#22c55e] to-[#16a34a] text-white font-black text-xs sm:text-sm px-5 py-2.5 min-h-[48px] rounded-xl flex items-center gap-1.5">
-            <span data-icon="replay" class="icon"></span>Chơi lại màn này
+            <span data-icon="replay" class="icon"></span><span id="replayLabel">Chơi lại màn này</span>
           </button>
           <button id="btnSwitchStage" class="mario-btn bg-gradient-to-b from-[#fb7185] to-[#e11d48] text-white font-black text-xs sm:text-sm px-5 py-2.5 min-h-[48px] rounded-xl flex items-center gap-1.5">
             Chuyển sang Màn 2
@@ -385,6 +388,20 @@
   </div>
 
   <!-- BẢNG CÀI ĐẶT: bottom sheet trên điện thoại, hộp thoại giữa màn hình trên máy tính -->
+  <!-- CỬA HÀNG PHỤ KIỆN (daily.js) -->
+  <div id="shop" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+    <div class="cfg-sheet shop-sheet w-full sm:max-w-2xl flex flex-col bg-[#fffdf9] text-[#1e293b] rounded-t-3xl sm:rounded-3xl mario-frame overflow-hidden">
+      <header class="shop-header">
+        <h2 id="shopTitle" class="text-lg font-black">Cửa hàng phụ kiện</h2><b id="shopCoins" class="shop-coins"></b>
+        <button id="shopClose" type="button" class="hdr-btn bg-white" aria-label="Đóng cửa hàng"><span data-icon="x" class="icon"></span></button>
+      </header>
+      <div class="shop-body">
+        <div class="shop-look"><canvas id="shopPreview" width="280" height="260" aria-hidden="true"></canvas><p id="shopMsg" role="status" aria-live="polite"></p></div>
+        <div id="shopGrid" class="shop-grid"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- BẢNG CHỮ ĐỂ HỌC (learn.js) -->
   <div id="learn" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="learnTitle">
     <div class="cfg-sheet learn-sheet w-full sm:max-w-3xl flex flex-col bg-[#fffdf9] text-[#1e293b] rounded-t-3xl sm:rounded-3xl mario-frame overflow-hidden">
@@ -539,8 +556,10 @@
 <script src="js/draw/veggies.js"></script>
 <script src="js/draw/scenery.js"></script>
 <script src="js/draw/characters.js"></script>
+<script src="js/draw/hats.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/progress.js"></script>
+<script src="js/daily.js"></script>
 <script src="js/reading.js"></script>
 <script src="js/quiz.js"></script>
 <script src="js/settings.js"></script>

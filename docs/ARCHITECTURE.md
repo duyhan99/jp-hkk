@@ -56,6 +56,8 @@ jp-hkk/
 | 15d | `typing.js` | Màn 6 Gõ romaji tốc độ: ô nhập, đo thời gian/CPM/chính xác, hạng, kỷ lục (mục 5b-5). Nạp sau `match.js` |
 | 15e | `reading.js` | `kanaToRomaji()` và dòng phiên âm `#bigRead` dưới chữ Kanji ở Màn 3 (`CFG.kanjiReading`). Nạp sau `progress.js` |
 | 15f | `learn.js` | Bảng chữ `#learn` và danh sách chữ sai cuối ván `#missBox` (mục 5b-7). Nạp sau `typing.js` |
+| 15g | `daily.js` | Lịch ôn, chuỗi ngày, ví xu, cửa hàng (mục 5b-8). Nạp sau `progress.js` |
+| 15h | `draw/hats.js` | 8 phụ kiện đội đầu và `drawWornHat()`. Nạp sau `draw/characters.js` |
 | 16 | `main.js` | Vòng lặp game (`requestAnimationFrame`, 60 hoặc 30 lần/giây), tự hạ chất lượng khi máy chậm, khởi tạo |
 | 17 | `pwa.js` | Đăng ký service worker, thông báo có bản mới, nút Cài app |
 
@@ -161,6 +163,14 @@ Trang chủ ──[Chơi]──► start(): tạo danh sách câu hỏi ev[] the
 - **Chữ sai**: `MISS` xoá ở `start()`, hiện ở `end()`. Màn trắc nghiệm gọi `missFromQuestion(cur, op)`, Màn 5 và 6 gọi `missAdd()`. **Màn mới phải tự gọi một trong hai hàm này** khi người chơi sai.
 - Khác với danh sách "hay sai" ở trang chủ: danh sách này ghi cả cụm chữ và từ, chỉ trong ván vừa chơi. Nút *Ôn ngay* gọi `startReview()`.
 - Test: `tests/learn.test.js` (gồm kiểm tra mọi âm phát từ bảng đều có mp3).
+
+### 5b-8. Hằng ngày: lịch ôn, chuỗi ngày, xu (`daily.js`, `draw/hats.js`)
+
+- **Lưu** ở khóa `hira-daily-v1`: `{ coins, own, hat, days: { số ngày: số câu đúng } }`. Có trong file sao lưu (trường `d`; file cũ không có vẫn nhập được). Khi nhập, xu lấy số lớn hơn chứ không cộng. Nút Xóa tiến độ không đụng tới phần này.
+- **Lịch ôn không lưu riêng**: `dailyDue()` tính từ `PROG` (hộp `b`, lần gặp `t`) với khoảng cách `REVIEW_DAYS`. Ngày tính theo giờ địa phương (`dayNum`).
+- **Ván ôn** là `REVIEW = { type: 'daily', queue, back }`, mượn khung Màn 3. Mỗi `ev` mang `unit`; `questionOfUnit()` dựng câu hỏi, biến `forced` trong `quiz.js` ép `drawFromDeck()` trả đúng mục đó. Sai thì hỏi lại một lần ở cuối ván. `back` là màn đang chọn trước đó, được trả lại khi về trang chủ.
+- **Xu**: màn mới phải gọi `earnCoins(1)` cho mỗi câu đúng (thay cho `coins += 1`), nhờ vậy ví, mục tiêu ngày và chuỗi ngày đều cập nhật.
+- **Phụ kiện**: thêm một mục vào `HATS`. `HAT_FIT` giữ đỉnh đầu và nhịp nhún từng nhân vật, phải khớp biến `bob` trong `characters.js`; thay nhân vật mới thì sửa ở đây.
 
 ### 5c. Chất lượng đồ họa tự động (`core.js`, `main.js`)
 

@@ -541,6 +541,7 @@ function drawSelectedCharRaw(ctx, charKey, x, y, walk, jump, scale, showWeapon) 
   else if (charKey === 'usagi') drawUsagi(ctx, x, y, walk, jump, scale, showWeapon);
   else if (charKey === 'calcifer' || charKey === 'haru') drawCalcifer(ctx, x, y, walk, jump, scale, showWeapon);
   else drawChiikawa(ctx, x, y, walk, jump, scale, showWeapon);
+  drawWornHat(ctx, charKey, x, y, walk, scale);
 }
 
 // Vẽ nhân vật vào buffer rồi phủ ánh sáng/bóng mềm (source-atop chỉ tác động lên nét nhân vật), kèm hiệu ứng thở nhẹ.

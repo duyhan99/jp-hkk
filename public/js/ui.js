@@ -23,7 +23,7 @@ function renderCharacterPreviews() {
     pctx.save();
     pctx.scale(dpr, dpr);
     pctx.clearRect(0, 0, baseW, baseH);
-    drawSelectedChar(pctx, key, baseW / 2, baseH - 9, false, false, 1.02, false);
+    drawSelectedChar(pctx, key, baseW / 2, baseH - 9, false, false, hatWorn() ? 0.92 : 1.02, false);
     pctx.restore();
   });
 }
