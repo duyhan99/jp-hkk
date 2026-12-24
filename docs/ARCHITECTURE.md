@@ -55,6 +55,7 @@ jp-hkk/
 | 15c | `match.js` | Màn 5 Ghép cặp kéo thả: bảng DOM, kéo thả, gợi ý, cảnh canvas (mục 5b-4). Nạp sau `draw/rain.js` |
 | 15d | `typing.js` | Màn 6 Gõ romaji tốc độ: ô nhập, đo thời gian/CPM/chính xác, hạng, kỷ lục (mục 5b-5). Nạp sau `match.js` |
 | 15e | `reading.js` | `kanaToRomaji()` và dòng phiên âm `#bigRead` dưới chữ Kanji ở Màn 3 (`CFG.kanjiReading`). Nạp sau `progress.js` |
+| 15f | `learn.js` | Bảng chữ `#learn` và danh sách chữ sai cuối ván `#missBox` (mục 5b-7). Nạp sau `typing.js` |
 | 16 | `main.js` | Vòng lặp game (`requestAnimationFrame`, 60 hoặc 30 lần/giây), tự hạ chất lượng khi máy chậm, khởi tạo |
 | 17 | `pwa.js` | Đăng ký service worker, thông báo có bản mới, nút Cài app |
 
@@ -152,6 +153,14 @@ Trang chủ ──[Chơi]──► start(): tạo danh sách câu hỏi ev[] the
 - HUD canvas được thay bằng `#hud` HTML (`updateDomHud()`, chỉ chạm DOM khi nội dung đổi). Nhãn dùng chung `hudLabel()`.
 - Xoay ngang: lưới hai cột, cảnh trái, câu hỏi phải. Dọc: khung câu hỏi lấp phần còn lại của màn hình.
 - Chỉ `html` được cuộn. Đặt `overflow` khác `clip` lên `body` sẽ làm nút Chơi (`.cta-bar`, sticky) mất tác dụng ghim đáy. Test: `tests/mobile.test.js`.
+
+### 5b-7. Bảng chữ và chữ sai cuối ván (`learn.js`)
+
+- **Bảng chữ** dựng từ dữ liệu có sẵn (`H`, `DAKU_POOL`, `YOON_POOL`, `KANJI_ALL`), không có dữ liệu riêng ngoài `HIRA_CONFUSE` (cặp Hiragana dễ nhầm). Màu ô lấy từ `PROG` qua `learnState()`. Mở bảng không ghi tiến độ.
+- じ/ぢ và ず/づ dùng chung một đơn vị tiến độ vì cùng romaji (`ji`, `zu`), nên luôn cùng màu.
+- **Chữ sai**: `MISS` xoá ở `start()`, hiện ở `end()`. Màn trắc nghiệm gọi `missFromQuestion(cur, op)`, Màn 5 và 6 gọi `missAdd()`. **Màn mới phải tự gọi một trong hai hàm này** khi người chơi sai.
+- Khác với danh sách "hay sai" ở trang chủ: danh sách này ghi cả cụm chữ và từ, chỉ trong ván vừa chơi. Nút *Ôn ngay* gọi `startReview()`.
+- Test: `tests/learn.test.js` (gồm kiểm tra mọi âm phát từ bảng đều có mp3).
 
 ### 5c. Chất lượng đồ họa tự động (`core.js`, `main.js`)
 

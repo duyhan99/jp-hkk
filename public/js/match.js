@@ -100,7 +100,7 @@ function matchAttempt(tile, slotIt) {
       mode = 'anim'; MATCH.burst = 0.9;
     }
   } else {
-    if (!tile.wrong) { tile.wrong = true; progRecord(tile.unit, false); }
+    if (!tile.wrong) { tile.wrong = true; progRecord(tile.unit, false); missAdd({ jp: tile.jp, sub: tile.rom, say: tile.jp, picked: slotIt.rom }); }
     MATCH.miss++; hit = 0.4;
     playMarioSfx('bad');
     const t = tile.tileEl;

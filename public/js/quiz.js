@@ -445,6 +445,7 @@ function start() {
   sp = [];
   floatingTexts = [];
 
+  missReset();
   document.body.classList.add('is-playing');
   $('matchBody').classList.add('hidden');
   $('typeBody').classList.add('hidden');
@@ -635,8 +636,10 @@ function choose(op, btn) {
       anim = 0;
     }, 240);
   } else {
-    if (cur.unit && !cur._wrong) {
-      cur._wrong = true;
+    if (!cur._wrong) missFromQuestion(cur, op);
+    const firstWrong = !cur._wrong;
+    cur._wrong = true;
+    if (cur.unit && firstWrong) {
       progRecord(cur.unit, false);
       // cho chữ vừa sai quay lại sớm (sau ~2 câu nữa)
       const dk = m2Decks[cur.deckKey];
@@ -694,6 +697,7 @@ function bossEndText(win) {
 
 function end(win) {
   renderProgress();
+  renderMiss();
   mode = win ? 'win' : 'over';
   winT = 0;
   anim = 0;
