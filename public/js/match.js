@@ -92,7 +92,7 @@ function matchAttempt(tile, slotIt) {
     MATCH.matched++; MATCH.total++;
     playMarioSfx('coin');
     say(tile.jp);
-    score += 100; coins += 1; coinPulse = 0.55; MATCH.jump = 0.5;
+    score += 100; earnCoins(1); coinPulse = 0.55; MATCH.jump = 0.5;
     addFloatingText('+100', 262, GY - 70, '#fde047');
     spawnSparkles(262, GY - 30, '#fde047', 12);
     if (MATCH.matched >= MATCH.pairs.length) {

@@ -79,7 +79,7 @@ function rainChoose(op, btn) {
     if (cur.say) say(cur.say);
     const pts = 100 + Math.min(RAIN.combo, 10) * 10;
     RAIN.combo++; RAIN.best = Math.max(RAIN.best, RAIN.combo); RAIN.caught++;
-    score += pts; coins += 1; coinPulse = 0.55;
+    score += pts; earnCoins(1); coinPulse = 0.55;
     spawnSparkles(RAIN.x, RAIN.y, '#7dd3fc', 20);
     addFloatingText(`+${pts}${RAIN.combo >= 3 ? ` 🔥x${RAIN.combo}` : ''}`, RAIN.x - 30, RAIN.y - 20, '#fde047');
     if (!REDUCE_MOTION) coinFx.push({ x: RAIN.x, y: RAIN.y, t: 0, d: 0.6 });

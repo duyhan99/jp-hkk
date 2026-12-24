@@ -980,8 +980,52 @@ body.compact .miss-item { flex: none; max-width: 80%; scroll-snap-align: start; 
   .end-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .end-actions .mario-btn { justify-content: center; padding-left: .5rem; padding-right: .5rem; }
   .end-actions #btnBackMenu { grid-column: 1 / -1; }
+  .end-actions:has(#btnSwitchStage[style*="none"]) #btnReplaySame { grid-column: 1 / -1; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .has-miss #endDesc { display: none; }
   .end-actions { gap: 6px !important; margin-top: 0; }
+}
+
+/* ============================================================================================
+   HÔM NAY (#dailyCard) & CỬA HÀNG (#shop), xem daily.js
+   ============================================================================================ */
+.daily-card { display: grid; gap: .6rem; padding: .75rem .9rem; border-radius: 18px; border: 2px solid #fdba74; background: #fff7ed; box-shadow: 0 4px 0 rgba(194, 65, 12, .18); color: #7c2d12; }
+.daily-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.daily-streak { font-size: 1.15rem; font-weight: 900; white-space: nowrap; }
+.daily-week { display: flex; gap: .3rem; list-style: none; margin: 0; padding: 0; }
+.daily-week li { display: grid; justify-items: center; gap: 1px; font-size: .75rem; font-weight: 700; color: #9a3412; }
+.daily-week li > span[aria-hidden] { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fdba74; background: #fff; color: #fff; font-size: .8rem; font-weight: 900; line-height: 1; }
+.daily-week li.on > span[aria-hidden] { background: #c2410c; border-color: #c2410c; }
+.daily-week li.today { font-weight: 900; text-decoration: underline; text-underline-offset: 2px; }
+.daily-goal { display: grid; grid-template-columns: 1fr auto; gap: .25rem .5rem; font-size: .82rem; font-weight: 800; }
+.daily-goal .prog-num { color: #7c2d12; }
+.daily-goal .prog-track { grid-column: 1 / -1; background: #fed7aa; }
+.daily-actions { display: flex; gap: .5rem; }
+.daily-actions .mario-btn { min-height: 48px; padding: .3rem .8rem; border-radius: 14px; font-size: .88rem; font-weight: 900; line-height: 1.2; }
+#dailyGo { flex: 1; background: #c2410c; color: #fff; }
+#dailyGo:disabled { background: #ffedd5; color: #7c2d12; box-shadow: none; cursor: default; }
+#shopBtn { display: flex; align-items: center; gap: .4rem; background: #fef08a; color: #1e293b; white-space: nowrap; }
+@media (max-width: 639px) { #shopBtn { flex-direction: column; justify-content: center; gap: 0; } #shopBtn span { font-size: .75rem; } }
+
+.shop-header { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border-bottom: 2px solid #e2e8f0; flex: none; }
+.shop-header h2 { flex: 1; }
+.shop-coins { padding: .25rem .75rem; border-radius: 999px; background: #fef9c3; border: 2px solid #facc15; font-weight: 900; }
+.shop-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .75rem 1rem max(1rem, env(safe-area-inset-bottom)); }
+.shop-look { display: flex; align-items: center; gap: .9rem; margin-bottom: .75rem; font-size: .88rem; font-weight: 700; color: #475569; }
+#shopPreview { flex: none; width: 140px; height: 130px; border-radius: 18px; background: #e0f2fe; border: 2px solid #bae6fd; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: .6rem; }
+.shop-item { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .3rem .4rem .55rem; border-radius: 16px; border: 2px solid #dbe1ea; background: #fff; color: #1e293b; }
+.shop-item canvas { width: 88px; height: 58px; }
+.shop-item b { font-size: .88rem; font-weight: 900; }
+.shop-item span { font-size: .82rem; font-weight: 800; color: #0f766e; }
+.shop-item:disabled { background: #f8fafc; cursor: not-allowed; }
+.shop-item:disabled canvas { opacity: .55; }
+.shop-item:disabled span { color: #64748b; }
+.shop-item.on { border-color: #0f766e; background: #ecfdf8; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .shop-sheet { height: 96dvh; max-height: none; max-width: none; }
+  .shop-body { display: flex; gap: 1rem; overflow: hidden; }
+  .shop-look { flex: 0 0 160px; flex-direction: column; justify-content: center; text-align: center; margin: 0; }
+  .shop-grid { flex: 1; overflow-y: auto; align-content: start; }
 }

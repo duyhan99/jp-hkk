@@ -65,7 +65,7 @@ test('chữ sai cuối ván: gộp trùng, giữ đáp án chọn nhầm, đủ 
       assert.equal(r.items.reduce((a, e) => a + e.n, 0), kinds.length);
       for (const e of r.items) { assert.match(e.jp, /[぀-ヿ一-龯]/); assert.ok(e.sub && e.picked && e.say, JSON.stringify(e)); if (st === 3) assert.ok(e.mean); }
     }
-    await p.evaluate(() => { missAdd({ jp: 'あ', sub: 'a', say: 'あ' }); missAdd({ jp: 'あ', sub: 'a', say: 'あ' }); end(false); });
+    await p.evaluate(() => { for (let k = 0; k < 4; k++) missAdd({ jp: 'あ', sub: 'a', say: 'あ' }); end(false); });
     const n = await p.evaluate(() => MISS.size);
     assert.equal(await p.locator('.miss-item').count(), n);
     assert.match(await p.textContent('#missTitle'), new RegExp(`\\(${n}\\)`));

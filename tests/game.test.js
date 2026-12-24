@@ -135,3 +135,24 @@ test('máy chậm (khung hình trung bình trên 24ms) thì tự hạ chất lư
     assert.deepEqual(g.errors, []);
   } finally { await g.close(); }
 });
+
+// Trước đây hẹn giờ của ván cũ vẫn chạy: về trang chủ ngay sau khi hết tim thì bảng thua hiện đè lên, mở ván mới thì bị nhảy câu
+test('rời ván ngay sau khi trả lời: hẹn giờ của ván cũ không ảnh hưởng trang chủ hay ván mới', async () => {
+  const g = await openGame();
+  try {
+    const p = g.page;
+    const answer = (ok) => p.evaluate(ok => {
+      selectStageMode(2, true); start(); mode = 'quiz'; ask(); if (!ok) lives = 1;
+      document.querySelectorAll('#opts button')[cur.opts.findIndex(o => (o === cur.ans) === ok)].click();
+    }, ok);
+    await answer(false);
+    await p.evaluate(() => $('homeBtn').onclick());
+    await p.waitForTimeout(600);
+    assert.deepEqual(await p.evaluate(() => [mode, $('p').classList.contains('hidden')]), ['idle', true]);
+    await answer(true);
+    await p.evaluate(() => { start(); running = false; });
+    await p.waitForTimeout(400);
+    assert.deepEqual(await p.evaluate(() => [mode, i]), ['walk', 0]);
+    assert.deepEqual(g.errors, []);
+  } finally { await g.close(); }
+});
