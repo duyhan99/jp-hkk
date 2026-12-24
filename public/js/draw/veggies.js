@@ -115,7 +115,7 @@ function drawDaikonRadish(ctx, x, y, s = 1, showBody = true, tilt = 0) {
   ctx.restore();
 }
 
-// Vẽ Quả Cà Chua đỏ mọng (dùng cho hiệu ứng ném cà chua và thùng xe Shisa)
+// Vẽ Quả Cà Chua đỏ mọng (dùng cho hiệu ứng ném cà chua và thùng xe Bác Guma)
 function drawTomatoFruit(ctx, x, y, r = 11) {
   ctx.save();
   ctx.translate(x, y);

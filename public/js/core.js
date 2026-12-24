@@ -109,7 +109,8 @@ function load() {
   try {
     o = JSON.parse(localStorage.getItem('hira-chiikawa-mario-v4') || '{}');
   } catch (e) {}
-  if (o.char === 'haru') o.char = 'calcifer';
+  // người chơi cũ: đổi nhân vật đời trước sang đội thám tử
+  o.char = CHAR_INFO[o.char] ? o.char : { hachiware: 'hari', usagi: 'kitsu', calcifer: 'kamo', haru: 'kamo' }[o.char] || 'poko';
   return Object.assign({}, DEFAULT, o);
 }
 

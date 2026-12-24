@@ -1,547 +1,211 @@
 /* ============================================================================================
-   5. VẼ 4 NHÂN VẬT: CHIIKAWA, HACHIWARE, USAGI & CALCIFER (THAY HARU-CHAN)
+   5. ĐỘI THÁM TỬ VƯỜN RAU: POKO, HARI, KITSU, KAMO & BÁC GUMA (nhân vật gốc của dự án, vẽ hoàn toàn bằng code)
+   Gốc tọa độ là chân (0,0), y âm hướng lên, đỉnh đầu khoảng -62…-68. Nét mặt (mood): normal | blink | happy | sad.
    ============================================================================================ */
-function drawChiikawaFace(ctx, yOff = -42, isUsagi = false, isHachi = false) {
-  const lineCol = '#3a281f';
-  ctx.strokeStyle = lineCol;
-  ctx.fillStyle = lineCol;
+const crewBob = walk => (walk ? Math.abs(Math.sin(T * 11)) * 3.8 : Math.sin(T * 3.5) * 1.2); // hats.js dùng chung để mũ nhún theo đầu
+// Nét mặt theo diễn biến game: mất tim thì buồn, được xu hoặc thắng thì vui, thỉnh thoảng chớp mắt
+function crewMood() {
+  if (hit > 0 || mode === 'over') return 'sad';
+  if (coinPulse > 0 || mode === 'win') return 'happy';
+  return T % 3.6 > 3.47 ? 'blink' : 'normal';
+}
 
-  ctx.lineWidth = 2.4;
-  ctx.lineCap = 'round';
-  if (isUsagi) {
-    ctx.beginPath();
-    ctx.arc(-11, yOff - 12, 6, Math.PI * 1.15, Math.PI * 1.85);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(11, yOff - 12, 6, Math.PI * 1.15, Math.PI * 1.85);
-    ctx.stroke();
-  } else {
-    ctx.beginPath();
-    ctx.moveTo(-13, yOff - 12);
-    ctx.quadraticCurveTo(-9, yOff - 14, -6, yOff - 12);
-    ctx.moveTo(6, yOff - 12);
-    ctx.quadraticCurveTo(9, yOff - 14, 13, yOff - 12);
-    ctx.stroke();
-  }
+const CREW = (() => {
+  const INK = '#3a281f';
+  // Hình khối: tô rồi viền; lw = 0 thì không viền
+  const shape = (c, fill, build, lw = 3) => {
+    c.beginPath(); build(c);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (lw) { c.strokeStyle = INK; c.lineWidth = lw; c.lineJoin = c.lineCap = 'round'; c.stroke(); }
+  };
+  const oval = (x, y, a, b, r = 0) => p => p.ellipse(x, y, a, b, r, 0, 7);
+  // Nét: điểm 2 số là đoạn thẳng, điểm 4 số là đường cong bậc hai
+  const line = (c, pts, w = 2.4, col = INK) => {
+    c.beginPath();
+    pts.forEach((q, k) => (k ? (q.length === 4 ? c.quadraticCurveTo(...q) : c.lineTo(...q)) : c.moveTo(...q)));
+    c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.stroke();
+  };
+  const inside = (c, build, draw) => { c.save(); c.beginPath(); build(c); c.clip(); draw(); c.restore(); };
+  const arm = (c, col, x, y, r) => shape(c, col, oval(x, y, 7.5, 5, r));
+  const feet = (c, col, s, dx = 10, r = 6.5) => { shape(c, col, oval(-dx + s, -2, r, 5)); shape(c, col, oval(dx - s, -2, r, 5)); };
 
-  // Biểu cảm: chớp mắt định kỳ, mắt cười khi đúng, giọt nước mắt khi sai (chỉ hiển thị)
-  const blink = !REDUCE_MOTION && ((T % 3.9) > 3.76 || ((T * 1.7) % 5.3) > 5.17);
-  const happy = !REDUCE_MOTION && (mode === 'anim' || mode === 'win' || coinPulse > 0);
-  const sad = !REDUCE_MOTION && hit > 0;
-  if (happy || blink) {
-    ctx.strokeStyle = lineCol;
-    ctx.lineWidth = 2.4;
-    [-10, 10].forEach(ex => {
-      ctx.beginPath();
-      if (happy) ctx.arc(ex, yOff - 1, 4.6, Math.PI * 1.1, Math.PI * 1.9);
-      else { ctx.moveTo(ex - 4.6, yOff - 2.5); ctx.lineTo(ex + 4.6, yOff - 2.5); }
-      ctx.stroke();
-    });
-  }
-  if (sad) {
-    ctx.fillStyle = '#7dd3fc';
-    ctx.beginPath();
-    ctx.ellipse(-13.5, yOff + 7, 1.8, 2.8, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  (happy || blink ? [] : [-10, 10]).forEach(ex => {
-    ctx.fillStyle = lineCol;
-    ctx.beginPath();
-    ctx.ellipse(ex, yOff - 3, 4.8, 5.4, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(ex - 0.5, yOff - 4.8, 2.3, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.ellipse(ex + 0.5, yOff - 0.3, 1.6, 0.9, 0, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  [-19, 19].forEach(bx => {
-    ctx.fillStyle = '#ff9ebb';
-    ctx.beginPath();
-    ctx.ellipse(bx, yOff + 3.5, 6.8, 4.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = lineCol;
-    ctx.lineWidth = 1.6;
-    for (let k = -1.5; k <= 1.5; k++) {
-      ctx.beginPath();
-      ctx.moveTo(bx + k * 2.5 - 1, yOff + 5.5);
-      ctx.lineTo(bx + k * 2.5 + 1, yOff + 1.5);
-      ctx.stroke();
+  // Hai mắt đối xứng quanh x = 0. white: có tròng trắng (mắt trên nền tối); col: màu nét khi nhắm hoặc cười
+  function eyes(c, dx, y, mood, { white = false, col = INK, r = 3.4 } = {}) {
+    for (const s of [-1, 1]) {
+      const x = s * dx;
+      if (mood === 'blink') line(c, [[x - 4, y], [x + 4, y]], 2.6, col);
+      else if (mood === 'happy') line(c, [[x - 4.5, y + 2], [x, y - 5, x + 4.5, y + 2]], 2.6, col);
+      else {
+        if (white) shape(c, '#fff', oval(x, y, 4.2, 5.1), 0);
+        shape(c, INK, oval(white ? x - s * 0.5 : x, y + (white ? 0.5 : 0), white ? 2.7 : r, white ? 3.5 : r * 1.35), 0);
+        if (!white) shape(c, '#fff', oval(x + 1.1, y - 1.8, 1.25, 1.25), 0);
+        if (mood === 'sad') line(c, [[x - s * 4.5, y - 9.5], [x + s * 4, y - 6.5]], 2.3, col);
+      }
     }
-  });
+  }
+  const mouth = (c, y, mood, normal) => {
+    if (mood === 'sad') line(c, [[-3.5, y + 3], [0, y - 1.5, 3.5, y + 3]], 2.2);
+    else if (mood === 'happy') shape(c, '#e8505b', p => { p.moveTo(-4.5, y - 1); p.lineTo(4.5, y - 1); p.quadraticCurveTo(4, y + 6.5, 0, y + 6.5); p.quadraticCurveTo(-4, y + 6.5, -4.5, y - 1); }, 2);
+    else normal();
+  };
+  const torso = (c, fur) => shape(c, fur, p => { p.moveTo(-17, -26); p.bezierCurveTo(-26, -4, -12, -3, 0, -3); p.bezierCurveTo(12, -3, 26, -4, 17, -26); p.closePath(); });
 
-  ctx.strokeStyle = lineCol;
-  ctx.lineWidth = 2.3;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+  // ---- Đồ nghề ----
+  const lens = c => {
+    c.save(); c.translate(38, -29); c.rotate(0.2);
+    shape(c, '#a8703a', p => p.roundRect(-2.6, 9, 5.2, 15, 2.5), 2.4);
+    shape(c, 'rgba(186,230,253,.85)', oval(0, 0, 10, 10), 3.2); line(c, [[-5, -3], [-2, -6.5, 2, -6]], 2, '#fff');
+    c.restore();
+  };
+  const tube = c => {
+    const glass = p => { p.moveTo(-4, -11); p.lineTo(4, -11); p.lineTo(4, 5); p.quadraticCurveTo(0, 11, -4, 5); p.closePath(); };
+    c.save(); c.translate(36, -27); c.rotate(0.15);
+    shape(c, '#e0f2fe', glass, 0); inside(c, glass, () => { c.fillStyle = '#4ade80'; c.fillRect(-5, -1, 10, 12); }); shape(c, null, glass, 2.4);
+    c.restore();
+  };
+  const notebook = c => {
+    c.save(); c.translate(-31, -20); c.rotate(-0.25);
+    shape(c, '#fffdf5', p => p.roundRect(-8, -10, 16, 20, 2), 2.4); shape(c, '#0f766e', p => p.roundRect(-8, -10, 16, 5, 2), 2);
+    line(c, [[-4, 0], [4, 0]], 1.6, '#94a3b8'); line(c, [[-4, 5], [2, 5]], 1.6, '#94a3b8');
+    c.restore();
+  };
+  const megaphone = c => {
+    c.save(); c.translate(-30, -27); c.rotate(-0.35);
+    shape(c, '#fef3c7', p => { p.moveTo(3, -4); p.lineTo(-13, -11); p.lineTo(-13, 11); p.lineTo(3, 4); p.closePath(); }, 2.6);
+    shape(c, '#e5484d', p => p.roundRect(2, -5, 7, 10, 2), 2.4);
+    c.restore();
+  };
+  // Vợt bắt trộm: cầm ở tay phải trong các màn canh vườn, vung lên khi trả lời đúng
+  const net = (c, col, swinging) => {
+    const mesh = p => { p.moveTo(-11, -33); p.quadraticCurveTo(-9, -53, 3, -55); p.quadraticCurveTo(11, -48, 11, -33); p.closePath(); };
+    c.save(); c.translate(29, -13);
+    c.rotate(0.3 + (swinging ? Math.sin(anim * 14) * 0.6 + 0.35 : Math.sin(T * 4) * 0.06));
+    line(c, [[0, 9], [0, -30]], 6); line(c, [[0, 9], [0, -30]], 2.8, '#c98f4e');
+    shape(c, 'rgba(255,255,255,.6)', mesh, 0);
+    inside(c, mesh, () => { for (let k = -20; k < 20; k += 6) { line(c, [[k, -30], [k + 14, -58]], 1, '#94a3b8'); line(c, [[k, -30], [k - 14, -58]], 1, '#94a3b8'); } });
+    shape(c, null, mesh, 2.4);
+    shape(c, col, oval(0, -33, 12, 3.6), 2.6);
+    c.restore();
+  };
 
-  ctx.beginPath();
-  ctx.moveTo(-4, yOff + 4);
-  ctx.quadraticCurveTo(-2, yOff + 8, 0, yOff + 4.5);
-  ctx.quadraticCurveTo(2, yOff + 8, 4, yOff + 4);
-  ctx.stroke();
-
-  ctx.fillStyle = '#ff85a2';
-  ctx.beginPath();
-  ctx.moveTo(-3.2, yOff + 5.5);
-  ctx.quadraticCurveTo(0, yOff + 13.5, 3.2, yOff + 5.5);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  if (isHachi) {
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(1.2, yOff + 5.5);
-    ctx.lineTo(2.4, yOff + 8.2);
-    ctx.lineTo(3.2, yOff + 5.5);
-    ctx.fill();
+  // ---- Nhân vật: nhận { step: nhịp chân, mood, armed: đang cầm vợt } ----
+  function poko(c, { step, mood, armed }) { // tanuki, thám tử trưởng
+    const fur = '#a98467', dark = '#5f4636';
+    feet(c, fur, step, 9); torso(c, fur);
+    shape(c, '#c98f4e', p => { p.moveTo(-17, -27); p.quadraticCurveTo(-28, -14, -25, -5); p.quadraticCurveTo(0, 1, 25, -5); p.quadraticCurveTo(28, -14, 17, -27); p.closePath(); }, 2.8);
+    line(c, [[0, -22], [0, -3]], 2.2); shape(c, dark, oval(5, -8, 1.6, 1.6), 0);
+    shape(c, '#dba765', p => { p.moveTo(-19, -28); p.quadraticCurveTo(-29, -19, -27, -13); p.quadraticCurveTo(-12, -9, -1, -17); p.quadraticCurveTo(12, -9, 27, -13); p.quadraticCurveTo(29, -19, 19, -28); p.closePath(); }, 2.6);
+    arm(c, fur, -26, -12, -0.5);
+    shape(c, dark, oval(-21, -61, 7.5, 7.5)); shape(c, dark, oval(21, -61, 7.5, 7.5));
+    const head = p => { p.moveTo(0, -67); p.bezierCurveTo(24, -67, 33, -50, 35, -38); p.bezierCurveTo(32, -24, 16, -21, 0, -21); p.bezierCurveTo(-16, -21, -32, -24, -35, -38); p.bezierCurveTo(-33, -50, -24, -67, 0, -67); };
+    shape(c, '#b8926f', head, 0);
+    inside(c, head, () => { for (const s of [-1, 1]) shape(c, dark, oval(s * 15, -41, 12, 8.5, s * 0.5), 0); shape(c, '#f7ead7', oval(0, -29, 13, 10), 0); });
+    shape(c, null, head);
+    eyes(c, 13, -43, mood, { white: true, col: mood === 'sad' ? INK : '#fff' });
+    shape(c, INK, oval(0, -36, 3.6, 2.6), 0);
+    mouth(c, -30, mood, () => { line(c, [[-5, -30], [-2, -27, 0, -31]], 2.2); line(c, [[5, -30], [2, -27, 0, -31]], 2.2); });
+    if (!armed) lens(c);
+    return () => arm(c, fur, 32, -12, 0.3);
   }
 
-  ctx.beginPath();
-  ctx.arc(0, yOff + 13.5, 2.2, 0.2, Math.PI - 0.2);
-  ctx.stroke();
-}
-
-// Vẽ cây gậy bắt trộm Sasumata đặc trưng của thế giới Chiikawa khi chơi Màn 2
-function drawSasumataWeapon(ctx, charKey, isAttacking = false) {
-  ctx.save();
-  const swing = isAttacking ? Math.sin(anim * 14) * 0.65 + 0.4 : Math.sin(T * 4) * 0.08;
-  ctx.translate(28, -22);
-  ctx.rotate(0.35 + swing);
-
-  const sasumataColor = charKey === 'hachiware' ? '#60a5fa' : charKey === 'usagi' ? '#facc15' : charKey === 'calcifer' ? '#fb923c' : '#f472b6';
-  ctx.strokeStyle = '#1e1410';
-  ctx.lineWidth = 5.5;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(0, 14);
-  ctx.lineTo(0, -28);
-  ctx.stroke();
-
-  ctx.strokeStyle = sasumataColor;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  ctx.strokeStyle = '#1e1410';
-  ctx.lineWidth = 5.5;
-  ctx.beginPath();
-  ctx.arc(0, -34, 9, 0.15, Math.PI - 0.15);
-  ctx.stroke();
-
-  ctx.strokeStyle = sasumataColor;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  ctx.restore();
-}
-
-function drawChiikawa(ctx, x, y, walk, jump, scale = 1.05, showWeapon = false) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-
-  const bob = walk ? Math.abs(Math.sin(T * 11)) * 3.5 : Math.sin(T * 3.5) * 1.2;
-  const legSwing = walk ? Math.sin(T * 11) * 4.5 : 0;
-  ctx.translate(0, -bob);
-
-  const lineCol = '#3a281f';
-  ctx.strokeStyle = lineCol;
-  ctx.lineWidth = 3.2;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  ctx.fillStyle = 'rgba(0,0,0,0.18)';
-  ctx.beginPath();
-  ctx.ellipse(0, 3 + bob, 22, 5.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#ffffff';
-  [-17, 17].forEach(ex => {
-    ctx.beginPath();
-    ctx.arc(ex, -64, 7.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  });
-
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.ellipse(-11, -3 + legSwing * 0.4, 6.5, 4.5, -0.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(11, -3 - legSwing * 0.4, 6.5, 4.5, 0.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.ellipse(0, -34, 30, 31, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.ellipse(-16, -62, 5.5, 3.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(16, -62, 5.5, 3.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.ellipse(-29, -24 - legSwing * 0.3, 6.5, 4, -0.4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(29, -24 + legSwing * 0.3, 6.5, 4, 0.4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.strokeStyle = lineCol;
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.moveTo(-22, -23);
-  ctx.quadraticCurveTo(-2, -14, 18, -12);
-  ctx.moveTo(-21, -20);
-  ctx.quadraticCurveTo(-2, -11, 18, -9);
-  ctx.stroke();
-
-  ctx.save();
-  ctx.translate(18, -10);
-  ctx.fillStyle = '#ff9ebb';
-  ctx.strokeStyle = lineCol;
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.arc(-5, -6, 3, 0, Math.PI * 2);
-  ctx.arc(5, -6, 3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 8.5, 7, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = lineCol;
-  ctx.beginPath();
-  ctx.arc(-2.8, -1, 1.1, 0, Math.PI * 2);
-  ctx.arc(2.8, -1, 1.1, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.ellipse(0, 1.8, 2.5, 1.8, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  drawChiikawaFace(ctx, -40, false, false);
-  if (showWeapon) drawSasumataWeapon(ctx, 'chiikawa', mode === 'anim');
-  ctx.restore();
-}
-
-function drawHachiware(ctx, x, y, walk, jump, scale = 1.05, showWeapon = false) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-
-  const bob = walk ? Math.abs(Math.sin(T * 11)) * 3.5 : Math.sin(T * 3.5) * 1.2;
-  const legSwing = walk ? Math.sin(T * 11) * 4.5 : 0;
-  ctx.translate(0, -bob);
-
-  const lineCol = '#3a281f';
-  const blueCol = '#5c93b5';
-  ctx.strokeStyle = lineCol;
-  ctx.lineWidth = 3.2;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  ctx.fillStyle = 'rgba(0,0,0,0.18)';
-  ctx.beginPath();
-  ctx.ellipse(0, 3 + bob, 22, 5.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = blueCol;
-  ctx.beginPath();
-  ctx.moveTo(-2, -4);
-  ctx.quadraticCurveTo(-5, 9, -1, 11);
-  ctx.quadraticCurveTo(3, 11, 3, -3);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.ellipse(-12, -2 + legSwing * 0.4, 5.5, 5, 0.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(12, -2 - legSwing * 0.4, 5.5, 5, -0.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.ellipse(0, -34, 30, 31, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(0, -34, 30, 31, 0, 0, Math.PI * 2);
-  ctx.clip();
-
-  ctx.fillStyle = blueCol;
-  ctx.beginPath();
-  ctx.moveTo(-34, -46);
-  ctx.quadraticCurveTo(-14, -43, -3, -57);
-  ctx.quadraticCurveTo(8, -42, 34, -46);
-  ctx.lineTo(34, -75);
-  ctx.lineTo(-34, -75);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.fillStyle = blueCol;
-  ctx.beginPath();
-  ctx.moveTo(-24, -55);
-  ctx.lineTo(-21, -72);
-  ctx.lineTo(-7, -62);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(7, -62);
-  ctx.lineTo(20, -74);
-  ctx.lineTo(25, -54);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.strokeStyle = lineCol;
-  ctx.lineWidth = 3.2;
-  ctx.beginPath();
-  ctx.ellipse(0, -34, 30, 31, 0, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.ellipse(-29, -22 - legSwing * 0.3, 6.5, 4, -0.3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(29, -24 + legSwing * 0.3, 6.5, 4, -0.4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.strokeStyle = lineCol;
-  ctx.lineWidth = 3.8;
-  ctx.beginPath();
-  ctx.moveTo(-22, -21);
-  ctx.lineTo(-3, -15);
-  ctx.lineTo(23, -24);
-  ctx.stroke();
-  ctx.strokeStyle = '#6da8cc';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.save();
-  ctx.translate(-2, -11);
-  ctx.rotate(-0.1);
-  ctx.fillStyle = '#2b2b2b';
-  ctx.strokeStyle = lineCol;
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.roundRect(-9, -6, 18, 13, 2.5);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(-7, -4, 14, 3);
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(2, 1.5, 3.8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#2b2b2b';
-  ctx.beginPath();
-  ctx.arc(2, 1.5, 1.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  drawChiikawaFace(ctx, -38, false, true);
-  if (showWeapon) drawSasumataWeapon(ctx, 'hachiware', mode === 'anim');
-  ctx.restore();
-}
-
-function drawUsagi(ctx, x, y, walk, jump, scale = 1.05, showWeapon = false) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-
-  const bob = walk ? Math.abs(Math.sin(T * 13)) * 4.5 : Math.sin(T * 4) * 1.5;
-  const legSwing = walk ? Math.sin(T * 13) * 5 : 0;
-  ctx.translate(0, -bob);
-
-  const lineCol = '#3a281f';
-  const creamCol = '#fef0c5';
-  ctx.strokeStyle = lineCol;
-  ctx.lineWidth = 3.2;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  ctx.fillStyle = 'rgba(0,0,0,0.18)';
-  ctx.beginPath();
-  ctx.ellipse(0, 3 + bob, 22, 5.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.lineWidth = 3.2;
-  [[-6, -0.15], [7, 0.2]].forEach(([ex, rot]) => {
-    ctx.save();
-    ctx.translate(ex, -62);
-    ctx.rotate(rot);
-    ctx.fillStyle = creamCol;
-    ctx.beginPath();
-    ctx.ellipse(0, -14, 5.5, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#ffadc2';
-    ctx.beginPath();
-    ctx.ellipse(0, -13, 2.5, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  });
-
-  ctx.fillStyle = creamCol;
-  ctx.beginPath();
-  ctx.ellipse(-12, -2 + legSwing * 0.4, 5.5, 5, 0.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(12, -2 - legSwing * 0.4, 5.5, 5, -0.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = creamCol;
-  ctx.beginPath();
-  ctx.ellipse(0, -34, 30, 31, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = creamCol;
-  ctx.beginPath();
-  ctx.ellipse(-29, -24 - legSwing * 0.3, 6.5, 4, -0.4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.save();
-  ctx.translate(10, -16);
-  ctx.fillStyle = '#e53935';
-  ctx.strokeStyle = lineCol;
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.arc(0, 0, 9.5, 0.2, Math.PI * 1.45);
-  ctx.quadraticCurveTo(-4, -3, -7, -6);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#fff59d';
-  ctx.beginPath();
-  ctx.arc(-4.5, -4.5, 4.5, 0.3, Math.PI * 1.2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.fillStyle = creamCol;
-  ctx.beginPath();
-  ctx.ellipse(21, -15, 6.5, 4, 0.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  drawChiikawaFace(ctx, -38, true, false);
-  if (showWeapon) drawSasumataWeapon(ctx, 'usagi', mode === 'anim');
-  ctx.restore();
-}
-
-// Vẽ nhân vật Calcifer (カルシファー) từ ảnh đính kèm 0af3dc3175fba65332116dfc7978756c.jpg
-function drawCalcifer(ctx, x, y, walk, jump, scale = 1.05, showWeapon = false) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-
-  const bob = walk ? Math.abs(Math.sin(T * 12)) * 4.2 : Math.sin(T * 5) * 1.8;
-  const flamePulseX = 1 + Math.sin(T * 10) * 0.035;
-  const flamePulseY = 1 + Math.cos(T * 10) * 0.04;
-
-  // Ánh sáng lửa ấm áp dưới khúc củi
-  const glowGrad = ctx.createRadialGradient(0, -18, 4, 0, -18, 44);
-  glowGrad.addColorStop(0, 'rgba(251, 146, 60, 0.45)');
-  glowGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
-  ctx.fillStyle = glowGrad;
-  ctx.beginPath();
-  ctx.ellipse(0, -14, 42, 26, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = 'rgba(0,0,0,0.2)';
-  ctx.beginPath();
-  ctx.ellipse(0, 3, 25, 5.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.save();
-  ctx.translate(0, -bob);
-  ctx.scale(flamePulseX, flamePulseY);
-
-  if (IMG_CALCIFER && IMG_CALCIFER.complete && IMG_CALCIFER.naturalWidth > 0) {
-    const w = 68;
-    const h = 83;
-    ctx.drawImage(IMG_CALCIFER, -w / 2, -h + 4, w, h);
-  } else {
-    ctx.fillStyle = '#92400e';
-    ctx.strokeStyle = '#1e1410';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(-28, -14, 56, 16, 6);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#f97316';
-    ctx.beginPath();
-    ctx.moveTo(-24, -12);
-    ctx.quadraticCurveTo(-28, -45, 0, -76);
-    ctx.quadraticCurveTo(28, -45, 24, -12);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+  function hari(c, { step, mood, armed }) { // nhím, giám định viên
+    const skin = '#fbe7cf';
+    shape(c, '#8a6a55', p => {
+      const n = 13;
+      for (let k = 0; k <= n; k++) {
+        const a = Math.PI * (1.12 - 1.24 * k / n), b = a - 0.62 * Math.PI / n;
+        p[k ? 'lineTo' : 'moveTo'](Math.cos(a) * 39, -30 - Math.sin(a) * 37);
+        if (k < n) p.lineTo(Math.cos(b) * 30, -30 - Math.sin(b) * 29);
+      }
+      p.lineTo(26, -4); p.lineTo(-26, -4); p.closePath();
+    });
+    feet(c, '#f3d9bd', step);
+    shape(c, skin, p => { p.moveTo(0, -46); p.quadraticCurveTo(12, -57, 23, -44); p.bezierCurveTo(29, -30, 25, -5, 0, -5); p.bezierCurveTo(-25, -5, -29, -30, -23, -44); p.quadraticCurveTo(-12, -57, 0, -46); });
+    for (const s of [-1, 1]) shape(c, 'rgba(251,113,133,.55)', oval(s * 18.5, -27.5, 4.2, 2.8), 0);
+    eyes(c, 12, -34, mood);
+    shape(c, INK, oval(0, -30, 3.4, 2.7), 0);
+    mouth(c, -24.5, mood, () => line(c, [[-3, -24], [0, -21.5, 3, -24]], 2.2));
+    shape(c, '#ffffff', p => { p.moveTo(-23, -19); p.quadraticCurveTo(-10, -13, 0, -15); p.quadraticCurveTo(10, -13, 23, -19); p.quadraticCurveTo(25, -6, 18, -4); p.quadraticCurveTo(0, 0, -18, -4); p.quadraticCurveTo(-25, -6, -23, -19); }, 2.6);
+    line(c, [[0, -15], [0, -3]], 2.2); shape(c, '#38bdf8', p => p.roundRect(7, -11, 8, 5, 1.5), 1.8);
+    if (!armed) tube(c);
+    arm(c, skin, -28, -15, 0.3);
+    return () => arm(c, skin, 29, -14, -0.5);
   }
 
-  for (let eIdx = 0; eIdx < 3; eIdx++) {
-    const phase = (T * 2.2 + eIdx * 0.37) % 1;
-    const ex = (eIdx === 0 ? -24 : eIdx === 1 ? 24 : 4) + Math.sin(T * 6 + eIdx) * 3;
-    const ey = -45 - phase * 28;
-    const er = (1 - phase) * 3.8;
-    ctx.fillStyle = eIdx % 2 === 0 ? '#facc15' : '#fb923c';
-    ctx.beginPath();
-    ctx.arc(ex, ey, er, 0, Math.PI * 2);
-    ctx.fill();
+  function kitsu(c, { step, mood }) { // cáo, điều tra viên
+    const fur = '#f5893b', cream = '#fff7ed';
+    c.save(); c.translate(14, -14); c.rotate(Math.sin(T * 3) * 0.07); c.translate(-14, 14);
+    shape(c, fur, p => { p.moveTo(12, -10); p.bezierCurveTo(30, 0, 48, -14, 42, -34); p.bezierCurveTo(34, -34, 26, -24, 14, -20); p.closePath(); });
+    shape(c, cream, p => { p.moveTo(43, -34); p.quadraticCurveTo(46, -26, 42, -18); p.quadraticCurveTo(36, -20, 32, -28); p.quadraticCurveTo(37, -34, 43, -34); }, 2.4);
+    c.restore();
+    feet(c, fur, step, 9); torso(c, fur);
+    shape(c, '#4d7c5b', p => { p.moveTo(-17, -26); p.quadraticCurveTo(-24, -10, -19, -5); p.quadraticCurveTo(0, 0, 19, -5); p.quadraticCurveTo(24, -10, 17, -26); p.closePath(); }, 2.8);
+    shape(c, '#fffdf5', p => { p.moveTo(-7, -24); p.lineTo(7, -24); p.lineTo(0, -9); p.closePath(); }, 2.2); line(c, [[0, -9], [0, -3]], 2.2);
+    shape(c, '#fde047', oval(-11, -13, 3.2, 3.2), 1.8);
+    notebook(c); arm(c, fur, -24, -14, -0.5);
+    for (const s of [-1, 1]) {
+      shape(c, fur, p => { p.moveTo(s * 6, -58); p.lineTo(s * 25, -84); p.quadraticCurveTo(s * 33, -66, s * 28, -48); p.closePath(); });
+      shape(c, '#6b3a22', p => { p.moveTo(s * 15, -61); p.lineTo(s * 24, -74); p.quadraticCurveTo(s * 28, -64, s * 25, -56); p.closePath(); }, 0);
+    }
+    const head = p => { p.moveTo(0, -63); p.bezierCurveTo(22, -63, 32, -52, 35, -40); p.quadraticCurveTo(18, -22, 0, -20); p.quadraticCurveTo(-18, -22, -35, -40); p.bezierCurveTo(-32, -52, -22, -63, 0, -63); };
+    shape(c, fur, head, 0);
+    inside(c, head, () => { c.fillStyle = cream; c.beginPath(); c.moveTo(-40, -38); c.quadraticCurveTo(-12, -44, 0, -30); c.quadraticCurveTo(12, -44, 40, -38); c.lineTo(20, -10); c.lineTo(-20, -10); c.fill(); });
+    shape(c, null, head);
+    eyes(c, 14, -43, mood, { r: 3.1 });
+    shape(c, INK, oval(0, -31, 3.2, 2.4), 0);
+    mouth(c, -27, mood, () => line(c, [[-1, -28], [3, -24, 8, -28]], 2.2));
+    return () => arm(c, fur, 26, -13, 0.4);
   }
 
-  ctx.restore();
-
-  if (showWeapon) {
-    ctx.save();
-    ctx.translate(0, -bob);
-    drawSasumataWeapon(ctx, 'calcifer', mode === 'anim');
-    ctx.restore();
+  function kamo(c, { step, mood }) { // vịt trời, tuần tra
+    const wing = '#b58a63';
+    shape(c, '#fb923c', oval(-9 + step, -1, 9, 4)); shape(c, '#fb923c', oval(9 - step, -1, 9, 4));
+    shape(c, wing, p => { p.moveTo(-20, -30); p.bezierCurveTo(-32, -4, -14, -3, 4, -3); p.bezierCurveTo(24, -3, 30, -10, 42, -28); p.quadraticCurveTo(30, -26, 22, -30); p.closePath(); });
+    shape(c, '#f97316', p => { p.moveTo(-22, -27); p.quadraticCurveTo(0, -15, 18, -26); p.quadraticCurveTo(22, -14, 12, -7); p.quadraticCurveTo(-6, -4, -21, -9); p.quadraticCurveTo(-27, -16, -22, -27); }, 2.6);
+    line(c, [[-22, -14], [-4, -9, 15, -14]], 3, '#fef9c3');
+    shape(c, '#fff', p => { p.moveTo(-22, -34); p.quadraticCurveTo(0, -20, 22, -34); p.lineTo(21, -28); p.quadraticCurveTo(0, -14, -22, -27); p.closePath(); }, 2.4);
+    line(c, [[0, -68], [-2, -76, 5, -78]], 3);
+    shape(c, '#1f8f6b', oval(0, -48, 26, 20.5)); shape(c, 'rgba(255,255,255,.28)', oval(-13, -60, 6, 3, -0.5), 0);
+    eyes(c, 13, -50, mood, { white: true, col: mood === 'sad' ? INK : '#fff' });
+    if (mood === 'happy') shape(c, '#e8505b', p => { p.moveTo(-8, -40); p.quadraticCurveTo(0, -27, 8, -40); p.closePath(); }, 2.4); // mỏ há ra
+    shape(c, '#fbbf24', p => { p.moveTo(-10, -43); p.quadraticCurveTo(0, -51, 10, -43); p.quadraticCurveTo(13, -37, 0, -36); p.quadraticCurveTo(-13, -37, -10, -43); }, 2.6);
+    line(c, mood === 'sad' ? [[-8, -39], [0, -43, 8, -39]] : [[-9, -41], [0, -43, 9, -41]], 1.8);
+    megaphone(c); arm(c, wing, -22, -17, -0.6);
+    return () => arm(c, wing, 27, -14, 0.3);
   }
 
-  ctx.restore();
-}
+  function guma(c, { step, mood }) { // gấu, chủ chợ đến thu mua
+    const fur = '#7d5a42';
+    feet(c, '#6f4e37', step, 13, 8);
+    shape(c, fur, oval(0, -21, 27, 19));
+    shape(c, '#0f766e', p => { p.moveTo(-15, -30); p.lineTo(15, -30); p.lineTo(19, -5); p.quadraticCurveTo(0, 0, -19, -5); p.closePath(); }, 2.6);
+    shape(c, '#fef3c7', p => p.roundRect(-8, -18, 16, 10, 3), 2);
+    shape(c, fur, oval(-22, -69, 8.5, 8.5)); shape(c, fur, oval(22, -69, 8.5, 8.5)); shape(c, fur, oval(0, -50, 33, 24));
+    shape(c, '#ecd3b0', oval(0, -42, 14, 10), 2.4); shape(c, INK, oval(0, -46, 4.4, 3), 0); line(c, [[-5, -40], [0, -35, 5, -40]], 2.2);
+    eyes(c, 17, -53, mood === 'blink' ? 'blink' : 'happy');
+    shape(c, '#fff', p => { p.moveTo(-26, -63); p.quadraticCurveTo(0, -76, 26, -63); p.lineTo(24, -57); p.quadraticCurveTo(0, -69, -24, -57); p.closePath(); }, 2.4); shape(c, '#e5484d', oval(0, -66.5, 3, 3), 0);
+    arm(c, fur, -29, -22, 0.6);
+    return () => arm(c, fur, 29, -22, -0.6);
+  }
 
+  return { shape, line, net, draw: { poko, hari, kitsu, kamo, guma } };
+})();
+
+const CREW_NET_COLOR = { poko: '#38bdf8', hari: '#a78bfa', kitsu: '#f43f5e', kamo: '#facc15' };
 function drawSelectedCharRaw(ctx, charKey, x, y, walk, jump, scale, showWeapon) {
-  if (charKey === 'hachiware') drawHachiware(ctx, x, y, walk, jump, scale, showWeapon);
-  else if (charKey === 'usagi') drawUsagi(ctx, x, y, walk, jump, scale, showWeapon);
-  else if (charKey === 'calcifer' || charKey === 'haru') drawCalcifer(ctx, x, y, walk, jump, scale, showWeapon);
-  else drawChiikawa(ctx, x, y, walk, jump, scale, showWeapon);
-  drawWornHat(ctx, charKey, x, y, walk, scale);
+  const key = CHAR_INFO[charKey] ? charKey : 'poko';
+  const bob = crewBob(walk);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = 'rgba(0,0,0,.18)';
+  ctx.beginPath(); ctx.ellipse(0, 3, 24, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.translate(0, -bob);
+  const rightArm = CREW.draw[key](ctx, { step: walk ? Math.sin(T * 11) * 4.5 : 0, mood: crewMood(), armed: showWeapon });
+  if (showWeapon) CREW.net(ctx, CREW_NET_COLOR[key], mode === 'anim');
+  rightArm(); // tay phải vẽ sau cùng để nắm lấy cán vợt hoặc đồ nghề
+  ctx.restore();
+  drawWornHat(ctx, key, x, y, walk, scale);
 }
 
 // Vẽ nhân vật vào buffer rồi phủ ánh sáng/bóng mềm (source-atop chỉ tác động lên nét nhân vật), kèm hiệu ứng thở nhẹ.
@@ -577,36 +241,19 @@ function drawSelectedChar(ctx, charKey, x, y, walk, jump, scale = 1.05, showWeap
   ctx.restore();
 }
 
-/* ============================================================================================
-   5B. VẼ NHÂN VẬT SHISA (SHISAMODERNDESIGN.WEBP) CHẠY XE ĐẾN THU MUA CÀ CHUA & CỦ CẢI CUỐI GAME
-   ============================================================================================ */
-function drawShisaCharacter(ctx, x, y, scale = 1) {
+
+// Bác Guma (chủ chợ), dùng trong cảnh thu mua cuối màn
+function drawBuyer(ctx, x, y, scale = 1) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
-
-  const bob = Math.abs(Math.sin(T * 10)) * 2.5;
-  ctx.translate(0, -bob);
-
-  if (IMG_SHISA && IMG_SHISA.complete && IMG_SHISA.naturalWidth > 0) {
-    const w = 74;
-    const h = 73;
-    ctx.drawImage(IMG_SHISA, -w / 2, -h + 5, w, h);
-  } else {
-    ctx.fillStyle = '#fdf7e2';
-    ctx.strokeStyle = '#1b1410';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.ellipse(0, -34, 29, 30, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-
+  ctx.translate(0, -Math.abs(Math.sin(T * 10)) * 2.5);
+  CREW.draw.guma(ctx, { step: 0, mood: crewMood() })();
   ctx.restore();
 }
 
-// Vẽ Cảnh Shisa chạy xe tải đến thu mua cà chua và củ cải từ vườn của nhân vật chính ở cuối game
-function drawShisaBuyerScene(ctx, gy, animTime, targetStopX = 520, gardenX = 122) {
+// Vẽ cảnh Bác Guma chạy xe tải đến thu mua cà chua và củ cải từ vườn của nhân vật chính ở cuối game
+function drawBuyerScene(ctx, gy, animTime, targetStopX = 520, gardenX = 122) {
   const driveProg = Math.min(1, animTime / 1.35);
   const easeOut = 1 - Math.pow(1 - driveProg, 3);
   const startTruckX = targetStopX + 390;
@@ -647,7 +294,7 @@ function drawShisaBuyerScene(ctx, gy, animTime, targetStopX = 520, gardenX = 122
   ctx.fillRect(18, -35, 118, 16);
   ctx.fillStyle = '#b91c1c';
   ctx.font = '900 11px ' + FF;
-  ctx.fillText('🌺シーサー青果買取🍅', 22, -23);
+  ctx.fillText('グマ青果🍅', 21, -23);
 
   ctx.fillStyle = '#4ade80';
   ctx.strokeStyle = '#4a3128';
@@ -670,11 +317,9 @@ function drawShisaBuyerScene(ctx, gy, animTime, targetStopX = 520, gardenX = 122
   ctx.fill();
   ctx.stroke();
 
-  drawShisaCharacter(ctx, -14, -27, 0.86);
-
-  if (driveProg >= 0.98) {
-    drawShisaCharacter(ctx, -118, -2, 0.98);
-  }
+  // Đang chạy thì ngồi trong buồng lái, tới nơi thì xuống xe đứng chào
+  if (driveProg < 0.98) drawBuyer(ctx, -14, -27, 0.86);
+  else drawBuyer(ctx, -118, -2, 0.98);
 
   ctx.fillStyle = '#fde047';
   ctx.beginPath();
@@ -719,8 +364,8 @@ function drawShisaBuyerScene(ctx, gy, animTime, targetStopX = 520, gardenX = 122
   if (animTime > 0.45) {
     ctx.font = '900 13.5px ' + FF;
     const msg = animTime < 2.2
-      ? '🌺 シーサー：畑のトマトと大根、ぜんぶ買い取ります〜！'
-      : '🌺 まいどあり〜！立派なトマトと大根ですね！💰✨';
+      ? '🧺 グマおじ：畑のトマトと大根、ぜんぶ買い取ります〜！'
+      : '🧺 まいどあり〜！立派なトマトと大根ですね！💰✨';
     const bw = ctx.measureText(msg).width + 24;
     const bx = Math.max(-210, -30 - bw / 2);
     const by = -132;

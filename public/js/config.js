@@ -34,7 +34,7 @@ const DEFAULT = {
   rate: 0.75,
   kanjiReading: true, // Màn 3: hiện phiên âm (hiragana + romaji) dưới chữ Kanji
   voice: true, // dùng giọng thu sẵn (VOICEVOX) khi có; tắt thì dùng giọng đọc của trình duyệt
-  char: 'chiikawa',
+  char: 'poko',
   sfx: true
 };
 
@@ -57,28 +57,28 @@ const STG_M2 = [
 ];
 
 const CHAR_INFO = {
-  hachiware: {
-    name: 'Hachiware (ハチワレ)',
-    startQuotes: ['なんとかなれーッ！', 'カメラもって出発！', '畑を守るぞーっ！'],
-    okQuotes: ['やったね！✨', 'パシャッ📷✨', 'どろぼう退散！', 'よしっ！'],
-    badQuotes: ['えっ…！？💦', 'トマトが…！', 'そんなぁ…']
+  poko: {
+    name: 'Poko (ぽこ)',
+    startQuotes: ['事件だ！出動！🔍', '手がかりをさがそう！', '畑はぼくが守る！'],
+    okQuotes: ['見つけた！✨', '手がかり発見！🔍', 'その調子！', '名推理！✨'],
+    badQuotes: ['えっ、ちがう…？💦', 'うーん、ちがうかも…', 'にげられた〜！']
   },
-  chiikawa: {
-    name: 'Chiikawa (ちいかわ)',
-    startQuotes: ['わぁ…！がんばる！', 'フ！！✨', 'ヤダーッ！（畑を守る！）'],
-    okQuotes: ['やった！🌸', 'わァ～い！✨', 'フ！！✨', 'えいっ！🍅'],
-    badQuotes: ['わぁ…😭', 'うぅ…💦', 'イヤッ…！']
+  hari: {
+    name: 'Hari (はり)',
+    startQuotes: ['し、調べてみます…！', '足あとを調べよう🧪', 'よーく見てね…'],
+    okQuotes: ['一致しました！🧪', 'やっぱり…！✨', '正解です！'],
+    badQuotes: ['あうぅ…💦', 'もう一回調べます…', '証拠が…！']
   },
-  usagi: {
-    name: 'Usagi (うさぎ)',
-    startQuotes: ['ヤハ！！🍎', 'ウラララァ！', 'プルャ！！'],
-    okQuotes: ['ヤハ！！✨', 'ウラ！！🔥', 'ハァーッ！', 'プルャ！🎵'],
-    badQuotes: ['ハァ…？', 'ウラ…💦', 'プゥ…']
+  kitsu: {
+    name: 'Kitsu (きつ)',
+    startQuotes: ['おれにまかせろ！', 'すぐ追いつくぜ！💨', 'メモの準備OK！📝'],
+    okQuotes: ['よっしゃ！💨', 'いただき！✨', '楽勝だぜ！'],
+    badQuotes: ['ちぇっ…💦', 'しまった！', '次は負けない！']
   },
-  calcifer: {
-    name: 'Calcifer (カルシファー)',
-    startQuotes: ['おいらは火の悪魔カルシファーだぞ！🔥', 'メラメラ〜ッ！畑も大根も守るぞ！🔥', 'いい薪と野菜だな！行くぞ〜！🔥'],
-    okQuotes: ['よくできてるじゃないか！🔥', 'メラメラ〜ッ！✨', 'おいらの火力を見ろ！🔥', 'バッチリだぜ！✨'],
-    badQuotes: ['消えちゃうよ〜💦', 'おっと、あぶない！💦', '水をかけないでくれ〜！']
+  kamo: {
+    name: 'Kamo (かも)',
+    startQuotes: ['パトロール開始！📣', 'どろぼうはどこだ！', 'みんな、集まれー！📣'],
+    okQuotes: ['お手柄！📣', 'グワッ！✨', 'どろぼう退散！'],
+    badQuotes: ['グワワ…💦', '油断した…！', '待てー！']
   }
 };

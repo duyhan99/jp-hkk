@@ -77,7 +77,7 @@ function matchSelect(it) {
 
 function matchAttempt(tile, slotIt) {
   if (mode !== 'quiz' || tile.done) return;
-  const info = CHAR_INFO[CFG.char] || CHAR_INFO.chiikawa;
+  const info = CHAR_INFO[CFG.char] || CHAR_INFO.poko;
   if (tile.rom === slotIt.rom) {
     if (!tile.wrong && !tile.hinted) progRecord(tile.unit, true);
     tile.done = true;

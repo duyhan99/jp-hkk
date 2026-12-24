@@ -694,7 +694,7 @@ function drawStage1Scene(ctx) {
     drawIchibaYataiStall(ctx, endScreenX - 180, GY, 0.85);
     drawMarioStage1VeggiePatch(ctx, GY, lives, endScreenX - 15, 0.95);
     if (mode === 'win') {
-      drawShisaBuyerScene(ctx, GY, anim, endScreenX + 215, endScreenX - 15);
+      drawBuyerScene(ctx, GY, anim, endScreenX + 215, endScreenX - 15);
     }
   }
 
@@ -854,26 +854,13 @@ function drawStage2Scene(ctx) {
   ctx.globalAlpha = 1;
 
   if (m2Projectile) {
-    if (CFG.char === 'calcifer') {
-      ctx.save();
-      ctx.translate(m2Projectile.x, m2Projectile.y);
-      const fg = ctx.createRadialGradient(0, 0, 2, 0, 0, 16);
-      fg.addColorStop(0, '#fef08a');
-      fg.addColorStop(0.5, '#f97316');
-      fg.addColorStop(1, 'rgba(239,68,68,0)');
-      ctx.fillStyle = fg;
-      ctx.beginPath();
-      ctx.arc(0, 0, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
     drawTomatoFruit(ctx, m2Projectile.x, m2Projectile.y, 11);
   }
 
   if (isBoss()) {
     drawBoss(ctx, m2ThiefX, GY + 6);
   } else if (mode === 'win') {
-    drawShisaBuyerScene(ctx, GY + 6, anim, 560, 128);
+    drawBuyerScene(ctx, GY + 6, anim, 560, 128);
   } else if (i < ev.length) {
     const curEv = ev[i];
     drawVeggieThief(ctx, m2ThiefX, GY + 6, curEv.thiefType, m2ThiefFly, m2StolenAnim);
@@ -1073,7 +1060,7 @@ function hudLabel() {
     : REVIEW && REVIEW.type === 'daily'
     ? (mode === 'win' ? '📅 Ôn xong!' : `📅 Ôn hôm nay • Câu ${Math.min(i + 1, ev.length)}/${ev.length}`)
     : mode === 'win'
-    ? '🌺 完結!! Shisa đang thu mua cà chua & củ cải!'
+    ? '🧺 完結!! Bác Guma đang thu mua cà chua & củ cải!'
     : CFG.stageMode === 1
     ? `Câu ${Math.min(i + 1, ev.length)}/${ev.length}`
     : `${stageTitle} • Câu ${Math.min(i + 1, ev.length)}/${ev.length}`;

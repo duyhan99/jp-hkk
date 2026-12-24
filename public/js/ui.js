@@ -3,14 +3,14 @@ function renderCharacterPreviews() {
   const baseW = 100;
   const baseH = 92;
   const list = [
-    ['pre_hachiware', 'hachiware'],
-    ['pre_chiikawa', 'chiikawa'],
-    ['pre_usagi', 'usagi'],
-    ['pre_calcifer', 'calcifer'],
-    ['qc_hachiware', 'hachiware'],
-    ['qc_chiikawa', 'chiikawa'],
-    ['qc_usagi', 'usagi'],
-    ['qc_calcifer', 'calcifer']
+    ['pre_hari', 'hari'],
+    ['pre_poko', 'poko'],
+    ['pre_kitsu', 'kitsu'],
+    ['pre_kamo', 'kamo'],
+    ['qc_hari', 'hari'],
+    ['qc_poko', 'poko'],
+    ['qc_kitsu', 'kitsu'],
+    ['qc_kamo', 'kamo']
   ];
   list.forEach(([id, key]) => {
     const pcv = $(id);
@@ -23,20 +23,20 @@ function renderCharacterPreviews() {
     pctx.save();
     pctx.scale(dpr, dpr);
     pctx.clearRect(0, 0, baseW, baseH);
-    drawSelectedChar(pctx, key, baseW / 2, baseH - 9, false, false, hatWorn() ? 0.92 : 1.02, false);
+    drawSelectedChar(pctx, key, baseW / 2, baseH - 9, false, false, hatWorn() ? 0.86 : 0.95, false);
     pctx.restore();
   });
 }
 
 const CHAR_DEFAULT_BADGES = {
-  hachiware: { text: 'Bạn thân 📷', cls: 'bg-sky-600 text-white' },
-  chiikawa: { text: 'Đáng yêu 🌸', cls: 'bg-pink-600 text-white' },
-  usagi: { text: 'Năng động ⚡', cls: 'bg-amber-600 text-white' },
-  calcifer: { text: 'Tinh linh lửa 🔥', cls: 'bg-orange-600 text-white' }
+  hari: { text: 'Giám định 🧪', cls: 'bg-sky-600 text-white' },
+  poko: { text: 'Thám tử trưởng 🔍', cls: 'bg-pink-600 text-white' },
+  kitsu: { text: 'Điều tra 📝', cls: 'bg-amber-600 text-white' },
+  kamo: { text: 'Tuần tra 📣', cls: 'bg-orange-600 text-white' }
 };
 
 function selectCharacter(charKey) {
-  if (charKey === 'haru') charKey = 'calcifer';
+  if (!CHAR_INFO[charKey]) charKey = 'poko';
   CFG.char = charKey;
   savec();
   playMarioSfx('select');
@@ -54,7 +54,7 @@ function selectCharacter(charKey) {
     el.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
 
-  const info = CHAR_INFO[charKey] || CHAR_INFO.chiikawa;
+  const info = CHAR_INFO[charKey] || CHAR_INFO.poko;
   sayBubble(info.startQuotes[0], 1.3);
 }
 
@@ -95,11 +95,11 @@ function selectStageMode(stageNum, silent) {
     $('hdrSub').textContent = `Màn 3 (${totalM3} câu): Kanji ${kanjiLevelLabel()} – nghĩa Hán Việt, cách đọc & nghe chọn chữ!`;
   } else if (CFG.stageMode === 2) {
     $('go').innerHTML = `${icon('play')}<span>Chơi Màn 2</span><span class="text-sm font-bold opacity-90">· ${totalM2} câu</span>`;
-    $('hdrSub').textContent = `Màn 2 (${totalM2} câu): Bảo vệ vườn cà chua & củ cải, cuối màn Shisa đến thu mua!`;
+    $('hdrSub').textContent = `Màn 2 (${totalM2} câu): Bảo vệ vườn cà chua & củ cải, cuối màn bác Guma đến thu mua!`;
   } else {
     const totalM1 = (+CFG.c1 || 10) + (+CFG.c2a || 8) + (+CFG.c2b || 8) + (+CFG.c3 || 6);
     $('go').innerHTML = `${icon('play')}<span>Chơi Màn 1</span><span class="text-sm font-bold opacity-90">· ${totalM1} câu</span>`;
-    $('hdrSub').textContent = `Màn 1: Nhổ củ cải trắng (46 chữ ${SCRIPT_INFO[curScript()].short}) & Bán nông sản cho Shisa!`;
+    $('hdrSub').textContent = `Màn 1: Nhổ củ cải trắng (46 chữ ${SCRIPT_INFO[curScript()].short}) & Bán nông sản cho bác Guma!`;
   }
 }
 

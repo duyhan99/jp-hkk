@@ -469,7 +469,7 @@ function start() {
   syncStageSizeAndHiDPI();
   running = true;
 
-  const info = CHAR_INFO[CFG.char] || CHAR_INFO.chiikawa;
+  const info = CHAR_INFO[CFG.char] || CHAR_INFO.poko;
   sayBubble(info.startQuotes[Math.floor(Math.random() * info.startQuotes.length)], 1.8);
 }
 
@@ -610,7 +610,7 @@ function spawnSparkles(x, y, col = '#fde047', count = 16) {
 function choose(op, btn) {
   if (mode !== 'quiz' || CFG.stageMode >= 5) return; // Màn 5, 6 không dùng nút đáp án
   if (CFG.stageMode === 4) return rainChoose(op, btn);
-  const info = CHAR_INFO[CFG.char] || CHAR_INFO.chiikawa;
+  const info = CHAR_INFO[CFG.char] || CHAR_INFO.poko;
 
   if (op === cur.ans) {
     if (cur.unit && !cur._wrong) progRecord(cur.unit, true); // đúng ngay lần đầu
@@ -721,13 +721,13 @@ function end(win) {
   $('endBanner').classList.remove('hidden');
   $('endBanner').classList.add('flex');
 
-  const charName = (CHAR_INFO[CFG.char] || CHAR_INFO.chiikawa).name;
+  const charName = (CHAR_INFO[CFG.char] || CHAR_INFO.poko).name;
   if (win) {
     playMarioSfx('win');
     fireConfetti();
     earnCoins(10, false);
     score += 1000;
-    $('endBadge').textContent = CFG.stageMode === 6 ? `⌨️ HẠNG ${TYPE.result.rank}!` : CFG.stageMode === 5 ? `🈴 ${matchGrade()}!` : CFG.stageMode === 4 ? '☔ HỨNG XONG CƠN MƯA CHỮ!' : REVIEW && REVIEW.boss ? '👹 ĐÃ ĐÁNH BẠI モジバケ!' : '🌺 SHISA LÁI XE ĐẾN THU MUA CÀ CHUA & CỦ CẢI!';
+    $('endBadge').textContent = CFG.stageMode === 6 ? `⌨️ HẠNG ${TYPE.result.rank}!` : CFG.stageMode === 5 ? `🈴 ${matchGrade()}!` : CFG.stageMode === 4 ? '☔ HỨNG XONG CƠN MƯA CHỮ!' : REVIEW && REVIEW.boss ? '👹 ĐÃ ĐÁNH BẠI モジバケ!' : '🧺 BÁC GUMA ĐẾN THU MUA NÔNG SẢN!';
     $('endBadge').className = 'px-3 py-0.5 rounded-full bg-yellow-400 border-2 border-[#2b1810] text-[#2b1810] font-black text-xs sm:text-sm shadow';
     $('endTitle').textContent = `🎉 Hoàn thành xuất sắc cùng ${charName}! (Điểm: ${score} • 🪙 ${coins})`;
     $('endDesc').textContent = REVIEW && REVIEW.boss
@@ -739,15 +739,15 @@ function end(win) {
       : CFG.stageMode === 4
       ? `Bạn đã hứng ${RAIN.caught}/${ev.length} giọt chữ, combo cao nhất x${RAIN.best} (Điểm: ${score}). Chữ nào hay sai sẽ được ghi vào bảng tiến độ để ôn lại.`
       : CFG.stageMode === 3
-      ? `Bạn đã vượt qua ${ev.length} câu hỏi Kanji N5 và bảo vệ khu vườn thành công! Shisa (シーサー) đã chạy xe tải đến thu mua cà chua 🍅 và củ cải trắng 大根 của bạn!`
+      ? `Bạn đã vượt qua ${ev.length} câu hỏi Kanji N5 và bảo vệ khu vườn thành công! Bác Guma (グマおじ) đã chạy xe tải đến thu mua cà chua 🍅 và củ cải trắng 大根 của bạn!`
       : CFG.stageMode === 2
-      ? `Bạn đã trả lời đúng toàn bộ ${ev.length} câu hỏi và bảo vệ khu vườn thành công! Shisa (シーサー) đã chạy xe tải đến thu mua cà chua 🍅 và củ cải trắng 大根 từ vườn của bạn!`
-      : `Bạn đã vượt qua ${ev.length} thử thách nhổ củ cải trắng! Shisa (シーサー) đã chạy xe tải đến tận vườn thu mua toàn bộ cà chua 🍅 và củ cải trắng 大根 của bạn!`;
+      ? `Bạn đã trả lời đúng toàn bộ ${ev.length} câu hỏi và bảo vệ khu vườn thành công! Bác Guma (グマおじ) đã chạy xe tải đến thu mua cà chua 🍅 và củ cải trắng 大根 từ vườn của bạn!`
+      : `Bạn đã vượt qua ${ev.length} thử thách nhổ củ cải trắng! Bác Guma (グマおじ) đã chạy xe tải đến tận vườn thu mua toàn bộ cà chua 🍅 và củ cải trắng 大根 của bạn!`;
   } else {
     $('endBadge').textContent = CFG.stageMode === 4 ? '💔 HẾT TIM, CHỮ RƠI HẾT RỒI' : REVIEW && REVIEW.boss ? '💔 HẾT TIM, モジバケ THẮNG' : '💔 HẾT LƯỢT TIM BẢO VỆ VƯỜN';
     $('endBadge').className = 'px-3 py-0.5 rounded-full bg-rose-500 border-2 border-[#2b1810] text-white font-black text-xs sm:text-sm shadow';
     $('endTitle').textContent = `😢 Đừng bỏ cuộc nhé! Hãy thử lại cùng ${charName}!`;
-    $('endDesc').textContent = REVIEW && REVIEW.boss ? bossEndText(false) : CFG.stageMode === 4 ? `Bạn đã hứng ${RAIN.caught}/${ev.length} giọt chữ, combo cao nhất x${RAIN.best} (Điểm: ${score}). Bấm "Chơi lại màn này" để thử lại.` : `Bạn đã hoàn thành ${i}/${ev.length} câu hỏi (Điểm: ${score}). Hãy bấm "Chơi lại màn này" để tiếp tục bảo vệ vườn rau và đón xe thu mua của Shisa nhé!`;
+    $('endDesc').textContent = REVIEW && REVIEW.boss ? bossEndText(false) : CFG.stageMode === 4 ? `Bạn đã hứng ${RAIN.caught}/${ev.length} giọt chữ, combo cao nhất x${RAIN.best} (Điểm: ${score}). Bấm "Chơi lại màn này" để thử lại.` : `Bạn đã hoàn thành ${i}/${ev.length} câu hỏi (Điểm: ${score}). Hãy bấm "Chơi lại màn này" để tiếp tục bảo vệ vườn rau và đón xe thu mua của bác Guma nhé!`;
   }
 
   const daily = !!REVIEW && REVIEW.type === 'daily';

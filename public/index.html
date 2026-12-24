@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="だいこん Kana">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>だいこん Kana – Học Hiragana & Katakana cùng Chiikawa, Calcifer & Shisa</title>
+<title>だいこん Kana – Học Hiragana & Katakana cùng đội thám tử vườn rau</title>
 <!-- Font tự host (css/fonts.css sinh bởi npm run build: chỉ lấy các lát font thực sự dùng) -->
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/tailwind.css">
@@ -56,7 +56,7 @@
             </h1>
           </div>
           <p id="hdrSub" class="hidden sm:block text-xs font-bold text-white/95 leading-tight truncate mt-0.5">
-            Chiikawa & Calcifer – Nhổ củ cải, Bảo vệ vườn rau & Bán cho Shisa!
+            Đội thám tử vườn rau – Nhổ củ cải, bắt trộm & bán nông sản!
           </p>
         </div>
       </div>
@@ -68,10 +68,10 @@
         </button>
 
         <div class="quick-chars items-center bg-[#1e293b]/85 p-0.5 rounded-xl border-2 border-[#1e293b]" role="group" aria-label="Đổi nhân vật nhanh">
-          <button data-char-quick="hachiware" class="quick-char-btn" aria-label="Hachiware" title="Hachiware"><canvas id="qc_hachiware" width="100" height="92" class="w-8 h-[30px]" aria-hidden="true"></canvas></button>
-          <button data-char-quick="chiikawa" class="quick-char-btn" aria-label="Chiikawa" title="Chiikawa"><canvas id="qc_chiikawa" width="100" height="92" class="w-8 h-[30px]" aria-hidden="true"></canvas></button>
-          <button data-char-quick="usagi" class="quick-char-btn" aria-label="Usagi" title="Usagi"><canvas id="qc_usagi" width="100" height="92" class="w-8 h-[30px]" aria-hidden="true"></canvas></button>
-          <button data-char-quick="calcifer" class="quick-char-btn" aria-label="Calcifer" title="Calcifer"><canvas id="qc_calcifer" width="100" height="92" class="w-8 h-[30px]" aria-hidden="true"></canvas></button>
+          <button data-char-quick="poko" class="quick-char-btn" aria-label="Poko" title="Poko"><canvas id="qc_poko" width="100" height="92" class="w-8 h-[30px]" aria-hidden="true"></canvas></button>
+          <button data-char-quick="hari" class="quick-char-btn" aria-label="Hari" title="Hari"><canvas id="qc_hari" width="100" height="92" class="w-8 h-[30px]" aria-hidden="true"></canvas></button>
+          <button data-char-quick="kitsu" class="quick-char-btn" aria-label="Kitsu" title="Kitsu"><canvas id="qc_kitsu" width="100" height="92" class="w-8 h-[30px]" aria-hidden="true"></canvas></button>
+          <button data-char-quick="kamo" class="quick-char-btn" aria-label="Kamo" title="Kamo"><canvas id="qc_kamo" width="100" height="92" class="w-8 h-[30px]" aria-hidden="true"></canvas></button>
         </div>
 
         <button id="sfxBtn" class="hdr-btn bg-[#fef08a]" title="Bật/Tắt âm thanh" aria-label="Bật/Tắt âm thanh">
@@ -96,7 +96,7 @@
         <div class="min-w-0">
           <h2 id="ovTitle" class="text-lg sm:text-2xl font-black text-[#1e293b] leading-tight">Hôm nay học gì nào? 🌱</h2>
           <p id="ovDesc" class="text-sm text-slate-600 font-semibold leading-snug mt-0.5">
-            Trả lời đúng để giữ vườn rau, cuối màn <b class="text-[#b45309]">Shisa</b> sẽ đến thu mua nông sản!
+            Trả lời đúng để giữ vườn rau, cuối màn <b class="text-[#b45309]">bác Guma</b> sẽ đến thu mua nông sản!
           </p>
         </div>
         <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#be123c] font-black text-xs border-2 border-[#1e293b]">
@@ -118,29 +118,29 @@
       <fieldset class="flex flex-col gap-2">
         <legend class="step-title"><span class="step-num bg-[#e11d48]">1</span> Nhân vật</legend>
         <div class="grid grid-cols-4 gap-2 sm:gap-3">
-          <button type="button" data-char="hachiware" aria-pressed="false" class="char-card rounded-2xl bg-gradient-to-b from-[#f0f9ff] to-[#e0f2fe] p-1.5 sm:p-2.5 flex flex-col items-center text-center gap-0.5">
+          <button type="button" data-char="poko" aria-pressed="true" class="char-card selected rounded-2xl bg-gradient-to-b from-[#fff1f2] to-[#ffe4e6] p-1.5 sm:p-2.5 flex flex-col items-center text-center gap-0.5">
             <span class="char-badge" aria-hidden="true"></span>
-            <canvas id="pre_hachiware" width="100" height="92" class="w-14 h-12 sm:w-20 sm:h-[72px] animate-float"></canvas>
-            <span class="font-black text-xs sm:text-base text-slate-900 leading-tight">Hachiware</span>
-            <span class="jp-text hidden sm:block text-xs font-bold text-sky-800">ハチワレ</span>
+            <canvas id="pre_poko" width="100" height="92" class="w-14 h-12 sm:w-20 sm:h-[72px] animate-float"></canvas>
+            <span class="font-black text-xs sm:text-base text-slate-900 leading-tight">Poko</span>
+            <span class="jp-text hidden sm:block text-xs font-bold text-rose-800">ぽこ</span>
           </button>
-          <button type="button" data-char="chiikawa" aria-pressed="true" class="char-card selected rounded-2xl bg-gradient-to-b from-[#fff1f2] to-[#ffe4e6] p-1.5 sm:p-2.5 flex flex-col items-center text-center gap-0.5">
+          <button type="button" data-char="hari" aria-pressed="false" class="char-card rounded-2xl bg-gradient-to-b from-[#f0f9ff] to-[#e0f2fe] p-1.5 sm:p-2.5 flex flex-col items-center text-center gap-0.5">
             <span class="char-badge" aria-hidden="true"></span>
-            <canvas id="pre_chiikawa" width="100" height="92" class="w-14 h-12 sm:w-20 sm:h-[72px] animate-float"></canvas>
-            <span class="font-black text-xs sm:text-base text-slate-900 leading-tight">Chiikawa</span>
-            <span class="jp-text hidden sm:block text-xs font-bold text-rose-800">ちいかわ</span>
+            <canvas id="pre_hari" width="100" height="92" class="w-14 h-12 sm:w-20 sm:h-[72px] animate-float"></canvas>
+            <span class="font-black text-xs sm:text-base text-slate-900 leading-tight">Hari</span>
+            <span class="jp-text hidden sm:block text-xs font-bold text-sky-800">はり</span>
           </button>
-          <button type="button" data-char="usagi" aria-pressed="false" class="char-card rounded-2xl bg-gradient-to-b from-[#fefce8] to-[#fef08a] p-1.5 sm:p-2.5 flex flex-col items-center text-center gap-0.5">
+          <button type="button" data-char="kitsu" aria-pressed="false" class="char-card rounded-2xl bg-gradient-to-b from-[#fefce8] to-[#fef08a] p-1.5 sm:p-2.5 flex flex-col items-center text-center gap-0.5">
             <span class="char-badge" aria-hidden="true"></span>
-            <canvas id="pre_usagi" width="100" height="92" class="w-14 h-12 sm:w-20 sm:h-[72px] animate-float"></canvas>
-            <span class="font-black text-xs sm:text-base text-slate-900 leading-tight">Usagi</span>
-            <span class="jp-text hidden sm:block text-xs font-bold text-amber-900">うさぎ</span>
+            <canvas id="pre_kitsu" width="100" height="92" class="w-14 h-12 sm:w-20 sm:h-[72px] animate-float"></canvas>
+            <span class="font-black text-xs sm:text-base text-slate-900 leading-tight">Kitsu</span>
+            <span class="jp-text hidden sm:block text-xs font-bold text-amber-900">きつ</span>
           </button>
-          <button type="button" data-char="calcifer" aria-pressed="false" class="char-card rounded-2xl bg-gradient-to-b from-[#fff7ed] to-[#fed7aa] p-1.5 sm:p-2.5 flex flex-col items-center text-center gap-0.5">
+          <button type="button" data-char="kamo" aria-pressed="false" class="char-card rounded-2xl bg-gradient-to-b from-[#fff7ed] to-[#fed7aa] p-1.5 sm:p-2.5 flex flex-col items-center text-center gap-0.5">
             <span class="char-badge" aria-hidden="true"></span>
-            <canvas id="pre_calcifer" width="100" height="92" class="w-14 h-12 sm:w-20 sm:h-[72px] animate-float"></canvas>
-            <span class="font-black text-xs sm:text-base text-slate-900 leading-tight">Calcifer</span>
-            <span class="jp-text hidden sm:block text-xs font-bold text-orange-900">カルシファー</span>
+            <canvas id="pre_kamo" width="100" height="92" class="w-14 h-12 sm:w-20 sm:h-[72px] animate-float"></canvas>
+            <span class="font-black text-xs sm:text-base text-slate-900 leading-tight">Kamo</span>
+            <span class="jp-text hidden sm:block text-xs font-bold text-orange-900">かも</span>
           </button>
         </div>
       </fieldset>
@@ -358,14 +358,14 @@
       <div id="endBanner" class="hidden flex-col items-center justify-between gap-2.5 text-center py-2">
         <div class="flex flex-wrap items-center justify-center gap-2">
           <span id="endBadge" class="px-3.5 py-1 rounded-full bg-[#fef08a] border-2 border-[#1e293b] text-[#1e293b] font-black text-xs sm:text-sm">
-            🌺 SHISA ĐẾN THU MUA CÀ CHUA & CỦ CẢI!
+            🧺 BÁC GUMA ĐẾN THU MUA CÀ CHUA & CỦ CẢI!
           </span>
           <h3 id="endTitle" class="text-base sm:text-lg font-black text-[#e11d48]">
             🎉 Chúc mừng chiến thắng!
           </h3>
         </div>
         <p id="endDesc" class="text-xs sm:text-sm font-bold text-slate-700 max-w-2xl">
-          Shisa đã lái xe tải đến thu mua toàn bộ cà chua 🍅 và củ cải trắng 大根 từ khu vườn lớn của bạn!
+          Bác Guma đã lái xe tải đến thu mua toàn bộ cà chua 🍅 và củ cải trắng 大根 từ khu vườn lớn của bạn!
         </p>
         <!-- Chữ đã sai trong ván (learn.js) -->
         <div id="missBox" class="miss-box hidden">
