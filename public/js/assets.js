@@ -14,17 +14,9 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
 }
 
 /* ============================================================================================
-   0. HÌNH ẢNH ĐÍNH KÈM: CALCIFER, SHISA & VƯỜN RAU HATAKE.PNG (EMBEDDED BASE64)
+   0. ẢNH: VƯỜN RAU VÀ NỀN ĐÃ BAKE (nhân vật vẽ bằng code, xem draw/characters.js)
    ============================================================================================ */
-const IMG_CALCIFER_SRC = "assets/calcifer.webp";
-const IMG_SHISA_SRC = "assets/shisa.webp";
 const IMG_HATAKE_SRC = "assets/hatake.webp";
-const IMG_CALCIFER = new Image();
-IMG_CALCIFER.src = IMG_CALCIFER_SRC;
-
-const IMG_SHISA = new Image();
-IMG_SHISA.src = IMG_SHISA_SRC;
-
 const IMG_HATAKE = new Image();
 IMG_HATAKE.src = IMG_HATAKE_SRC;
 
@@ -49,7 +41,3 @@ window.addEventListener('DOMContentLoaded', () => {
   const m2Icon = document.getElementById('mode2HatakeIcon');
   if (m2Icon) m2Icon.src = IMG_HATAKE_SRC;
 });
-
-IMG_CALCIFER.onload = () => {
-  if (typeof renderCharacterPreviews === 'function') renderCharacterPreviews();
-};

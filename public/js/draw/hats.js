@@ -26,6 +26,16 @@ const HATS = [
     for (const [x, y, col] of [[-5, -2, '#fde047'], [4, -8, '#fb7185'], [6, 1, '#fff']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 2.3, 0, 7); ctx.fill(); }
     hatPath(ctx, '#fde047', p => p.arc(0, -21, 4, 0, 7));
   } },
+  { id: 'detective', name: 'Mũ thám tử', price: 180, draw: ctx => {
+    const crown = p => { p.moveTo(-23, 4); p.quadraticCurveTo(-24, -19, 0, -20); p.quadraticCurveTo(24, -19, 23, 4); p.quadraticCurveTo(0, 9, -23, 4); };
+    hatPath(ctx, '#b98549', crown);
+    ctx.save(); ctx.beginPath(); crown(ctx); ctx.clip(); ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 2;
+    for (const x of [-14, 0, 14]) { ctx.beginPath(); ctx.moveTo(x, -22); ctx.lineTo(x * 1.3, 8); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(-26, -7); ctx.quadraticCurveTo(0, -3, 26, -7); ctx.stroke(); ctx.restore();
+    ctx.beginPath(); crown(ctx); ctx.strokeStyle = '#3a281f'; ctx.lineWidth = 2.8; ctx.stroke();
+    hatPath(ctx, '#a06d36', p => { p.moveTo(-20, 3); p.quadraticCurveTo(0, 10, 20, 3); p.quadraticCurveTo(14, 13, 0, 13); p.quadraticCurveTo(-14, 13, -20, 3); });
+    hatPath(ctx, '#e5484d', p => { p.moveTo(0, -20); p.lineTo(-9, -25); p.lineTo(-8, -16); p.closePath(); p.moveTo(0, -20); p.lineTo(9, -25); p.lineTo(8, -16); p.closePath(); });
+  } },
   { id: 'chef', name: 'Mũ đầu bếp', price: 200, draw: ctx => {
     hatPath(ctx, '#ffffff', p => { p.moveTo(-14, -5); p.bezierCurveTo(-28, -8, -24, -23, -12, -20); p.bezierCurveTo(-8, -28, 8, -28, 12, -20); p.bezierCurveTo(24, -23, 28, -8, 14, -5); p.closePath(); });
     hatPath(ctx, '#f1f5f9', p => { p.moveTo(-15, -6); p.quadraticCurveTo(0, -2, 15, -6); p.lineTo(15, 3); p.quadraticCurveTo(0, 8, -15, 3); p.closePath(); });
@@ -46,21 +56,20 @@ function hatPath(ctx, fill, build) {
   ctx.beginPath(); build(ctx); ctx.fill(); ctx.stroke();
 }
 
-// Đỉnh đầu và nhịp nhún của từng nhân vật (nhịp phải khớp biến bob trong characters.js để mũ không trượt khỏi đầu)
+// Đỉnh đầu (y) và độ lớn mũ (k) của từng nhân vật; nhịp nhún lấy từ crewBob() trong characters.js
 const HAT_FIT = {
-  chiikawa: { y: -64, k: 1, bob: [11, 3.5, 3.5, 1.2] },
-  hachiware: { y: -64, k: 1, bob: [11, 3.5, 3.5, 1.2] },
-  usagi: { y: -64, k: 1, bob: [13, 4.5, 4, 1.5] },
-  calcifer: { y: -66, k: 0.8, bob: [12, 4.2, 5, 1.8] }
+  poko: { y: -65, k: 1 },
+  hari: { y: -61, k: 1 },
+  kitsu: { y: -61, k: 1 },
+  kamo: { y: -66, k: 0.92 }
 };
 const hatWorn = () => (typeof DAILY !== 'undefined' && HATS.find(h => h.id === DAILY.hat)) || null;
 function drawWornHat(ctx, charKey, x, y, walk, scale) {
   const hat = hatWorn();
   if (!hat) return;
-  const f = HAT_FIT[charKey] || HAT_FIT.chiikawa, [w1, a1, w2, a2] = f.bob;
-  const bob = walk ? Math.abs(Math.sin(T * w1)) * a1 : Math.sin(T * w2) * a2;
+  const f = HAT_FIT[charKey] || HAT_FIT.poko;
   ctx.save();
-  ctx.translate(x, y); ctx.scale(scale, scale); ctx.translate(0, f.y - bob); ctx.scale(f.k, f.k);
+  ctx.translate(x, y); ctx.scale(scale, scale); ctx.translate(0, f.y - crewBob(walk)); ctx.scale(f.k, f.k);
   hat.draw(ctx);
   ctx.restore();
 }

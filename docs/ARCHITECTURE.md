@@ -12,7 +12,7 @@ jp-hkk/
 │  ├─ css/tailwind.css     ← sinh khi build, KHÔNG sửa tay
 │  ├─ css/fonts.css        ← sinh khi build (khai báo font tự host), không commit
 │  ├─ fonts/               ← sinh khi build (file .woff2 đã cắt gọn), không commit
-│  ├─ assets/*.webp        ← ảnh nhân vật (Calcifer, Shisa), vườn rau và 4 ảnh nền "bake" sẵn (xem mục 8)
+│  ├─ assets/*.webp        ← ảnh vườn rau và 4 ảnh nền "bake" sẵn (xem mục 8)
 │  ├─ audio/               ← khoảng 360 file mp3 giọng VOICEVOX + manifest.json (chữ → file)
 │  ├─ icons/               ← icon PWA (192, 512, maskable, apple-touch)
 │  ├─ manifest.webmanifest ← khai báo app cài được
@@ -57,7 +57,7 @@ jp-hkk/
 | 15e | `reading.js` | `kanaToRomaji()` và dòng phiên âm `#bigRead` dưới chữ Kanji ở Màn 3 (`CFG.kanjiReading`). Nạp sau `progress.js` |
 | 15f | `learn.js` | Bảng chữ `#learn` và danh sách chữ sai cuối ván `#missBox` (mục 5b-7). Nạp sau `typing.js` |
 | 15g | `daily.js` | Lịch ôn, chuỗi ngày, ví xu, cửa hàng (mục 5b-8). Nạp sau `progress.js` |
-| 15h | `draw/hats.js` | 8 phụ kiện đội đầu và `drawWornHat()`. Nạp sau `draw/characters.js` |
+| 15h | `draw/hats.js` | 9 phụ kiện đội đầu và `drawWornHat()`. Nạp sau `draw/characters.js` |
 | 16 | `main.js` | Vòng lặp game (`requestAnimationFrame`, 60 hoặc 30 lần/giây), tự hạ chất lượng khi máy chậm, khởi tạo |
 | 17 | `pwa.js` | Đăng ký service worker, thông báo có bản mới, nút Cài app |
 
@@ -75,7 +75,7 @@ Trang chủ ──[Chơi]──► start(): tạo danh sách câu hỏi ev[] the
      │        đúng ──► anim: nhổ củ cải / đánh bay kẻ trộm ──┐
      │        sai  ──► trừ 1 tim (hết tim → end(false))       │
      └───────────────────────────────────────────────────────┘
-                 hết câu → end(true): Shisa đến thu mua, bắn pháo hoa
+                 hết câu → end(true): bác Guma đến thu mua, bắn pháo hoa
 ```
 
 - Biến `mode` (`idle` / `walk` / `quiz` / `anim` / `win` / `over`) quyết định game đang ở bước nào. `update(dt)` trong `main.js` chuyển trạng thái, `draw()` vẽ lại mỗi khung hình.
@@ -170,7 +170,15 @@ Trang chủ ──[Chơi]──► start(): tạo danh sách câu hỏi ev[] the
 - **Lịch ôn không lưu riêng**: `dailyDue()` tính từ `PROG` (hộp `b`, lần gặp `t`) với khoảng cách `REVIEW_DAYS`. Ngày tính theo giờ địa phương (`dayNum`).
 - **Ván ôn** là `REVIEW = { type: 'daily', queue, back }`, mượn khung Màn 3. Mỗi `ev` mang `unit`; `questionOfUnit()` dựng câu hỏi, biến `forced` trong `quiz.js` ép `drawFromDeck()` trả đúng mục đó. Sai thì hỏi lại một lần ở cuối ván. `back` là màn đang chọn trước đó, được trả lại khi về trang chủ.
 - **Xu**: màn mới phải gọi `earnCoins(1)` cho mỗi câu đúng (thay cho `coins += 1`), nhờ vậy ví, mục tiêu ngày và chuỗi ngày đều cập nhật.
-- **Phụ kiện**: thêm một mục vào `HATS`. `HAT_FIT` giữ đỉnh đầu và nhịp nhún từng nhân vật, phải khớp biến `bob` trong `characters.js`; thay nhân vật mới thì sửa ở đây.
+- **Phụ kiện**: thêm một mục vào `HATS`. `HAT_FIT` giữ đỉnh đầu và cỡ mũ của từng nhân vật; nhịp nhún lấy từ `crewBob()`.
+
+### 5b-9. Đội thám tử vườn rau (`draw/characters.js`)
+
+- 4 nhân vật chơi được: `poko` (tanuki, thám tử trưởng), `hari` (nhím, giám định), `kitsu` (cáo, điều tra), `kamo` (vịt trời, tuần tra). `guma` (gấu, chủ chợ) xuất hiện khi thắng màn. Không dùng ảnh.
+- Mỗi hàm trong `CREW.draw` nhận `{ step, mood, armed }` và **trả về hàm vẽ tay phải**, để vẽ sau cùng cho tay nắm lấy vợt. `armed` = đang cầm vợt bắt trộm (thay cho đồ nghề ở tay phải).
+- `crewMood()` chọn nét mặt từ trạng thái game: mất tim thì buồn, được xu hoặc thắng thì vui, còn lại thỉnh thoảng chớp mắt.
+- Thêm nhân vật: hàm vẽ trong `CREW`, mục trong `CHAR_INFO` (`config.js`), `HAT_FIT`, `CREW_NET_COLOR`, thẻ `data-char` và `data-char-quick` trong `index.html`, danh sách trong `ui.js`.
+- Người chơi cũ được đổi tự động trong `load()` (`core.js`): chiikawa → poko, hachiware → hari, usagi → kitsu, calcifer → kamo.
 
 ### 5c. Chất lượng đồ họa tự động (`core.js`, `main.js`)
 
@@ -271,7 +279,7 @@ Cảnh nền (núi và bụi Màn 1, nền và tiền cảnh vườn Màn 2/3) �
 5. **Code vẽ rất dài** (khoảng 3.200 dòng canvas, lớn nhất `draw/scenery.js`): ít khi cần sửa nhưng khó đọc.
 6. **Tiến độ học chỉ nằm trong trình duyệt:** xóa dữ liệu trình duyệt hoặc đổi máy là mất nếu chưa **Xuất file** sao lưu; không có tài khoản hay đồng bộ tự động.
 7. **Hiệu năng trên máy rất yếu** mới đo bằng giả lập. Màn 1 vẫn nặng nhất (hàng củ cải đung đưa vẫn vẽ trực tiếp).
-8. **Bản quyền:** Chiikawa, Calcifer và chướng ngại vật kiểu Mario thuộc bên khác. Repo đang **public**, nên nếu chia sẻ rộng hoặc thương mại thì nên thay bằng nhân vật tự thiết kế.
+8. **Bản quyền:** nhân vật chính đã là hình gốc, nhưng kẻ trộm hình nấm và chướng ngại vật kiểu Mario vẫn thuộc bên khác. Repo đang **public**, nên nếu chia sẻ rộng hoặc thương mại thì nên thay bằng nhân vật tự thiết kế.
 
 ## 10. Hướng mở rộng (theo thứ tự nên làm)
 

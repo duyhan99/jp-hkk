@@ -36,6 +36,7 @@ Các file trong `public/audio/` (âm tiết và từ vựng) được tạo bằ
 
 ## Nhân vật và hình ảnh
 
-Game có nhắc đến hoặc mô phỏng phong cách các nhân vật như Chiikawa, Calcifer, Shisa. Tên, hình ảnh và hình tượng
-của các nhân vật này thuộc về chủ sở hữu tương ứng, **không** nằm trong giấy phép MIT của dự án và dự án không cấp quyền gì với chúng.
-Muốn phát hành rộng hoặc thương mại cần thay bằng hình ảnh gốc hoặc có giấy phép rõ ràng.
+Các nhân vật Poko, Hari, Kitsu, Kamo, bác Guma và モジバケ là hình gốc của dự án, vẽ bằng code và nằm trong giấy phép MIT.
+
+Kẻ trộm hình nấm và một số chướng ngại vật mô phỏng phong cách Super Mario. Hình tượng này thuộc về chủ sở hữu tương ứng, **không** nằm trong giấy phép MIT của dự án.
+Muốn phát hành rộng hoặc thương mại cần thay bằng hình gốc.

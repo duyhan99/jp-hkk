@@ -109,7 +109,7 @@ test('cửa hàng: thiếu xu thì khóa, mua thì trừ xu và đội, cất đ
     assert.equal(await p.isDisabled('[data-hat="crown"]'), true);
     await p.click('[data-hat="bow"]');
     assert.deepEqual(await p.evaluate(() => [DAILY.coins, DAILY.own, DAILY.hat]), [10, ['bow'], 'bow']);
-    const diff = await p.evaluate(() => ['chiikawa', 'hachiware', 'usagi', 'calcifer'].map(n => HATS.map(h => {
+    const diff = await p.evaluate(() => ['poko', 'hari', 'kitsu', 'kamo'].map(n => HATS.map(h => {
       const shot = id => { DAILY.hat = id; const c2 = document.createElement('canvas'); c2.width = c2.height = 160; drawSelectedChar(c2.getContext('2d'), n, 80, 140, false, false, 1, false); return c2.toDataURL(); };
       const same = shot(h.id) === shot(''); DAILY.hat = 'bow'; return same;
     }).filter(Boolean).length));

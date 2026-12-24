@@ -70,7 +70,7 @@ function rainMiss() {
 }
 
 function rainChoose(op, btn) {
-  const info = CHAR_INFO[CFG.char] || CHAR_INFO.chiikawa;
+  const info = CHAR_INFO[CFG.char] || CHAR_INFO.poko;
   if (op === cur.ans) {
     if (cur.unit && !cur._wrong) progRecord(cur.unit, true);
     btn.classList.add('ok');

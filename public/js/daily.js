@@ -154,7 +154,9 @@ function drawShopPreview() {
   x.setTransform(1, 0, 0, 1, 0, 0);
   x.clearRect(0, 0, 280, 260);
   x.scale(2.2, 2.2);
-  drawSelectedChar(x, CFG.char, 63.6, 108, false, false, 1.05, false);
+  const t = T; T = 0; // khung hình tĩnh: tránh trúng lúc nhân vật đang chớp mắt
+  drawSelectedChar(x, CFG.char, 63.6, 108, false, false, 1.0, false);
+  T = t;
 }
 function shopTap(id) {
   const h = HATS.find(x => x.id === id);

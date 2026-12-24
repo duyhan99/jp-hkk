@@ -1,6 +1,6 @@
 # だいこん Kana World
 
-Game học **Hiragana, Katakana & Kanji N5/N4** (Chiikawa, Calcifer & Shisa). Đây là bản tách file từ app nhúng trên Google Sites, đã thêm Katakana và Kanji N5.
+Game học **Hiragana, Katakana & Kanji N5/N4** cùng **đội thám tử vườn rau**: Poko, Hari, Kitsu, Kamo và bác Guma. Đây là bản tách file từ app nhúng trên Google Sites, đã thêm Katakana và Kanji N5.
 
 Giải thích chi tiết cách code hoạt động: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -83,7 +83,7 @@ public/                  ← toàn bộ website (deploy thư mục này)
   index.html             ← giao diện
   css/style.css          ← CSS riêng của game
   css/tailwind.css       ← CSS Tailwind ĐÃ BUILD (sinh tự động, đừng sửa tay)
-  assets/*.webp          ← ảnh Calcifer, Shisa, vườn rau
+  assets/*.webp          ← ảnh vườn rau, nền đã bake sẵn
   vendor/                ← thư viện confetti (copy từ node_modules)
   js/
     icons.js             ← bộ icon SVG (phong cách Lucide), dùng <span data-icon="tên">
@@ -129,7 +129,7 @@ Thêm class Tailwind mới vào HTML/JS thì chạy lại `npm run build:css` (h
 **Hôm nay** (thẻ ở đầu trang chủ):
 - **Lịch ôn:** chữ đã gặp được hẹn ôn lại sau 1, 3, 7 rồi 14 ngày tùy mức thuộc; sai thì hôm sau gặp lại. Mỗi ván ôn tối đa 20 chữ, trộn Kana, từ và Kanji.
 - **Chuỗi ngày học:** mỗi ngày đúng đủ 20 câu ở bất kỳ màn nào thì được tính, thưởng 20 xu.
-- **Cửa hàng:** xu kiếm được trong mọi ván được giữ lại để đổi 8 phụ kiện đội đầu cho nhân vật.
+- **Cửa hàng:** xu kiếm được trong mọi ván được giữ lại để đổi 9 phụ kiện đội đầu cho nhân vật.
 
 **Bảng chữ** (nút ở đầu trang chủ): học trước khi chơi. Hiragana, Katakana (chữ cơ bản, âm đục, âm ghép) và Kanji N5/N4; chạm để nghe, xem chữ dễ nhầm, âm On/Kun và từ ví dụ. Màu ô theo tiến độ học.
 
@@ -156,8 +156,8 @@ Vẫn có thể giữ Google Sites: Insert → Embed → **By URL** → dán lin
 
 ## Lưu ý
 
-Nhân vật Chiikawa/Calcifer và chướng ngại vật kiểu Mario là tài sản trí tuệ của bên khác. Dùng cá nhân/lớp học thì ổn, nhưng nếu public rộng hoặc thương mại hóa nên thay bằng nhân vật tự thiết kế.
+Nhân vật (Poko, Hari, Kitsu, Kamo, bác Guma, モジバケ) là hình gốc của dự án, vẽ bằng code. Kẻ trộm hình nấm và vài chướng ngại vật vẫn còn kiểu Mario, thuộc bên khác; nên thay nếu chia sẻ rộng hoặc thương mại hóa.
 
 ## Giấy phép
 
-Mã nguồn: **MIT** (xem `LICENSE`). Không áp dụng cho dữ liệu `kanji-n4.js` (CC BY-SA 4.0, EDRDG), âm thanh VOICEVOX (cần ghi công `VOICEVOX:四国めたん`), nhân vật/hình ảnh của bên thứ ba, và thư viện/font có giấy phép riêng. Chi tiết: `THIRD-PARTY-NOTICES.md`.
+Mã nguồn: **MIT** (xem `LICENSE`). Không áp dụng cho dữ liệu `kanji-n4.js` (CC BY-SA 4.0, EDRDG), âm thanh VOICEVOX (cần ghi công `VOICEVOX:四国めたん`), hình ảnh mô phỏng của bên thứ ba, và thư viện/font có giấy phép riêng. Chi tiết: `THIRD-PARTY-NOTICES.md`.
