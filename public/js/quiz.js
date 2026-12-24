@@ -359,7 +359,12 @@ function showWalkPlaceholderQuiz() {
   syncStageSizeAndHiDPI();
 }
 
+// Hẹn giờ gắn với ván đang chơi: bỏ qua nếu người chơi đã về trang chủ hoặc mở ván khác trước khi tới giờ
+let roundId = 0;
+const later = (fn, ms) => { const r = roundId; setTimeout(() => { if (r === roundId) fn(); }, ms); };
+
 function start() {
+  roundId++;
   ensureAudio();
   playMarioSfx('jump');
   ev = [];
@@ -469,6 +474,7 @@ function start() {
 }
 
 $('homeBtn').onclick = () => {
+  roundId++;
   running = false;
   mode = 'idle';
   document.body.classList.remove('is-playing');
@@ -554,7 +560,7 @@ function ask() {
   if (cur.big === '🔊' && cur.say) {
     $('sp').classList.remove('hidden');
     $('sp').onclick = () => say(cur.say);
-    setTimeout(() => say(cur.say), 80);
+    later(() => say(cur.say), 80);
   } else {
     $('sp').classList.add('hidden');
   }
@@ -637,7 +643,7 @@ function choose(op, btn) {
       addFloatingText(`+${pts} 🪙 大根GET!`, screenX - 20, GY - 60, '#fde047');
     }
 
-    setTimeout(() => {
+    later(() => {
       mode = 'anim';
       anim = 0;
     }, 240);
@@ -669,7 +675,7 @@ function choose(op, btn) {
     }
 
     if (lives <= 0) {
-      setTimeout(() => end(false), 450);
+      later(() => end(false), 450);
     }
   }
 }
