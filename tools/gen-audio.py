@@ -32,8 +32,12 @@ SAME_SOUND = {'ぢ': 'じ', 'づ': 'ず', 'を': 'お', 'ぢゃ': 'じゃ', 'ぢ
 # Từ mà trình đọc văn bản đọc sai (は bị hiểu là trợ từ → "wa"; つかう bị đọc "tsukaa"): ép đọc theo ký hiệu kana, có dấu trọng âm (')
 WORD_KANA = {'はは': "ハ'ハ", 'つかう': "ツカウ'"}
 
-def norm(r):  # dạng dài âm: ウ sau hàng オ đọc như オ (きょう = キョオ) → coi là khớp
-    return ''.join('オ' if c == 'ウ' and i and r[i - 1] in 'オコゴソゾトドノホボポモヨロヲョ' else c for i, c in enumerate(r))
+# Cách đọc đúng nhưng khác chữ viết (は cuối câu chào đọc là "wa", フォー) nên không so theo từng chữ
+READ_AS = {'こんにちは': 'コンニチワ', 'こんばんは': 'コンバンワ', 'フォーク': 'フォオク'}
+
+def norm(r):  # dạng dài âm: ウ sau hàng オ đọc như オ (きょう = キョオ), イ sau hàng エ đọc như エ (せんせい = センセエ) → coi là khớp
+    pre = lambda i, row: i and r[i - 1] in row
+    return ''.join('オ' if c == 'ウ' and pre(i, 'オコゴソゾトドノホボポモヨロヲョ') else 'エ' if c == 'イ' and pre(i, 'エケゲセゼテデネヘベペメレ') else c for i, c in enumerate(r))
 
 def fname(text):
     return hashlib.sha1(text.encode('utf-8')).hexdigest()[:10] + '.mp3'
@@ -69,7 +73,7 @@ def main():
     force = a.force
     if a.only:
         keep = set(a.only.split(','))
-        texts = {'units': [u for u in texts['units'] if u in keep], 'words': [w for w in texts['words'] if w in keep]}
+        texts = {'vocab': [v for v in texts['vocab'] if v[0] in keep], 'units': [u for u in texts['units'] if u in keep], 'words': [w for w in texts['words'] if w in keep]}
     OUT.mkdir(parents=True, exist_ok=True)
     files, problems = {}, []
 
@@ -89,10 +93,14 @@ def main():
             else: out.append(c)
         return ''.join(out)
 
-    def synth(text, kana_mode, speed):
+    def make_query(text, kana_mode):
         if text in WORD_KANA: q = syn.create_audio_query_from_kana(WORD_KANA[text], STYLE_ID)
         elif kana_mode: q = syn.create_audio_query_from_kana(to_kata(SAME_SOUND.get(text, text)) + "'", STYLE_ID)
         else: q = syn.create_audio_query(text, STYLE_ID)
+        return q
+
+    def synth(text, kana_mode, speed, q=None):
+        q = q or make_query(text, kana_mode)
         q.speed_scale = speed
         q.intonation_scale = PARAMS['intonation']
         q.pitch_scale = PARAMS['pitch']
@@ -112,7 +120,7 @@ def main():
     for i, (text, kana_mode, speed) in enumerate(jobs, 1):
         dst = OUT / fname(text)
         if not kana_mode:  # kiểm tra cách đọc của từ khớp với chữ viết (bắt lỗi kiểu は → ワ)
-            _, got = synth(text, False, speed)
+            got = moras(make_query(text, False))
             exp = expected_reading(text)
             if norm(got) != norm(exp):
                 problems.append((text, got, exp))
@@ -121,6 +129,24 @@ def main():
             to_mp3(wav, dst)
         files[text] = dst.name
         if i % 50 == 0: print(f'{i}/{len(jobs)}', flush=True)
+
+    # Từ vựng theo chủ đề: khóa là chữ viết. Đọc theo chữ viết để đúng trọng âm; chữ viết bị đọc khác thì đọc theo kana.
+    accent = lambda q: [(''.join(m.text for m in ap.moras), ap.accent) for ap in q.accent_phrases]
+    by_kana = []
+    for jp, kana in texts.get('vocab', []):
+        if jp in files: continue
+        q = make_query(jp, False)
+        ok = lambda q: norm(moras(q)) == norm(READ_AS.get(kana) or expected_reading(kana))
+        if not ok(q) and jp != kana:
+            by_kana.append(jp); q = make_query(kana, False)
+            if kana in files: files[jp] = files[kana]; continue
+        if not ok(q): problems.append((jp, moras(q), expected_reading(kana)))
+        if kana in files and kana in texts['words'] and accent(q) == accent(make_query(kana, False)):
+            files[jp] = files[kana]; continue   # nghe giống hệt file đã có
+        dst = OUT / fname(jp)
+        if force or not dst.exists(): to_mp3(synth(jp, False, PARAMS['speed_word'], q)[0], dst)
+        files[jp] = dst.name
+    if by_kana: print('Từ vựng đọc theo kana:', ' '.join(by_kana))
 
     # Katakana dùng chung file với Hiragana tương ứng
     for u in texts['units']:

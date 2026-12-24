@@ -18,6 +18,7 @@ const ROM_BASE = {
   ぁ: 'a', ぃ: 'i', ぅ: 'u', ぇ: 'e', ぉ: 'o',
 };
 const ROM_YOON = { ゃ: 'ya', ゅ: 'yu', ょ: 'yo' };
+const ROM_SMALL = { ふぁ: 'fa', ふぃ: 'fi', ふぇ: 'fe', ふぉ: 'fo', てぃ: 'ti', でぃ: 'di', うぃ: 'wi', うぇ: 'we', うぉ: 'wo', しぇ: 'she', ちぇ: 'che', じぇ: 'je' }; // âm ngoại lai
 
 function kanaToRomaji(src) {
   // katakana -> hiragana (giữ nguyên ー)
@@ -29,7 +30,8 @@ function kanaToRomaji(src) {
     if (c === 'ー') { const m = out.match(/[aiueo]$/); if (m) out += m[0]; continue; }
     let syl = ROM_BASE[c];
     if (syl === undefined) { out += c; sokuon = false; continue; } // ký tự lạ (dấu câu, v.v.): giữ nguyên
-    if (nx && ROM_YOON[nx] && /i$/.test(syl) && c !== 'い') { // きゃ, しゃ, ちゃ, じゃ...
+    if (nx && ROM_SMALL[c + nx]) { syl = ROM_SMALL[c + nx]; k++; }
+    else if (nx && ROM_YOON[nx] && /i$/.test(syl) && c !== 'い') { // きゃ, しゃ, ちゃ, じゃ...
       const y = ROM_YOON[nx];
       syl = /^(sh|ch|j)i$/.test(syl) ? syl.slice(0, -1) + y.slice(1) : syl.slice(0, -1) + y;
       k++;
@@ -56,7 +58,7 @@ function readingHtml(r) {
     const kun = splitReadings(r.kun).map(k => readingChip('訓', k)).join('');
     return on + kun;
   }
-  return `<span class="read-chip read-word"><span class="jp-text">${r.jp}</span> <span class="jp-text">${r.kana}</span> <i>${kanaToRomaji(r.kana)}</i>${r.mean ? ` <em>${r.mean}</em>` : ''}</span>`;
+  return `<span class="read-chip read-word">${r.jp === r.kana ? '<i class="solo">' : `<span class="jp-text">${r.jp}</span> <span class="jp-text">${r.kana}</span> <i>`}${r.romaji || kanaToRomaji(r.kana)}</i>${r.mean ? ` <em>${r.mean}</em>` : ''}</span>`;
 }
 
 // Gọi khi hiện câu hỏi mới: hiện ngay nếu không lộ đáp án
@@ -67,7 +69,7 @@ function readingShowForQuestion(q) {
   // Loại chỉ hiện sau khi trả lời: giữ sẵn chỗ trống để các nút đáp án không nhảy vị trí
   b.classList.toggle('reserve', readingOn() && !!(q && q.read && q.read.reveal));
   if (!readingOn() || !q || !q.read || q.read.reveal) return;
-  b.innerHTML = readingHtml(q.read);
+  b.innerHTML = readingHtml(q.read.hideMean ? { ...q.read, mean: '' } : q.read); // hideMean: nghĩa là đáp án nên chưa hiện
   b.classList.remove('hidden');
 }
 // Gọi khi trả lời đúng: hiện phiên âm kể cả loại giấu đáp án

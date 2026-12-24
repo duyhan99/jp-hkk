@@ -79,7 +79,7 @@ test('Cài đặt: chọn cấp Kanji được lưu; bỏ chọn hết thì về
     await p.evaluate(() => { CFG.m3_levels = [5, 4]; selectStageMode(3); });
     assert.match(await p.evaluate(() => $('hdrTitle').textContent), /KANJI N5\+N4/);
     const bars = await p.evaluate(() => { renderProgress(); return [...document.querySelectorAll('#progPanel .prog-label')].map(e => e.textContent); });
-    assert.deepEqual(bars, ['Hiragana', 'Katakana', 'Kanji N5', 'Kanji N4']);
+    assert.deepEqual(bars, ['Hiragana', 'Katakana', 'Kanji N5', 'Kanji N4', 'Từ vựng']);
     const s = await p.evaluate(() => progSummary());
     assert.equal(s.totalKanji, 79); assert.ok(s.totalKanji4 >= 160);
     assert.deepEqual(g.errors, []);
