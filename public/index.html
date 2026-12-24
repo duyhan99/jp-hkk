@@ -104,6 +104,13 @@
         </span>
       </div>
 
+      <!-- HỌC TRƯỚC KHI CHƠI: mở bảng chữ (learn.js) -->
+      <button type="button" id="learnBtn" class="learn-open">
+        <span class="learn-open-jp jp-text" aria-hidden="true">あア漢</span>
+        <span class="flex-1 min-w-0 flex flex-col text-left"><b>Bảng chữ</b><span>Nghe cách đọc, xem từ ví dụ và chữ nào đã thuộc</span></span>
+        <span data-icon="arrow-right" class="icon"></span>
+      </button>
+
       <!-- 1. NHÂN VẬT -->
       <fieldset class="flex flex-col gap-2">
         <legend class="step-title"><span class="step-num bg-[#e11d48]">1</span> Nhân vật</legend>
@@ -357,7 +364,12 @@
         <p id="endDesc" class="text-xs sm:text-sm font-bold text-slate-700 max-w-2xl">
           Shisa đã lái xe tải đến thu mua toàn bộ cà chua 🍅 và củ cải trắng 大根 từ khu vườn lớn của bạn!
         </p>
-        <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mt-1">
+        <!-- Chữ đã sai trong ván (learn.js) -->
+        <div id="missBox" class="miss-box hidden">
+          <div class="miss-head"><h4 id="missTitle"></h4><button type="button" id="missReview" class="mario-btn bg-[#fecdd3] text-[#9f1239]">Ôn ngay</button></div>
+          <div id="missList" class="miss-list"></div>
+        </div>
+        <div class="end-actions flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mt-1">
           <button id="btnReplaySame" class="mario-btn bg-gradient-to-b from-[#22c55e] to-[#16a34a] text-white font-black text-xs sm:text-sm px-5 py-2.5 min-h-[48px] rounded-xl flex items-center gap-1.5">
             <span data-icon="replay" class="icon"></span>Chơi lại màn này
           </button>
@@ -373,6 +385,31 @@
   </div>
 
   <!-- BẢNG CÀI ĐẶT: bottom sheet trên điện thoại, hộp thoại giữa màn hình trên máy tính -->
+  <!-- BẢNG CHỮ ĐỂ HỌC (learn.js) -->
+  <div id="learn" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="learnTitle">
+    <div class="cfg-sheet learn-sheet w-full sm:max-w-3xl flex flex-col bg-[#fffdf9] text-[#1e293b] rounded-t-3xl sm:rounded-3xl mario-frame overflow-hidden">
+      <header class="learn-header">
+        <h2 id="learnTitle" class="text-lg font-black">Bảng chữ</h2>
+        <button id="learnClose" type="button" class="hdr-btn bg-white" aria-label="Đóng bảng chữ"><span data-icon="x" class="icon"></span></button>
+        <div class="segmented" role="tablist" aria-label="Chọn bảng chữ">
+          <button type="button" role="tab" data-learn-tab="hira" aria-controls="learnGrid" class="seg-btn">Hiragana</button>
+          <button type="button" role="tab" data-learn-tab="kata" aria-controls="learnGrid" class="seg-btn">Katakana</button>
+          <button type="button" role="tab" data-learn-tab="kanji" aria-controls="learnGrid" class="seg-btn">Kanji</button>
+        </div>
+      </header>
+      <div class="learn-body">
+        <div id="learnScroll" class="learn-scroll">
+          <div class="learn-tools">
+            <div id="learnLv" class="learn-lv" role="group" aria-label="Cấp Kanji"><button type="button" data-learn-lv="5">N5</button><button type="button" data-learn-lv="4">N4</button></div>
+            <p class="learn-legend"><span class="is-done">Đã thuộc</span><span class="is-learning">Đang học</span><span class="is-weak">Hay sai</span></p>
+          </div>
+          <div id="learnGrid" role="tabpanel"></div>
+        </div>
+        <div id="learnDetail" class="learn-detail" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="st" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
     <div class="cfg-sheet w-full sm:max-w-3xl flex flex-col bg-[#fffdf9] text-[#1e293b] rounded-t-3xl sm:rounded-3xl mario-frame overflow-hidden">
       <header class="flex items-center justify-between gap-3 px-4 sm:px-5 pt-4 pb-3 border-b-2 border-slate-200 shrink-0">
@@ -511,6 +548,7 @@
 <script src="js/draw/rain.js"></script>
 <script src="js/match.js"></script>
 <script src="js/typing.js"></script>
+<script src="js/learn.js"></script>
 <script src="js/main.js"></script>
 <script src="js/pwa.js"></script>
 </body>

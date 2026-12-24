@@ -58,7 +58,7 @@ function updateRain(dt) {
 
 function rainMiss() {
   const btns = [...document.querySelectorAll('#opts button')];
-  if (cur.unit && !cur._wrong) { cur._wrong = true; progRecord(cur.unit, false); }
+  if (cur.unit && !cur._wrong) { cur._wrong = true; missFromQuestion(cur); progRecord(cur.unit, false); }
   btns.forEach(b => (b.disabled = true));
   const good = btns.find(b => b.querySelector('.jp-text').textContent.trim() === cur.ans);
   if (good) good.classList.add('ok');
@@ -86,7 +86,7 @@ function rainChoose(op, btn) {
     sayBubble(info.okQuotes[Math.floor(Math.random() * info.okQuotes.length)], 1.2);
     mode = 'anim'; RAIN.result = 'ok'; RAIN.burst = 0.45; RAIN.over = false;
   } else {
-    if (cur.unit && !cur._wrong) { cur._wrong = true; progRecord(cur.unit, false); }
+    if (cur.unit && !cur._wrong) { cur._wrong = true; missFromQuestion(cur, op); progRecord(cur.unit, false); }
     btn.classList.add('bad'); btn.disabled = true;
     playMarioSfx('bad');
     lives--; hit = 0.7; heartPulse = 0.7; RAIN.combo = 0;

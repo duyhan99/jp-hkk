@@ -126,6 +126,10 @@ Thêm class Tailwind mới vào HTML/JS thì chạy lại `npm run build:css` (h
 | 5 | **Ghép cặp kéo thả**: mỗi vòng 6 chữ kana và 6 cách đọc, kéo chữ thả vào cách đọc đúng (chuột, cảm ứng) hoặc chạm chữ rồi chạm cách đọc (điện thoại, bàn phím). Có nút Gợi ý (2 lần mỗi vòng). Không bị thua: sai thì ô chữ rung và hiện cách đọc thật, cuối ván xếp loại 満点 / 合格. Mỗi cặp đúng thêm một quả cà chua vào rổ. 4 vòng (`CFG.matchRounds`), 6 cặp (`CFG.matchPairs`). |
 | 6 | **Gõ romaji tốc độ**: hiện từng chữ kana lớn, gõ cách đọc bằng bàn phím (hoặc bàn phím ảo trên điện thoại). Không bị thua: tính thời gian, chữ/phút và độ chính xác phím, cuối ván xếp hạng S/A/B/C và lưu kỷ lục theo bảng chữ (`hira-typing-v1`). Phím sai bị từ chối (tính lỗi), chấp nhận cả cách gõ si/ti/tu/hu/zi. 30 chữ mỗi ván (`CFG.typeN`). |
 
+**Bảng chữ** (nút ở đầu trang chủ): học trước khi chơi. Hiragana, Katakana (chữ cơ bản, âm đục, âm ghép) và Kanji N5/N4; chạm để nghe, xem chữ dễ nhầm, âm On/Kun và từ ví dụ. Màu ô theo tiến độ học.
+
+**Chữ cần nhớ lại**: cuối mỗi ván ở mọi màn, game liệt kê các chữ đã sai kèm cách đọc, nghĩa, đáp án đã chọn nhầm và nút Ôn ngay.
+
 ## Thêm nội dung
 
 - **Từ vựng Katakana**: thêm object `{ jp, romaji, mean, wrongR, wrongJ }` vào `K_CHOON_WORDS`, `K_SOKUON_HATSUON_WORDS` hoặc `K_DAKU_YOON_WORDS` trong `public/js/data/katakana.js`. `wrongR` là 3 cách đọc sai, `wrongJ` là 3 cách viết sai (dùng cho dạng nghe).
