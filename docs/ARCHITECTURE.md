@@ -144,6 +144,15 @@ Trang chủ ──[Chơi]──► start(): tạo danh sách câu hỏi ev[] the
 - Kỷ lục lưu theo bảng chữ ở `localStorage` key `hira-typing-v1` (`{hira|kata|mix: {cpm, acc, time}}`), chỉ ghi đè khi CPM cao hơn.
 - Chữ lấy từ bộ bài `m1_r1` (ưu tiên chữ hay sai). Chữ gõ sai phím nào thì tính là sai trong tiến độ, gõ đúng liền mạch tính là đúng. Nếu ô nhập mất focus, phím chữ cái đầu tiên đưa focus về ô nhập. Test: `tests/typing.test.js`.
 
+### 5b-6. Bố cục điện thoại (`core.js`, `style.css`)
+
+- `syncStageSizeAndHiDPI()` bật `COMPACT.on` và class `body.compact` khi màn hẹp dưới 640 px hoặc xoay ngang cao tối đa 500 px (khớp media query trong `style.css`).
+- Cảnh được **phóng to và cắt hai mép** bằng CSS (canvas vẫn vẽ đủ 880×400). Vùng cần thấy của từng màn khai báo ở `STAGE_VIEW` (`[bề rộng, tâm]`). **Thêm màn mới thì thêm một dòng ở đây**, nếu không sẽ hiện toàn cảnh. Màn 6 và lúc thắng luôn hiện toàn cảnh.
+- Vật quan trọng phải nằm trong `COMPACT.left..COMPACT.right` (Mưa kana giới hạn chỗ rơi theo khoảng này).
+- HUD canvas được thay bằng `#hud` HTML (`updateDomHud()`, chỉ chạm DOM khi nội dung đổi). Nhãn dùng chung `hudLabel()`.
+- Xoay ngang: lưới hai cột, cảnh trái, câu hỏi phải. Dọc: khung câu hỏi lấp phần còn lại của màn hình.
+- Chỉ `html` được cuộn. Đặt `overflow` khác `clip` lên `body` sẽ làm nút Chơi (`.cta-bar`, sticky) mất tác dụng ghim đáy. Test: `tests/mobile.test.js`.
+
 ### 5c. Chất lượng đồ họa tự động (`core.js`, `main.js`)
 
 Game vẽ lại toàn canvas mỗi khung hình nên máy yếu dễ lag. Có 3 mức, tự hạ khi đo thấy chậm:

@@ -1056,6 +1056,47 @@ function drawWinSign(ctx) {
   ctx.restore();
 }
 
+// Nhãn tiến trình của màn đang chơi (dùng cho HUD canvas và HUD HTML)
+function hudLabel() {
+  const curStageArr = CFG.stageMode === 4 ? STG_M1 : CFG.stageMode === 3 ? STG_M3 : CFG.stageMode === 2 ? STG_M2 : STG_M1;
+  const curEv = ev[Math.min(i, Math.max(0, ev.length - 1))];
+  const stgIdx = curEv ? curEv.s - 1 : 0;
+  const stageTitle = curStageArr[stgIdx] || curStageArr[0];
+  return CFG.stageMode === 6
+    ? (mode === 'win' ? `⌨️ 完結!! Hạng ${TYPE.result.rank}` : `⌨️ Gõ nhanh • ${Math.min(TYPE.glyphs + 1, typeN())}/${typeN()} • ${typeClock(TYPE.clock)}`)
+    : CFG.stageMode === 5
+    ? (mode === 'win' ? '🈴 完結!! Rổ cà chua đã đầy!' : `🍅 Ghép cặp • Vòng ${Math.min(MATCH.round + 1, matchRounds())}/${matchRounds()}`)
+    : CFG.stageMode === 4
+    ? (mode === 'win' ? '☔ 完結!! Hứng xong cơn mưa chữ!' : `☔ Mưa kana • Chữ ${Math.min(i + 1, ev.length)}/${ev.length}`)
+    : isBoss()
+    ? (mode === 'win' ? '👹 モジバケを倒した!' : `👹 モジバケ • Đòn ${Math.min(i + 1, ev.length)}/${ev.length}`)
+    : mode === 'win'
+    ? '🌺 完結!! Shisa đang thu mua cà chua & củ cải!'
+    : CFG.stageMode === 1
+    ? `Câu ${Math.min(i + 1, ev.length)}/${ev.length}`
+    : `${stageTitle} • Câu ${Math.min(i + 1, ev.length)}/${ev.length}`;
+}
+
+// HUD HTML cho điện thoại: chỉ chạm DOM khi nội dung đổi
+let hudKey = '';
+function updateDomHud() {
+  if (!COMPACT.on) return;
+  const noLives = CFG.stageMode === 5 || CFG.stageMode === 6;
+  const total = CFG.lives || 3;
+  const life = noLives ? `✗ ${CFG.stageMode === 6 ? TYPE.miss : MATCH.miss}` : total > 5 ? `❤️ ${Math.max(0, lives)}` : '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, total - lives));
+  const parts = hudLabel().split(' • ');
+  const title = parts.length > 1 ? parts[0] : mode === 'win' ? parts[0] : '';
+  const count = parts.length > 1 ? parts.slice(1).join(' • ') : mode === 'win' ? '' : parts[0];
+  const pct = mode === 'win' ? 100 : ev.length ? Math.min(100, Math.round(i / ev.length * 100)) : 0;
+  const key = [life, coins, score, title, count, pct].join('|');
+  if (key === hudKey) return;
+  hudKey = key;
+  $('hudLeft').textContent = `${life}  🪙 ${coins}  ★ ${score}`;
+  $('hudTitle').textContent = title;
+  $('hudCount').textContent = count;
+  $('hudBar').style.width = pct + '%';
+}
+
 function drawHUD(ctx) {
   ctx.save();
 
@@ -1078,7 +1119,9 @@ function drawHUD(ctx) {
     ctx.restore();
   }
 
-  // Khung HUD bên trái: viên thuốc kem, bóng mềm (Soft 2.5D)
+  // Khung HUD bên trái: viên thuốc kem, bóng mềm (Soft 2.5D). Điện thoại dùng HUD HTML (updateDomHud) nên bỏ qua
+  let cx0 = COMPACT.left + 20;
+  if (!COMPACT.on) {
   ctx.save();
   ctx.shadowColor = 'rgba(30, 41, 59, 0.28)';
   ctx.shadowBlur = 10;
@@ -1126,7 +1169,7 @@ function drawHUD(ctx) {
     ctx.restore();
   }
   ctx.textAlign = 'left';
-  const cx0 = matchHud ? 22 + ctx.measureText(`✗ ${CFG.stageMode === 6 ? TYPE.miss : MATCH.miss}`).width + 16 : 22 + total * hw + 12;
+  cx0 = matchHud ? 22 + ctx.measureText(`✗ ${CFG.stageMode === 6 ? TYPE.miss : MATCH.miss}`).width + 16 : 22 + total * hw + 12;
   const cp = coinPulse > 0 && !REDUCE_MOTION ? Math.sin((1 - coinPulse / 0.55) * Math.PI) : 0;
   const coinTxt = `🪙 ${coins}`;
   const cwid = ctx.measureText(coinTxt).width;
@@ -1140,6 +1183,7 @@ function drawHUD(ctx) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#3b2f3f';
   ctx.fillText(`★ ${score}`, cx0 + cwid + 14, 32);
+  }
 
   // Xu bay từ chỗ hạ kẻ trộm / nhổ củ cải về HUD
   coinFx.forEach(c => {
@@ -1156,23 +1200,8 @@ function drawHUD(ctx) {
   });
 
   // Khung HUD tiến trình bên phải kiểu Manga Chapter Box
-  const curStageArr = CFG.stageMode === 4 ? STG_M1 : CFG.stageMode === 3 ? STG_M3 : CFG.stageMode === 2 ? STG_M2 : STG_M1;
-  const curEv = ev[Math.min(i, Math.max(0, ev.length - 1))];
-  const stgIdx = curEv ? curEv.s - 1 : 0;
-  const stageTitle = curStageArr[stgIdx] || curStageArr[0];
-  const stgLabel = CFG.stageMode === 6
-    ? (mode === 'win' ? `⌨️ 完結!! Hạng ${TYPE.result.rank}` : `⌨️ Gõ nhanh • ${Math.min(TYPE.glyphs + 1, typeN())}/${typeN()} • ${typeClock(TYPE.clock)}`)
-    : CFG.stageMode === 5
-    ? (mode === 'win' ? '🈴 完結!! Rổ cà chua đã đầy!' : `🍅 Ghép cặp • Vòng ${Math.min(MATCH.round + 1, matchRounds())}/${matchRounds()}`)
-    : CFG.stageMode === 4
-    ? (mode === 'win' ? '☔ 完結!! Hứng xong cơn mưa chữ!' : `☔ Mưa kana • Chữ ${Math.min(i + 1, ev.length)}/${ev.length}`)
-    : isBoss()
-    ? (mode === 'win' ? '👹 モジバケを倒した!' : `👹 モジバケ • Đòn ${Math.min(i + 1, ev.length)}/${ev.length}`)
-    : mode === 'win'
-    ? '🌺 完結!! Shisa đang thu mua cà chua & củ cải!'
-    : CFG.stageMode === 1
-    ? `Câu ${Math.min(i + 1, ev.length)}/${ev.length}`
-    : `${stageTitle} • Câu ${Math.min(i + 1, ev.length)}/${ev.length}`;
+  if (!COMPACT.on) {
+  const stgLabel = hudLabel();
 
   ctx.font = '900 12px ' + FF;
   const tw = Math.min(555, ctx.measureText(stgLabel).width + 28);
@@ -1208,15 +1237,17 @@ function drawHUD(ctx) {
 
   ctx.fillStyle = '#fef08a';
   ctx.fillText(stgLabel, rx + 14, 29);
+  }
 
   // Bong bóng thoại nhân vật kiểu Manga (吹き出し) có đuôi nhọn và bóng đen đậm
   if (bub.l > 0 && bub.t) {
     const bx = CFG.stageMode === 4 ? rainCharX : CFG.stageMode >= 2 ? 262 : PX;
     const by = GY - 96;
-    ctx.font = '900 13.5px ' + FF;
+    const fs = COMPACT.on ? Math.min(22, 13 / COMPACT.k) : 13.5; // giữ khoảng 13px thật trên điện thoại
+    ctx.font = '900 ' + fs + 'px ' + FF;
     const bw = ctx.measureText(bub.t).width + 26;
-    const bh = 30;
-    const leftX = bx - bw / 2;
+    const bh = fs + 16.5;
+    const leftX = Math.max(COMPACT.left + 6, Math.min(COMPACT.right - bw - 6, bx - bw / 2));
     const topY = by - bh;
 
     // Bóng đổ mềm
@@ -1243,7 +1274,7 @@ function drawHUD(ctx) {
     ctx.stroke();
 
     ctx.fillStyle = '#18101c';
-    ctx.fillText(bub.t, leftX + 13, topY + 20);
+    ctx.fillText(bub.t, leftX + 13, topY + bh / 2 + fs * 0.37);
   }
 
   sp.forEach(p => {

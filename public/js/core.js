@@ -22,6 +22,13 @@ function applyQuality(level) {
   try { const v = localStorage.getItem(QUALITY_KEY); if (v !== null && ['0', '1', '2'].includes(v)) applyQuality(+v); } catch (e) { /* bỏ qua */ }
 })();
 
+// Bố cục điện thoại (dọc hoặc xoay ngang). Khớp với media query trong style.css.
+const PHONE_MQ = window.matchMedia('(max-width: 639px)');
+const LANDSCAPE_MQ = window.matchMedia('(orientation: landscape) and (max-height: 500px)');
+const COMPACT = { on: false, k: 1, left: 0, right: LOGICAL_W };
+// Vùng cảnh cần thấy trên điện thoại: [bề rộng tối thiểu, tâm] theo toạ độ canvas. Màn 6 chạy hết đường đua nên giữ toàn cảnh.
+const STAGE_VIEW = { 1: [580, 400], 2: [580, 420], 3: [580, 420], 4: [580, 440], 5: [600, 490], 6: [LOGICAL_W, 440] };
+
 function syncStageSizeAndHiDPI() {
   // Giới hạn theo mức chất lượng (cao 1.5, vừa/thấp 1): màn Retina vẫn đủ nét cho đồ họa dạng hoạt hình
   const dpr = Math.min(window.devicePixelRatio || 1, QUALITY.dprCap);
@@ -35,18 +42,39 @@ function syncStageSizeAndHiDPI() {
 
   const stageWrap = $('stageWrap');
   const stageBox = $('stageBox');
-  if (stageWrap && stageBox && !stageWrap.classList.contains('hidden')) {
-    const vh = window.innerHeight || document.documentElement.clientHeight || 720;
-    const hdrEl = $('topHdr');
-    const pEl = $('p');
-    const hdrH = hdrEl ? hdrEl.offsetHeight : 54;
-    const pH = (pEl && !pEl.classList.contains('hidden')) ? pEl.offsetHeight : 185;
-    // Dành khoảng đệm cho padding của body và gap giữa 3 khối (header, canvas, quiz)
-    const chromeH = hdrH + pH + 38;
-    const availH = Math.max(135, vh - chromeH);
-    const maxWFromHeight = Math.floor(availH * (LOGICAL_W / LOGICAL_H));
-    stageBox.style.maxWidth = Math.min(920, maxWFromHeight) + 'px';
+  if (!stageWrap || !stageBox || stageWrap.classList.contains('hidden')) return;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 720;
+  const hdrEl = $('topHdr');
+  const hdrH = hdrEl ? hdrEl.offsetHeight : 54;
+  COMPACT.on = PHONE_MQ.matches || LANDSCAPE_MQ.matches;
+  document.body.classList.toggle('compact', COMPACT.on);
+
+  if (COMPACT.on) {
+    // Điện thoại: phóng cảnh theo chiều cao còn trống, cắt bớt hai mép (chỉ hiện phần có nhân vật), HUD nằm ngoài canvas.
+    // Chỉ dựa vào kích thước màn hình và màn chơi (không dựa vào chiều cao khung câu hỏi) để cảnh không giật giữa các câu.
+    const W = stageWrap.clientWidth;
+    const land = LANDSCAPE_MQ.matches;
+    const [visMin, center] = mode === 'win' ? [LOGICAL_W, 440] : (STAGE_VIEW[CFG.stageMode] || [LOGICAL_W, 440]);
+    const reserve = land ? 0 : CFG.stageMode === 3 ? 350 : CFG.stageMode === 5 ? 330 : 290;
+    const avail = vh - hdrH - $('hud').offsetHeight - reserve - 30;
+    const full = W * LOGICAL_H / LOGICAL_W;
+    const zoomed = Math.min(avail, W * LOGICAL_H / visMin);
+    const H = Math.round(land ? Math.max(110, zoomed) : Math.max(full, zoomed));
+    const k = H / LOGICAL_H, boxW = Math.min(W, LOGICAL_W * k), visW = boxW / k;
+    const left = Math.max(0, Math.min(LOGICAL_W - visW, center - visW / 2));
+    Object.assign(stageBox.style, { maxWidth: 'none', width: boxW + 'px', height: H + 'px', aspectRatio: 'auto' });
+    Object.assign(cv.style, { width: LOGICAL_W * k + 'px', maxWidth: 'none', height: H + 'px', transform: `translateX(${-left * k}px)` });
+    COMPACT.k = k; COMPACT.left = left; COMPACT.right = left + visW;
+    return;
   }
+  Object.assign(stageBox.style, { width: '', height: '', aspectRatio: '' });
+  Object.assign(cv.style, { width: '', maxWidth: '', height: '', transform: '' });
+  COMPACT.k = 1; COMPACT.left = 0; COMPACT.right = LOGICAL_W;
+  const pEl = $('p');
+  const pH = (pEl && !pEl.classList.contains('hidden')) ? pEl.offsetHeight : 185;
+  // Dành khoảng đệm cho padding của body và gap giữa 3 khối (header, canvas, quiz)
+  const availH = Math.max(135, vh - (hdrH + pH + 38));
+  stageBox.style.maxWidth = Math.min(920, Math.floor(availH * (LOGICAL_W / LOGICAL_H))) + 'px';
 }
 
 window.addEventListener('resize', syncStageSizeAndHiDPI);

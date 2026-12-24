@@ -64,6 +64,8 @@ function readingShowForQuestion(q) {
   const b = readingBox();
   if (!b) return;
   readingHide();
+  // Loại chỉ hiện sau khi trả lời: giữ sẵn chỗ trống để các nút đáp án không nhảy vị trí
+  b.classList.toggle('reserve', readingOn() && !!(q && q.read && q.read.reveal));
   if (!readingOn() || !q || !q.read || q.read.reveal) return;
   b.innerHTML = readingHtml(q.read);
   b.classList.remove('hidden');
