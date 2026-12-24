@@ -991,14 +991,14 @@ body.compact .miss-item { flex: none; max-width: 80%; scroll-snap-align: start; 
    HÔM NAY (#dailyCard) & CỬA HÀNG (#shop), xem daily.js
    ============================================================================================ */
 .daily-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; padding: .75rem .9rem; border-radius: 18px; border: 2px solid #fdba74; background: #fff7ed; box-shadow: 0 4px 0 rgba(194, 65, 12, .18); color: #7c2d12; }
-.daily-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.daily-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
 .daily-streak { font-size: 1.15rem; font-weight: 900; white-space: nowrap; }
 .daily-week { display: flex; flex-shrink: 0; gap: .3rem; list-style: none; margin: 0; padding: 0; }
 .daily-week li { display: grid; justify-items: center; gap: 1px; font-size: .75rem; font-weight: 700; color: #9a3412; }
 .daily-week li > span[aria-hidden] { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fdba74; background: #fff; color: #fff; font-size: .8rem; font-weight: 900; line-height: 1; }
 .daily-week li.on > span[aria-hidden] { background: #c2410c; border-color: #c2410c; }
 .daily-week li.today { font-weight: 900; text-decoration: underline; text-underline-offset: 2px; }
-.daily-goal { display: grid; grid-template-columns: 1fr auto; gap: .25rem .5rem; font-size: .82rem; font-weight: 800; }
+.daily-goal { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .5rem; font-size: .82rem; font-weight: 800; }
 .daily-goal .prog-num { color: #7c2d12; }
 .daily-goal .prog-track { grid-column: 1 / -1; background: #fed7aa; }
 .daily-actions { display: flex; gap: .5rem; }

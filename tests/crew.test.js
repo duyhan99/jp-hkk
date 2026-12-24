@@ -26,7 +26,9 @@ test('trang chủ trên điện thoại: không thẻ nào tràn mép', async ()
   await Promise.all([[360, 740], [375, 667], [390, 844], [844, 390]].map(async ([w, h]) => {
     const g = await openGame({ width: w, height: h });
     try {
+      // chữ to hơn 15%: bù cho font emoji và font hệ thống rộng hẹp khác nhau giữa các máy
       const bad = await g.page.evaluate(() => {
+        document.head.insertAdjacentHTML('beforeend', '<style>.daily-streak { font-size: 1.15rem !important } .daily-goal, .daily-actions .mario-btn { font-size: .95rem !important }</style>');
         DAILY.coins = 123456; const t = dayNum(); for (let k = 0; k < 120; k++) DAILY.days[t - k] = 20; renderDaily(); // số dài nhất hợp lý
         const card = $('dailyCard').getBoundingClientRect();
         return [...document.querySelectorAll('#dailyCard *')].filter(e => !e.classList.contains('sr-only') && e.getBoundingClientRect().right > card.right - 4).map(e => e.className || e.id);
