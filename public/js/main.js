@@ -126,6 +126,7 @@ function draw() {
   drawSoftLighting(c);
   if (mode === 'win') drawWinSign(c);
   drawHUD(c);
+  updateDomHud();
 
   c.restore();
 }

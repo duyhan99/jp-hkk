@@ -21,6 +21,7 @@ function rainBegin() {
   let x;
   do { x = 130 + Math.random() * 620; } while (Math.abs(x - RAIN.x) < 130);
   RAIN.x = x;
+  if (COMPACT.on) RAIN.x = Math.max(COMPACT.left + 60, Math.min(COMPACT.right - 60, RAIN.x)); // điện thoại cắt bớt hai mép cảnh
   RAIN.y = RAIN_TOP;
   const fall = Math.max(3.4, 8.5 - RAIN.combo * 0.35); // giây để rơi hết; combo càng cao càng nhanh
   RAIN.vy = (RAIN_LAND - RAIN_TOP) / fall;

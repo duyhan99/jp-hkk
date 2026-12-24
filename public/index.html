@@ -243,6 +243,14 @@
     </section>
 
     <!-- KHUNG SÂN KHẤU GAME CANVAS (TỶ LỆ CHUẨN 880:400, KHÔNG BIẾN DẠNG CHIỀU CAO) -->
+    <!-- HUD dạng HTML cho điện thoại (chữ không co theo canvas), cập nhật bởi updateDomHud() -->
+    <div id="hud" class="hud" aria-hidden="true">
+      <span id="hudLeft" class="hud-left"></span>
+      <span id="hudCount" class="hud-count"></span>
+      <span id="hudTitle" class="hud-title"></span>
+      <span class="hud-track"><span id="hudBar" class="hud-bar"></span></span>
+    </div>
+
     <div id="stageWrap" class="hidden relative w-full flex items-center justify-center">
       <div id="stageBox" class="stage-box relative rounded-2xl sm:rounded-3xl overflow-hidden mario-frame bg-[#5c94fc]">
         <canvas id="cv" width="880" height="400" class="w-full h-full block"></canvas>
