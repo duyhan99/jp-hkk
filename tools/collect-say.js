@@ -2,6 +2,7 @@
    Chạy: node tools/collect-say.js > tools/audio-texts.json
    - units: âm tiết đơn (viết bằng Hiragana; Katakana dùng chung file với Hiragana tương ứng)
    - words: từ thật (Kanji, từ Màn 2), giữ nguyên chữ viết
+   - vocab: từ vựng theo chủ đề [chữ viết, cách đọc]; đọc theo chữ viết để đúng trọng âm (花 khác 鼻)
    Cụm 2–5 chữ ngẫu nhiên (r3/r5/rn) KHÔNG thu âm: trình duyệt ghép từ các âm tiết đơn. */
 const { openGame } = require('../tests/helpers');
 (async () => {
@@ -20,6 +21,7 @@ const { openGame } = require('../tests/helpers');
     }
     return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...v]]));
   });
+  const vocab = await g.page.evaluate(() => VOCAB_ALL.map(w => [w.jp, w.kana]));
   await g.close();
   const toHira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
   const isUnit = s => /^[぀-ゟ゠-ヿ][ゃゅょャュョ]?$/.test(s) && s !== 'ー';
@@ -31,5 +33,5 @@ const { openGame } = require('../tests/helpers');
       else words.add(s);
     }
   }
-  console.log(JSON.stringify({ units: [...units].sort(), words: [...words].sort() }, null, 1));
+  console.log(JSON.stringify({ units: [...units].sort(), words: [...words].sort(), vocab }, null, 1));
 })();

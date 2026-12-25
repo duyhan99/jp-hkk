@@ -34,6 +34,10 @@ Các file trong `public/audio/` (âm tiết và từ vựng) được tạo bằ
 - [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC), copy vào `public/vendor/` khi build.
 - Font Nunito, Be Vietnam Pro, M PLUS Rounded 1c qua `@fontsource/*` (SIL Open Font License 1.1), tự host trong `public/fonts/` khi build.
 
+## Từ vựng theo chủ đề
+
+`public/js/data/vocab.js` do dự án tự chọn từ và tự soạn nghĩa tiếng Việt. JMdict (EDRDG) chỉ được dùng để kiểm tra cách đọc (`tools/check-vocab.py`), không có nội dung nào được chép vào file.
+
 ## Nhân vật và hình ảnh
 
 Các nhân vật Poko, Hari, Kitsu, Kamo, bác Guma và モジバケ là hình gốc của dự án, vẽ bằng code và nằm trong giấy phép MIT.

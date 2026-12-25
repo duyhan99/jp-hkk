@@ -1059,6 +1059,8 @@ function hudLabel() {
     ? (mode === 'win' ? '👹 モジバケを倒した!' : `👹 モジバケ • Đòn ${Math.min(i + 1, ev.length)}/${ev.length}`)
     : REVIEW && REVIEW.type === 'daily'
     ? (mode === 'win' ? '📅 Ôn xong!' : `📅 Ôn hôm nay • Câu ${Math.min(i + 1, ev.length)}/${ev.length}`)
+    : REVIEW && REVIEW.type === 'vocab'
+    ? (mode === 'win' ? '📗 Luyện xong!' : `📗 ${REVIEW.topic.name} • Câu ${Math.min(i + 1, ev.length)}/${ev.length}`)
     : mode === 'win'
     ? '🧺 完結!! Bác Guma đang thu mua cà chua & củ cải!'
     : CFG.stageMode === 1

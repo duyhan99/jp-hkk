@@ -161,6 +161,7 @@ function mk(kind) {
 
 function mkRaw(kind) {
   if (kind.startsWith('k_')) return mkKanji(kind);
+  if (kind.startsWith('v_')) return mkVocab(kind);
   const S = (forced && forced.script) || pickScript();
 
   if (kind === 'm2_read_syllable') {
@@ -390,6 +391,8 @@ function start() {
     const thiefTypes = ['goomba_thief', 'mole_thief', 'crow_thief'];
     if (REVIEW && REVIEW.type === 'daily') {
       REVIEW.queue.forEach((unit, j) => ev.push({ x: 520, s: 1, kind: 'daily', unit, thiefType: thiefTypes[j % thiefTypes.length], done: false }));
+    } else if (REVIEW && REVIEW.type === 'vocab') {
+      vocabQuestions(REVIEW.topic).forEach((q, j) => ev.push({ x: 520, s: 1, kind: q.ask, ...q, thiefType: thiefTypes[j % thiefTypes.length], done: false }));
     } else if (REVIEW && REVIEW.boss) {
       // Boss ôn chữ hay sai: mỗi câu đúng là một đòn đánh; số câu theo số chữ cần ôn (8–14)
       const nWeak = REVIEW.type === 'kana' ? REVIEW.kana.length : REVIEW.kanji.size;
@@ -528,7 +531,7 @@ if ($('fsBtn')) {
 function ask() {
   const e = ev[i];
   forced = e.unit ? questionOfUnit(e.unit) : null;
-  cur = mk(forced ? forced.kind : e.kind);
+  cur = mk(e.ask || (forced ? forced.kind : e.kind));
   forced = null;
 
   $('p').classList.remove('hidden');
@@ -540,11 +543,14 @@ function ask() {
     $('big').setAttribute('aria-label', 'Nghe lại phát âm');
   } else {
     $('big').textContent = cur.big;
+    $('big').style.setProperty('--n', [...cur.big].length);
     $('big').removeAttribute('aria-label');
   }
   $('big').onclick = () => {
     if (cur && cur.say) say(cur.say);
   };
+  $('big').classList.toggle('big-vi', cur.vocab === 'jp'); // câu hỏi là nghĩa tiếng Việt
+  $('big').classList.toggle('big-long', cur.vocab === 'mean' && [...cur.big].length > 5);
   readingShowForQuestion(cur);
 
   const pair = QUESTION_VEG_PAIRS[i % QUESTION_VEG_PAIRS.length];
@@ -568,7 +574,7 @@ function ask() {
   const box = $('opts');
   box.innerHTML = '';
   // Đáp án dài (romaji, từ dài) thì xếp 2 cột cho thoáng để không phải xuống dòng giữa từ; đáp án ngắn thì 4 cột từ màn rộng
-  const longest = Math.max(...cur.opts.map(o => [...String(o)].length));
+  const longest = Math.max(cur.vocab ? 9 : 0, ...cur.opts.map(o => [...String(o)].length));
   box.className = 'grid gap-2 sm:gap-2.5 w-full ' + (longest > 8 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4');
   cur.opts.forEach((op, idx) => {
     const b = document.createElement('button');
@@ -576,12 +582,12 @@ function ask() {
     const vegIcon = OPT_VEG_ICONS[(i + idx) % OPT_VEG_ICONS.length];
     // Đáp án Kanji "HÁN VIỆT · nghĩa": tách 2 tầng chữ (Hán Việt đậm, nghĩa nhạt hơn) cho dễ quét mắt
     const two = cur.read && cur.read.kind === 'char' && String(op).includes(' · ') ? String(op).split(' · ') : null;
-    const label = two ? `<span class="opt-hv">${two[0]}</span><span class="sr-only"> · </span><span class="opt-mean">${two.slice(1).join(' · ')}</span>` : op;
+    const label = two ? `<span class="opt-hv">${two[0]}</span><span class="sr-only"> · </span><span class="opt-mean">${two.slice(1).join(' · ')}</span>` : cur.vocab ? vocabOptLabel(cur, op) : op;
     b.innerHTML = `
       <span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-lg bg-white border-2 border-[#1e293b] text-[#1e293b]">
         ${idx + 1}<span class="hidden sm:inline" aria-hidden="true">${vegIcon}</span>
       </span>
-      <span class="jp-text flex-1 text-center tracking-wide text-[#1e293b] ${two ? 'opt-two' : op.length > 9 ? 'text-sm sm:text-base leading-snug' : ''}">${label}</span>
+      <span class="jp-text flex-1 text-center tracking-wide text-[#1e293b] ${two || cur.vocab ? 'opt-two' : op.length > 9 ? 'text-sm sm:text-base leading-snug' : ''}">${label}</span>
     `;
     b.onclick = () => {
       b.blur();
@@ -751,12 +757,14 @@ function end(win) {
   }
 
   const daily = !!REVIEW && REVIEW.type === 'daily';
+  const vocab = !!REVIEW && REVIEW.type === 'vocab';
   if (daily) $('endDesc').textContent = dailyReviewEndText(win);
+  if (vocab) $('endDesc').textContent = vocabEndText(win);
   $('endDesc').textContent += dailyEndText();
   renderDaily(); // xu thưởng thắng ván vừa cộng thêm
   $('btnReplaySame').style.display = daily && !dailyDue().length ? 'none' : ''; // hết chữ đến hạn thì không còn gì để ôn tiếp
-  $('replayLabel').textContent = daily ? 'Ôn tiếp' : 'Chơi lại màn này';
-  $('btnSwitchStage').style.display = daily || (REVIEW && REVIEW.boss) ? 'none' : ''; // ván Boss, ôn hằng ngày: không có 'sang màn kế'
+  $('replayLabel').textContent = daily ? 'Ôn tiếp' : vocab ? 'Luyện tiếp' : 'Chơi lại màn này';
+  $('btnSwitchStage').style.display = daily || vocab || (REVIEW && REVIEW.boss) ? 'none' : ''; // ván Boss, ôn hằng ngày: không có 'sang màn kế'
   if (win && REVIEW && REVIEW.boss) spawnSparkles(m2ThiefX, GY - 60, '#c4b5fd', 44);
   $('btnSwitchStage').innerHTML = {
     1: 'Sang Màn 2 · Biến âm',

@@ -17,7 +17,7 @@ const cleanMean = s => String(s || '').replace(/\s*\([^)]*Âm[^)]*\)\s*$/i, '');
 function missFromQuestion(q, picked) {
   const r = q.read;
   if (r && r.kind === 'char') return missAdd({ jp: q.big, sub: [r.on, r.kun].filter(Boolean).join('・'), mean: q.ans, say: q.say, picked });
-  if (r) return missAdd({ jp: r.jp, sub: `${r.kana} · ${kanaToRomaji(r.kana)}`, mean: r.mean, say: r.kana, picked });
+  if (r) return missAdd({ jp: r.jp, sub: `${r.kana === r.jp ? '' : r.kana + ' · '}${r.romaji || kanaToRomaji(r.kana)}`, mean: r.mean, say: q.say, picked });
   const jp = q.big === '🔊' ? q.ans : q.big;
   const data = q.item && !Array.isArray(q.item) ? q.item.data || q.item : {};
   const rom = q.hint || data.romaji || (/^[a-z' -]+$/i.test(q.ans) ? q.ans : kanaToRomaji(jp));

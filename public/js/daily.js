@@ -69,6 +69,7 @@ function questionOfUnit(unit) {
   }
   if (type === 'k') { const k = KANJI_ALL.find(x => x.k === id); return k ? { kind: 'k_mean', item: k } : null; }
   if (type === 'kw') { const w = KANJI_WORDS.find(x => x.jp === id); return w ? { kind: coin ? 'k_read' : 'k_listen', item: w } : null; }
+  if (type === 'v') { const w = VOCAB_ALL.find(x => x.jp === id); return w ? { kind: ['v_mean', 'v_jp', 'v_listen'][Math.floor(Math.random() * 3)], item: w } : null; }
   if (type === 'w') {
     const w = [DAKU_YOON_WORDS, CHOON_WORDS, SOKUON_HATSUON_WORDS, K_DAKU_YOON_WORDS, K_CHOON_WORDS, K_SOKUON_HATSUON_WORDS].flat().find(x => x.jp === id);
     return w ? (coin ? { kind: 'm2_read_word', item: w } : { kind: 'm2_listen_word', item: { type: 'word', data: w } }) : null;

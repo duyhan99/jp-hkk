@@ -107,12 +107,17 @@
       <!-- HÔM NAY: chuỗi ngày, mục tiêu, lịch ôn, cửa hàng (daily.js) -->
       <section id="dailyCard" class="daily-card" aria-label="Hôm nay"></section>
 
-      <!-- HỌC TRƯỚC KHI CHƠI: mở bảng chữ (learn.js) -->
-      <button type="button" id="learnBtn" class="learn-open">
-        <span class="learn-open-jp jp-text" aria-hidden="true">あア漢</span>
-        <span class="flex-1 min-w-0 flex flex-col text-left"><b>Bảng chữ</b><span>Nghe cách đọc, xem từ ví dụ và chữ nào đã thuộc</span></span>
-        <span data-icon="arrow-right" class="icon"></span>
-      </button>
+      <!-- HỌC TRƯỚC KHI CHƠI: bảng chữ (learn.js), từ vựng theo chủ đề (vocab.js) -->
+      <div class="learn-row">
+        <button type="button" id="learnBtn" class="learn-open">
+          <span class="learn-open-jp jp-text" aria-hidden="true">あア漢</span>
+          <span class="learn-open-txt"><b>Bảng chữ</b><span>Nghe cách đọc, xem chữ nào đã thuộc</span></span>
+        </button>
+        <button type="button" id="vocabBtn" class="learn-open is-vocab">
+          <span class="learn-open-jp jp-text" aria-hidden="true">単語</span>
+          <span class="learn-open-txt"><b>Từ vựng</b><span>412 từ theo 23 chủ đề, có thẻ ghi nhớ</span></span>
+        </button>
+      </div>
 
       <!-- 1. NHÂN VẬT -->
       <fieldset class="flex flex-col gap-2">
@@ -427,6 +432,19 @@
     </div>
   </div>
 
+  <!-- TỪ VỰNG THEO CHỦ ĐỀ (vocab.js) -->
+  <div id="vocab" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="vocabTitle">
+    <div class="cfg-sheet learn-sheet w-full sm:max-w-3xl flex flex-col bg-[#fffdf9] text-[#1e293b] rounded-t-3xl sm:rounded-3xl mario-frame overflow-hidden">
+      <header class="vocab-header">
+        <button id="vocabBack" type="button" class="hdr-btn bg-white hidden" aria-label="Quay lại"><span data-icon="arrow-right" class="icon vocab-back-icon"></span></button>
+        <div class="min-w-0 flex-1"><h2 id="vocabTitle" class="text-lg font-black leading-tight">Từ vựng</h2><p id="vocabSub" class="vocab-sub"></p></div>
+        <button id="vocabClose" type="button" class="hdr-btn bg-white" aria-label="Đóng từ vựng"><span data-icon="x" class="icon"></span></button>
+      </header>
+      <div id="vocabBody" class="vocab-body"></div>
+      <footer id="vocabFoot" class="vocab-foot"></footer>
+    </div>
+  </div>
+
   <div id="st" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
     <div class="cfg-sheet w-full sm:max-w-3xl flex flex-col bg-[#fffdf9] text-[#1e293b] rounded-t-3xl sm:rounded-3xl mario-frame overflow-hidden">
       <header class="flex items-center justify-between gap-3 px-4 sm:px-5 pt-4 pb-3 border-b-2 border-slate-200 shrink-0">
@@ -551,6 +569,7 @@
 <script src="js/data/kanji-n5.js"></script>
 <script src="js/data/kanji-n4.js"></script>
 <script src="js/data/kanji-all.js"></script>
+<script src="js/data/vocab.js"></script>
 <script src="js/core.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/draw/veggies.js"></script>
@@ -568,6 +587,7 @@
 <script src="js/match.js"></script>
 <script src="js/typing.js"></script>
 <script src="js/learn.js"></script>
+<script src="js/vocab.js"></script>
 <script src="js/main.js"></script>
 <script src="js/pwa.js"></script>
 </body>

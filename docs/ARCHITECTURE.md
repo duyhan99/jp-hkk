@@ -43,6 +43,7 @@ jp-hkk/
 | 6 | `data/kanji-n5.js` | 102 Kanji viết tay (`KANJI_N5`: 79 chữ `lv: 5` + 23 chữ `lv: 4`), nhóm chủ đề (`KANJI_GROUPS`), chữ giống nhau (`KANJI_SIMILAR`) |
 | 6b | `data/kanji-n4.js` | 145 Kanji N4 (`KANJI_N4`), **file sinh tự động** bởi `tools/build-kanji.js` (mục 6d) |
 | 6c | `data/kanji-all.js` | Gộp `KANJI_ALL = KANJI_N5 + KANJI_N4`, mở rộng `KANJI_SIMILAR`, dựng `KANJI_WORDS` (từ ví dụ không trùng, kèm `lv`) |
+| 6d | `data/vocab.js` | `VOCAB_TOPICS` (23 chủ đề) và `VOCAB_ALL` (412 từ: chữ viết, cách đọc, nghĩa) |
 | 7 | `core.js` | Canvas, biến trạng thái game, `load()` / `savec()` cài đặt, mức chất lượng `QUALITY`, màu viền `SOFT_EDGE` |
 | 8 | `audio.js` | Âm thanh 8-bit tự tạo bằng Web Audio (không dùng file mp3) |
 | 9–11 | `draw/veggies.js`, `draw/scenery.js`, `draw/characters.js` | Vẽ rau củ, phong cảnh, nhân vật bằng canvas |
@@ -179,6 +180,14 @@ Trang chủ ──[Chơi]──► start(): tạo danh sách câu hỏi ev[] the
 - `crewMood()` chọn nét mặt từ trạng thái game: mất tim thì buồn, được xu hoặc thắng thì vui, còn lại thỉnh thoảng chớp mắt.
 - Thêm nhân vật: hàm vẽ trong `CREW`, mục trong `CHAR_INFO` (`config.js`), `HAT_FIT`, `CREW_NET_COLOR`, thẻ `data-char` và `data-char-quick` trong `index.html`, danh sách trong `ui.js`.
 - Người chơi cũ được đổi tự động trong `load()` (`core.js`): chiikawa → poko, hachiware → hari, usagi → kitsu, calcifer → kamo.
+
+### 5b-10. Từ vựng theo chủ đề (`vocab.js`, `data/vocab.js`)
+
+- **Màn hình `#vocab`** có 3 lớp: chủ đề → danh sách từ → thẻ ghi nhớ. Xem và lật thẻ **không** ghi tiến độ, giống bảng chữ.
+- **Ván luyện** (`startVocab(id)`): `REVIEW = { type: 'vocab', topic, back }`, mượn khung Màn 3. 10 từ × 2 lượt = 20 câu, lượt đầu `v_mean`, lượt sau `v_listen` hoặc `v_jp`. Mỗi phần tử `ev` có `unit` và `ask` (ép kiểu câu hỏi). Từ sai được hỏi lại một lần cuối ván.
+- **Đơn vị tiến độ** `v:<chữ viết>` nghĩa là nhớ nghĩa, tách khỏi `kw:` (nhớ cách đọc). `questionOfUnit()` trong `daily.js` dựng lại câu hỏi cho lịch ôn.
+- **Đáp án nhiễu** lấy cùng chủ đề và bỏ từ đồng âm (花/鼻). Nghĩa phải khác nhau trên toàn danh sách.
+- **Giọng đọc** dùng khóa là chữ viết để đúng trọng âm; `gen-audio.py` dùng lại file kana có sẵn khi trọng âm giống nhau.
 
 ### 5c. Chất lượng đồ họa tự động (`core.js`, `main.js`)
 
