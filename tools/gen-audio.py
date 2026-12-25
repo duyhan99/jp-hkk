@@ -33,9 +33,10 @@ SAME_SOUND = {'ぢ': 'じ', 'づ': 'ず', 'を': 'お', 'ぢゃ': 'じゃ', 'ぢ
 WORD_KANA = {'はは': "ハ'ハ", 'つかう': "ツカウ'"}
 
 # Cách đọc đúng nhưng khác chữ viết (は cuối câu chào đọc là "wa", フォー) nên không so theo từng chữ
-READ_AS = {'こんにちは': 'コンニチワ', 'こんばんは': 'コンバンワ', 'フォーク': 'フォオク'}
+READ_AS = {'こんにちは': 'コンニチワ', 'こんばんは': 'コンバンワ', 'フォーク': 'フォオク', 'パーティー': 'パアティイ', 'または': 'マタワ'}
 
 def norm(r):  # dạng dài âm: ウ sau hàng オ đọc như オ (きょう = キョオ), イ sau hàng エ đọc như エ (せんせい = センセエ) → coi là khớp
+    r = r.replace('ヅ', 'ズ').replace('ヂ', 'ジ')  # phát âm giống nhau
     pre = lambda i, row: i and r[i - 1] in row
     return ''.join('オ' if c == 'ウ' and pre(i, 'オコゴソゾトドノホボポモヨロヲョ') else 'エ' if c == 'イ' and pre(i, 'エケゲセゼテデネヘベペメレ') else c for i, c in enumerate(r))
 

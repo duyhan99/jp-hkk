@@ -119,9 +119,10 @@ const boxOf = u => (PROG.u[u] ? PROG.u[u].b : -1);
 function progSummary() {
   const kana = (sc) => H.filter(x => boxOf(`${sc}:${x[1]}`) >= PROG_MASTER_BOX).length;
   const ofLv = lv => KANJI_ALL.filter(k => (k.lv || 5) === lv);
+  const vocab = lv => VOCAB_ALL.filter(w => w.lv === lv), learnt = w => boxOf('v:' + w.jp) >= PROG_MASTER_BOX;
   const done = lv => ofLv(lv).filter(k => boxOf('k:' + k.k) >= PROG_MASTER_BOX).length;
   return { hira: kana('hira'), kata: kana('kata'), kanji: done(5), kanji4: done(4), totalKana: H.length, totalKanji: ofLv(5).length, totalKanji4: ofLv(4).length,
-    vocab: VOCAB_ALL.filter(w => boxOf('v:' + w.jp) >= PROG_MASTER_BOX).length, totalVocab: VOCAB_ALL.length };
+    vocab: vocab(5).filter(learnt).length, totalVocab: vocab(5).length, vocab4: vocab(4).filter(learnt).length, totalVocab4: vocab(4).length };
 }
 // Danh sách chữ đang yếu: đã từng sai và hiện ở hộp 0–1, sai nhiều xếp trước
 function progWeak() {
@@ -203,7 +204,8 @@ function renderProgress() {
       ${bar('Katakana', s.kata, s.totalKana, '#38bdf8')}
       ${bar('Kanji N5', s.kanji, s.totalKanji, '#a78bfa')}
       ${bar('Kanji N4', s.kanji4, s.totalKanji4, '#c4b5fd')}
-      ${bar('Từ vựng', s.vocab, s.totalVocab, '#22c55e')}
+      ${bar('Từ vựng N5', s.vocab, s.totalVocab, '#22c55e')}
+      ${bar('Từ vựng N4', s.vocab4, s.totalVocab4, '#86efac')}
       <p class="prog-note">“Đã thuộc” = trả lời đúng ngay lần đầu 3 lần liên tiếp.</p>
     </div>
     <div class="prog-weak">

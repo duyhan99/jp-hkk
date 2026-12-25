@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { openGame } = require('./helpers');
 
-test('dữ liệu từ vựng: đủ trường, không trùng, có giọng thu, romaji và số lượng ghi ở trang chủ đúng', async () => {
+test('dữ liệu từ vựng: đủ trường, không trùng, có giọng thu, romaji đúng, đủ hai cấp', async () => {
   const g = await openGame();
   try {
     await g.page.waitForFunction(() => VOICE.ready);
@@ -11,12 +11,13 @@ test('dữ liệu từ vựng: đủ trường, không trùng, có giọng thu, 
         dup: [...dup('jp'), ...dup('mean')],
         bad: VOCAB_ALL.filter(w => !w.mean || !/^[ぁ-んァ-ヶー]+$/.test(w.kana) || !/^[a-z' ]+$/.test(vRomaji(w)) || !VOICE.files[w.jp]).map(w => w.jp),
         small: VOCAB_TOPICS.filter(t => t.words.length < 10).map(t => t.id),
-        home: $('vocabBtn').textContent.match(/\d+/g).map(Number), real: [VOCAB_ALL.length, VOCAB_TOPICS.length],
+        n: [5, 4].map(lv => vOfLv(lv).length), ids: new Set(VOCAB_TOPICS.map(t => t.id)).size === VOCAB_TOPICS.length,
         rom: ['フォーク', 'こんにちは', 'パーティー', 'チェック'].map(k => vRomaji(VOCAB_ALL.find(w => w.jp === k) || { kana: k }))
       };
     });
     assert.deepEqual([r.dup, r.bad, r.small], [[], [], []]);
-    assert.deepEqual(r.home, r.real);
+    assert.ok(r.n[0] > 550 && r.n[1] > 400, 'số từ mỗi cấp: ' + r.n);
+    assert.ok(r.ids);
     assert.deepEqual(r.rom, ['fooku', 'konnichiwa', 'paatii', 'chekku']);
   } finally { await g.close(); }
 });
@@ -31,7 +32,7 @@ test('câu hỏi: 4 đáp án khác nhau, một đáp án đúng, không có t�
         const words = q.opts.map(o => VOCAB_ALL.find(x => (kind === 'v_jp' ? x.jp : x.mean) === o));
         readingShowForQuestion(q);
         const shown = $('bigRead').textContent;
-        if (new Set(q.opts).size !== 4 || !q.opts.includes(q.ans) || words.filter(x => x.kana === w.kana).length !== 1 || q.unit !== 'v:' + w.jp
+        if (new Set(q.opts).size !== 4 || !q.opts.includes(q.ans) || words.some(x => x.lv !== w.lv) || words.filter(x => x.kana === w.kana).length !== 1 || q.unit !== 'v:' + w.jp
           || (kind === 'v_mean' ? !shown || shown.includes(w.mean) : shown)) out.push(kind + ':' + w.jp);
       }
       return out;
@@ -46,7 +47,13 @@ test('danh sách → lật thẻ không ghi tiến độ → luyện một ván:
     const p = g.page;
     await p.evaluate(() => { selectStageMode(2, true); savec(); });
     await p.click('#vocabBtn');
-    assert.equal(await p.locator('.vocab-topic').count(), 23);
+    const names = () => p.evaluate(() => [...document.querySelectorAll('.vocab-topic')].map(b => VOCAB_TOPICS.find(t => t.id === b.dataset.topic).lv));
+    const n5 = await names();
+    await p.click('[data-vlv="4"]'); // đổi sang N4: chỉ còn chủ đề N4, lựa chọn được nhớ
+    const n4 = await names();
+    assert.deepEqual([new Set(n5), new Set(n4), n5.length + n4.length], [new Set([5]), new Set([4]), await p.evaluate(() => VOCAB_TOPICS.length)]);
+    assert.deepEqual(await p.evaluate(() => [JSON.parse(localStorage.getItem('hira-chiikawa-mario-v4')).vocabLv, document.activeElement.dataset.vlv]), [4, '4']);
+    await p.click('[data-vlv="5"]');
     await p.click('[data-topic="color"]');
     assert.equal(await p.locator('.vocab-row').count(), 12);
     await p.click('[data-v="cards"]');

@@ -33,7 +33,7 @@ Mọi đường dẫn trong game là tương đối nên chạy được dưới
 
 ## Âm thanh (giọng VOICEVOX thu sẵn)
 
-Game phát âm bằng file mp3 thu sẵn, giọng **VOICEVOX:四国めたん**, nên giống nhau trên mọi máy (giọng đọc của trình duyệt khác nhau theo máy, có máy không có tiếng Nhật). Gồm khoảng 860 file (khoảng 2,4 MB): âm tiết đơn (Katakana dùng chung file với Hiragana) và từ vựng thật; cụm chữ ngẫu nhiên được ghép từ các âm tiết đơn. Chữ nào chưa có file thì tự dùng giọng của trình duyệt. Tắt trong **Cài đặt → Giọng đọc thu sẵn**.
+Game phát âm bằng file mp3 thu sẵn, giọng **VOICEVOX:四国めたん**, nên giống nhau trên mọi máy (giọng đọc của trình duyệt khác nhau theo máy, có máy không có tiếng Nhật). Gồm khoảng 1360 file (khoảng 3,9 MB): âm tiết đơn (Katakana dùng chung file với Hiragana) và từ vựng thật; cụm chữ ngẫu nhiên được ghép từ các âm tiết đơn. Chữ nào chưa có file thì tự dùng giọng của trình duyệt. Tắt trong **Cài đặt → Giọng đọc thu sẵn**.
 
 - **Bắt buộc ghi công** `VOICEVOX:四国めたん` (đã có ở trang chủ). Xem `THIRD-PARTY-NOTICES.md`, và tự đọc điều khoản hiện hành của VOICEVOX trước khi phát hành rộng hoặc thương mại.
 - File mp3 được commit nên build/deploy **không** cần VOICEVOX. Chỉ khi thêm/sửa chữ:
@@ -92,7 +92,7 @@ public/                  ← toàn bộ website (deploy thư mục này)
     data/katakana.js     ← Katakana, cặp chữ dễ nhầm, từ ngoại lai
     data/kanji-n5.js     ← 102 Kanji viết tay (79 N5 + 23 chữ N4; Hán Việt, nghĩa, On/Kun, từ ví dụ)
     data/kanji-n4.js     ← 145 Kanji N4, FILE SINH TỰ ĐỘNG (tools/build-kanji.js)
-    data/vocab.js        ← 412 từ vựng cơ bản theo 23 chủ đề
+    data/vocab.js        ← 1025 từ vựng: 34 chủ đề N5, 21 chủ đề N4
     data/kanji-all.js    ← gộp N5+N4 (KANJI_ALL), KANJI_SIMILAR mở rộng, KANJI_WORDS
     core.js              ← canvas, trạng thái game, lưu localStorage
     audio.js             ← âm thanh 8-bit
@@ -132,7 +132,7 @@ Thêm class Tailwind mới vào HTML/JS thì chạy lại `npm run build:css` (h
 - **Chuỗi ngày học:** mỗi ngày đúng đủ 20 câu ở bất kỳ màn nào thì được tính, thưởng 20 xu.
 - **Cửa hàng:** xu kiếm được trong mọi ván được giữ lại để đổi 9 phụ kiện đội đầu cho nhân vật.
 
-**Từ vựng** (nút cạnh Bảng chữ): 412 từ cơ bản theo 23 chủ đề. Mỗi chủ đề có danh sách từ bấm để nghe, thẻ ghi nhớ, và ván luyện 10 từ trong vườn (nhìn từ chọn nghĩa, nghe chọn nghĩa, thấy nghĩa chọn từ). Từ đã luyện vào chung tiến độ và lịch ôn hằng ngày.
+**Từ vựng** (nút cạnh Bảng chữ): 1025 từ, chia hai cấp (khoảng N5: 595 từ, khoảng N4: 430 từ) rồi theo chủ đề. Cấp độ tham khảo danh sách của Jonathan Waller, vì JLPT không công bố danh sách chính thức. Mỗi chủ đề có danh sách từ bấm để nghe, thẻ ghi nhớ, và ván luyện 10 từ trong vườn (nhìn từ chọn nghĩa, nghe chọn nghĩa, thấy nghĩa chọn từ). Từ đã luyện vào chung tiến độ và lịch ôn hằng ngày.
 
 **Bảng chữ** (nút ở đầu trang chủ): học trước khi chơi. Hiragana, Katakana (chữ cơ bản, âm đục, âm ghép) và Kanji N5/N4; chạm để nghe, xem chữ dễ nhầm, âm On/Kun và từ ví dụ. Màu ô theo tiến độ học.
 
@@ -142,7 +142,7 @@ Thêm class Tailwind mới vào HTML/JS thì chạy lại `npm run build:css` (h
 
 - **Từ vựng Katakana**: thêm object `{ jp, romaji, mean, wrongR, wrongJ }` vào `K_CHOON_WORDS`, `K_SOKUON_HATSUON_WORDS` hoặc `K_DAKU_YOON_WORDS` trong `public/js/data/katakana.js`. `wrongR` là 3 cách đọc sai, `wrongJ` là 3 cách viết sai (dùng cho dạng nghe).
 - **Cặp chữ dễ nhầm**: sửa `KATA_CONFUSE` (theo romaji).
-- **Từ vựng**: thêm dòng `chữ viết|cách đọc|nghĩa` vào `public/js/data/vocab.js` (sửa luôn số từ trên nút ở trang chủ nếu đổi số lượng), kiểm tra cách đọc bằng `tools/check-vocab.py`, rồi tạo giọng đọc.
+- **Từ vựng**: thêm dòng `chữ viết|cách đọc|nghĩa` vào `public/js/data/vocab.js` (trong chủ đề đúng cấp), kiểm tra cách đọc bằng `tools/check-vocab.py`, rồi tạo giọng đọc.
 - **Kanji N5**: thêm object vào `KANJI_N5` trong `public/js/data/kanji-n5.js` (nhớ trường `lv: 5`). **Kanji N4**: thêm vào `tools/kanji-n4-authored.json` rồi chạy `tools/build-kanji.js`. Từ ví dụ dạng `['学校', 'がっこう', 'trường học', ['がくこう', ...]]`, phần tử thứ 4 (không bắt buộc) là các cách đọc sai hay gặp, sẽ được ưu tiên làm đáp án nhiễu. Chữ trông giống nhau khai báo trong `KANJI_SIMILAR`. Muốn làm N4 có thể tạo file `kanji-n4.js` cùng cấu trúc.
 - Trường âm ー ghi romaji bằng nguyên âm đôi: コーヒー = `koohii`.
 

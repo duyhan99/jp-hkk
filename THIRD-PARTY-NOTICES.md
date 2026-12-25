@@ -38,6 +38,8 @@ Các file trong `public/audio/` (âm tiết và từ vựng) được tạo bằ
 
 `public/js/data/vocab.js` do dự án tự chọn từ và tự soạn nghĩa tiếng Việt. JMdict (EDRDG) chỉ được dùng để kiểm tra cách đọc (`tools/check-vocab.py`), không có nội dung nào được chép vào file.
 
+Việc xếp cấp N5/N4 tham khảo **JLPT Resources** của **Jonathan Waller** (http://www.tanos.co.uk/jlpt/, giấy phép Creative Commons BY), qua bản dữ liệu trong GitHub `stephenmk/yomitan-jlpt-vocab`. Dự án có điều chỉnh: xếp lại một số từ, bổ sung từ đời thường, tự chia chủ đề và tự soạn nghĩa tiếng Việt.
+
 ## Nhân vật và hình ảnh
 
 Các nhân vật Poko, Hari, Kitsu, Kamo, bác Guma và モジバケ là hình gốc của dự án, vẽ bằng code và nằm trong giấy phép MIT.

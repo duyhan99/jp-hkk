@@ -1,5 +1,5 @@
 /* ============================================================================================
-   TỪ VỰNG THEO CHỦ ĐỀ (#vocab): danh sách từ → thẻ ghi nhớ → luyện trong vườn
+   TỪ VỰNG THEO CẤP N5/N4 VÀ CHỦ ĐỀ (#vocab): chọn cấp, chủ đề → danh sách từ → thẻ ghi nhớ → luyện trong vườn
    - Dữ liệu: data/vocab.js. Đơn vị học trong tiến độ: "v:<chữ viết>" (nhớ NGHĨA; "kw:" của Kanji là nhớ cách đọc).
    - Xem danh sách và lật thẻ KHÔNG ghi tiến độ; chỉ trả lời trong ván luyện mới tính (như bảng chữ).
    - Ván luyện: REVIEW.type = 'vocab', mượn khung Màn 3. Mỗi từ được hỏi 2 lần theo 2 kiểu khác nhau.
@@ -8,15 +8,17 @@ const VOCAB_ROUND = 10; // số từ mỗi ván (×2 câu = đủ mục tiêu ng
 const vUnit = w => 'v:' + w.jp;
 const vRomaji = w => w.romaji || kanaToRomaji(w.kana);
 const vRead = w => (w.kana === w.jp ? vRomaji(w) : `<span class="jp-text">${w.kana}</span> · ${vRomaji(w)}`);
+const vocabLv = () => (CFG.vocabLv === 4 ? 4 : 5);
+const vOfLv = lv => VOCAB_ALL.filter(w => w.lv === lv);
 const vDone = words => words.filter(w => learnState(vUnit(w)) === 'done').length;
 const VOCAB = { topic: null, view: 'topics', deck: [], total: 0, flipped: false, ret: null };
 
 /* ---- Câu hỏi: v_mean (thấy từ → chọn nghĩa), v_jp (thấy nghĩa → chọn từ), v_listen (nghe → chọn nghĩa) ---- */
 function mkVocab(kind) {
   const w = drawFromDeck('v1', () => VOCAB_ALL);
-  // Đáp án nhiễu: ưu tiên cùng chủ đề; bỏ từ đồng âm vì khi nghe không phân biệt được
+  // Đáp án nhiễu: ưu tiên cùng chủ đề, rồi cùng cấp; bỏ từ đồng âm vì khi nghe không phân biệt được
   const ok = x => x.jp !== w.jp && x.kana !== w.kana;
-  const wrong = pickDistinct([VOCAB_ALL.filter(x => ok(x) && x.t === w.t), VOCAB_ALL.filter(ok)], 3, x => x.jp, [w.jp]);
+  const wrong = pickDistinct([VOCAB_ALL.filter(x => ok(x) && x.t === w.t), VOCAB_ALL.filter(x => ok(x) && x.lv === w.lv)], 3, x => x.jp, [w.jp]);
   const toJp = kind === 'v_jp';
   const read = { kind: 'word', jp: w.jp, kana: w.kana, mean: w.mean, romaji: w.romaji, reveal: kind !== 'v_mean', hideMean: true };
   return { pr: '', big: toJp ? w.mean : kind === 'v_listen' ? '🔊' : w.jp, ans: toJp ? w.jp : w.mean, opts: sh([w, ...wrong]).map(x => (toJp ? x.jp : x.mean)), say: w.jp, read, vocab: toJp ? 'jp' : 'mean' };
@@ -42,7 +44,7 @@ function startVocab(id) {
   REVIEW = { type: 'vocab', topic, back };
   $('hdrBadge').textContent = '単語 GAME';
   $('hdrTitle').innerHTML = '<span class="hidden sm:inline">だいこん </span>TỪ VỰNG';
-  $('hdrSub').textContent = `Chủ đề ${topic.name}: nhìn chữ, nghe và nhớ nghĩa của ${Math.min(VOCAB_ROUND, topic.words.length)} từ mỗi ván.`;
+  $('hdrSub').textContent = `N${topic.lv} · ${topic.name}: nhìn chữ, nghe và nhớ nghĩa của ${Math.min(VOCAB_ROUND, topic.words.length)} từ mỗi ván.`;
   start();
 }
 function vocabEndText(win) {
@@ -56,14 +58,18 @@ function renderVocab(focus) {
   const t = VOCAB.topic, body = $('vocabBody'), foot = $('vocabFoot');
   $('vocabBack').classList.toggle('hidden', VOCAB.view === 'topics');
   $('vocabTitle').textContent = t ? `${t.icon} ${t.name}` : 'Từ vựng';
-  $('vocabSub').textContent = t ? `Đã thuộc ${vDone(t.words)}/${t.words.length} từ` : `Đã thuộc ${vDone(VOCAB_ALL)}/${VOCAB_ALL.length} từ`;
+  const lv = vocabLv(), ofLv = vOfLv(lv);
+  $('vocabSub').textContent = t ? `N${t.lv} · Đã thuộc ${vDone(t.words)}/${t.words.length} từ` : `N${lv} · Đã thuộc ${vDone(ofLv)}/${ofLv.length} từ`;
   body.classList.toggle('is-card', VOCAB.view === 'card');
   foot.classList.toggle('hidden', VOCAB.view === 'topics');
   if (VOCAB.view === 'topics') {
-    body.innerHTML = `<div class="vocab-topics">${VOCAB_TOPICS.map(x => {
+    const lvBtn = n => `<button type="button" data-vlv="${n}" aria-pressed="${n === lv}">N${n}</button>`;
+    body.innerHTML = `<div class="vocab-lv"><div class="learn-lv" role="group" aria-label="Cấp độ từ vựng">${lvBtn(5)}${lvBtn(4)}</div><p>${lv === 5 ? 'Từ cơ bản, nên học trước' : 'Học tiếp khi đã quen N5'}</p></div>
+      <div class="vocab-topics">${VOCAB_TOPICS.filter(x => x.lv === lv).map(x => {
       const n = vDone(x.words), total = x.words.length;
       return `<button type="button" class="vocab-topic${n === total ? ' is-done' : ''}" data-topic="${x.id}"><span class="vocab-emoji" aria-hidden="true">${x.icon}</span><b>${x.name}</b><small>${n ? `Đã thuộc ${n}/${total}` : `${total} từ`}</small><span class="prog-track" aria-hidden="true"><span class="prog-fill" style="width:${100 * n / total}%;background:#22c55e"></span></span></button>`;
-    }).join('')}</div>`;
+    }).join('')}</div>
+    <p class="vocab-credit">JLPT không công bố danh sách từ chính thức. Cấp độ ở đây tham khảo danh sách của Jonathan Waller (tanos.co.uk, CC BY).</p>`;
   } else if (VOCAB.view === 'list') {
     body.innerHTML = `<div class="vocab-list">${t.words.map(w => {
       const st = learnState(vUnit(w));
@@ -130,6 +136,7 @@ $('vocab').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.topic) { VOCAB.topic = VOCAB_TOPICS.find(t => t.id === b.dataset.topic); VOCAB.view = 'list'; renderVocab('#vocabBack'); }
+  else if (b.dataset.vlv) { CFG.vocabLv = +b.dataset.vlv; savec(); renderVocab(`[data-vlv="${b.dataset.vlv}"]`); }
   else if (b.dataset.vsay) say(b.dataset.vsay);
   else if (b.dataset.v) vocabAct(b.dataset.v);
 });
