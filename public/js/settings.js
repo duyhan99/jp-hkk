@@ -190,7 +190,7 @@ $('none').onclick = () => {
 };
 
 $('rst').onclick = () => {
-  CFG = Object.assign({}, DEFAULT, { char: CFG.char, stageMode: CFG.stageMode, script: CFG.script });
+  CFG = Object.assign({}, DEFAULT, { char: CFG.char, stageMode: CFG.stageMode, script: CFG.script, vocabLv: CFG.vocabLv });
   savec();
   buildSettingsUI();
   setCfgMsg('Đã khôi phục mặc định', true);

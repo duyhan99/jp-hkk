@@ -35,6 +35,7 @@ const DEFAULT = {
   kanjiReading: true, // Màn 3: hiện phiên âm (hiragana + romaji) dưới chữ Kanji
   voice: true, // dùng giọng thu sẵn (VOICEVOX) khi có; tắt thì dùng giọng đọc của trình duyệt
   char: 'poko',
+  vocabLv: 5, // cấp đang chọn ở màn Từ vựng (5 = N5, 4 = N4)
   sfx: true
 };
 
