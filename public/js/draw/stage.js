@@ -1,80 +1,6 @@
 /* ============================================================================================
-   9. VẼ CHƯỚNG NGẠI VẬT MARIO (ỐNG NƯỚC, GOOMBA, KOOPA, GẠCH QUESTION BLOCK) & THANH HUD
+   9. VẼ CẢNH CÁC MÀN & THANH HUD
    ============================================================================================ */
-function drawMarioObstacle(ctx, x, gy, type = 'pipe', done = false) {
-  ctx.save();
-  ctx.translate(x, gy);
-
-  if (type === 'pipe') {
-    const pGrad = ctx.createLinearGradient(-24, -56, 24, -56);
-    pGrad.addColorStop(0, '#16a34a');
-    pGrad.addColorStop(0.3, '#86efac');
-    pGrad.addColorStop(0.7, '#22c55e');
-    pGrad.addColorStop(1, '#14532d');
-    ctx.fillStyle = pGrad;
-    ctx.strokeStyle = SOFT_EDGE;
-    ctx.lineWidth = 3;
-    ctx.fillRect(-22, -48, 44, 48);
-    ctx.strokeRect(-22, -48, 44, 48);
-    ctx.fillRect(-26, -62, 52, 16);
-    ctx.strokeRect(-26, -62, 52, 16);
-  } else if (type === 'goomba') {
-    const flatten = done ? 0.45 : 1;
-    ctx.scale(1, flatten);
-    const step = done ? 0 : Math.sin(T * 8) * 3;
-    ctx.fillStyle = '#1e1410';
-    ctx.beginPath();
-    ctx.ellipse(-7, -4 + step * 0.3, 6.5, 4, 0, 0, Math.PI * 2);
-    ctx.ellipse(7, -4 - step * 0.3, 6.5, 4, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fde68a';
-    ctx.strokeStyle = SOFT_EDGE;
-    ctx.lineWidth = 2.8;
-    ctx.beginPath();
-    ctx.roundRect(-10, -18, 20, 14, 5);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#b45309';
-    ctx.beginPath();
-    ctx.moveTo(-22, -16);
-    ctx.quadraticCurveTo(0, -48, 22, -16);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  } else if (type === 'koopa') {
-    ctx.fillStyle = '#22c55e';
-    ctx.strokeStyle = SOFT_EDGE;
-    ctx.lineWidth = 2.8;
-    ctx.beginPath();
-    ctx.ellipse(0, -18, 20, 16, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#fef08a';
-    ctx.beginPath();
-    ctx.ellipse(0, -12, 15, 7, 0, 0, Math.PI);
-    ctx.fill();
-    ctx.stroke();
-  } else {
-    const bounce = done ? 0 : Math.sin(T * 5) * 3;
-    ctx.translate(0, -56 + bounce);
-    ctx.fillStyle = done ? '#d6d3d1' : '#facc15';
-    ctx.strokeStyle = SOFT_EDGE;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(-20, -20, 40, 40, 5);
-    ctx.fill();
-    ctx.stroke();
-    if (!done) {
-      ctx.fillStyle = '#92400e';
-      ctx.font = '900 22px ' + FF;
-      ctx.textAlign = 'center';
-      ctx.fillText('?', 0, 8);
-    }
-  }
-
-  ctx.restore();
-}
-
 /* Vẽ sẵn từng kiểu củ cải (theo cỡ + góc) thành ảnh nhỏ rồi dán lại: ~70 củ/khung hình thay vì vẽ lại hàng chục nét mỗi củ */
 const _radishSprites = {};
 const RADISH_BOX = 104;
@@ -111,7 +37,7 @@ function drawCachedRadish(ctx, x, y, rowCfg, tilt) {
   ctx.drawImage(spr, x - RADISH_BOX / 2, y - RADISH_BOX / 2, RADISH_BOX, RADISH_BOX);
 }
 
-function drawMarioStage1GardenGround(ctx, camX, groundY) {
+function drawStage1GardenGround(ctx, camX, groundY) {
   ctx.save();
   const h = LOGICAL_H - groundY;
 
@@ -202,7 +128,7 @@ function drawMarioStage1GardenGround(ctx, camX, groundY) {
   ctx.restore();
 }
 
-function drawMarioStage1VeggiePatch(ctx, GY, currentLives, customX, scale) {
+function drawStage1VeggiePatch(ctx, GY, currentLives, customX, scale) {
   ctx.save();
   const baseX = customX !== undefined ? customX : 108;
   const s = scale !== undefined ? scale : 1;
@@ -329,33 +255,27 @@ function drawMarioStage1VeggiePatch(ctx, GY, currentLives, customX, scale) {
     drawDaikonRadish(ctx, rx, -2, 0.46, (idx % 2 === 0 ? -0.06 : 0.06), true);
   });
 
-  // 6. Bảng hiệu "🍄 やさい畑 🍅" thiết kế theo Khối Vàng Super Mario (? Block) cắm trên vườn rau
-  ctx.fillStyle = '#15803d';
+  // 6. Bảng gỗ "🍅 やさい畑 🥕" cắm trên vườn rau
+  ctx.fillStyle = '#8a5429';
   ctx.strokeStyle = SOFT_EDGE;
   ctx.lineWidth = 2.2;
-  ctx.fillRect(-5, -56, 10, 22);
-  ctx.strokeRect(-5, -56, 10, 22);
-
-  ctx.fillStyle = '#facc15';
+  [-34, 27].forEach(px => { ctx.fillRect(px, -58, 7, 24); ctx.strokeRect(px, -58, 7, 24); });
+  ctx.fillStyle = '#e2b578';
   ctx.beginPath();
-  ctx.roundRect(-52, -80, 104, 26, 5);
+  ctx.roundRect(-54, -81, 108, 27, 8);
   ctx.fill();
   ctx.stroke();
-
-  // Viền cam bên trong & 4 đinh tán góc kiểu khối vàng Mario
-  ctx.strokeStyle = '#d97706';
-  ctx.lineWidth = 1.6;
-  ctx.strokeRect(-49, -77, 98, 20);
-  ctx.fillStyle = '#92400e';
-  [[-47, -75], [44, -75], [-47, -60], [44, -60]].forEach(([rx, ry]) => {
-    ctx.fillRect(rx, ry, 3, 3);
+  // vân gỗ
+  ctx.strokeStyle = 'rgba(138, 84, 41, 0.45)';
+  ctx.lineWidth = 1.4;
+  [[-46, -76, 18], [22, -76, 24], [-40, -58, 30], [14, -58, 20]].forEach(([gx, gyy, w]) => {
+    ctx.beginPath(); ctx.moveTo(gx, gyy); ctx.lineTo(gx + w, gyy); ctx.stroke();
   });
-
-  ctx.fillStyle = '#1e1410';
+  ctx.fillStyle = '#4a2711';
   ctx.font = '900 11.5px "M PLUS Rounded 1c", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('🍄 やさい畑 🍅', 0, -67);
+  ctx.fillText('🍅 やさい畑 🥕', 0, -67);
 
   ctx.restore();
 }
@@ -616,12 +536,12 @@ function drawStage1Scene(ctx) {
   if (window.USE_BAKED_STAGE1 !== false && stage1BakedReady()) drawStage1Parallax(ctx);
   else drawStage1ParallaxLive(ctx);
 
-  // Nền đất & luống vườn rau Màn 1 theo phong cách game Super Mario
-  drawMarioStage1GardenGround(ctx, cam, GY);
+  // Nền đất & luống vườn rau Màn 1 theo kiểu cắt lớp
+  drawStage1GardenGround(ctx, cam, GY);
 
   const startGardenX = 82 - cam;
   if (startGardenX > -200 && startGardenX < LOGICAL_W + 200) {
-    drawMarioStage1VeggiePatch(ctx, GY, lives, startGardenX, 0.92);
+    drawStage1VeggiePatch(ctx, GY, lives, startGardenX, 0.92);
   }
 
   const firstPart2Idx = ev.findIndex(item => item.s === 2);
@@ -683,16 +603,16 @@ function drawStage1Scene(ctx) {
       drawDaikonRadish(ctx, radishX + 18, GY - 28, 0.65, true, 0.45);
     }
 
-    // Lược bỏ chướng ngại vật ở Phần 1 (e.s === 1), giữ nguyên chướng ngại vật ở Phần 2 và Phần 3 (e.s >= 2)
+    // Phần 2 và 3 có dấu vết của băng trộm, Phần 1 chỉ có củ cải
     if (e.s >= 2) {
-      drawMarioObstacle(ctx, sx, GY, e.obsType, e.done);
+      drawClue(ctx, sx, GY, e.clue, e.done);
     }
   });
 
   const endScreenX = mx - cam;
   if (endScreenX > -350 && endScreenX < LOGICAL_W + 350) {
     drawIchibaYataiStall(ctx, endScreenX - 180, GY, 0.85);
-    drawMarioStage1VeggiePatch(ctx, GY, lives, endScreenX - 15, 0.95);
+    drawStage1VeggiePatch(ctx, GY, lives, endScreenX - 15, 0.95);
     if (mode === 'win') {
       drawBuyerScene(ctx, GY, anim, endScreenX + 215, endScreenX - 15);
     }

@@ -39,7 +39,7 @@ function selectCharacter(charKey) {
   if (!CHAR_INFO[charKey]) charKey = 'poko';
   CFG.char = charKey;
   savec();
-  playMarioSfx('select');
+  playSfx('select');
 
   document.querySelectorAll('[data-char]').forEach(el => {
     const k = el.getAttribute('data-char');
@@ -62,7 +62,7 @@ function selectStageMode(stageNum, silent) {
   REVIEW = null; // chọn màn thủ công thì thoát chế độ ôn tập
   CFG.stageMode = +stageNum;
   savec();
-  if (!silent) playMarioSfx('select');
+  if (!silent) playSfx('select');
 
   document.querySelectorAll('[data-stage-mode]').forEach(el => {
     const on = +el.getAttribute('data-stage-mode') === CFG.stageMode;
@@ -127,7 +127,7 @@ function selectScript(script, silent) {
   if (!SCRIPT_INFO[script]) script = 'hira';
   CFG.script = script;
   savec();
-  if (!silent) playMarioSfx('select');
+  if (!silent) playSfx('select');
 
   document.querySelectorAll('[data-script]').forEach(el => {
     const on = el.getAttribute('data-script') === script;

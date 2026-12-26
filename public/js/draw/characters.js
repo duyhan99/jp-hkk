@@ -10,7 +10,8 @@ function crewMood() {
   return T % 3.6 > 3.47 ? 'blink' : 'normal';
 }
 
-const CREW = (() => {
+// Bộ cọ dùng chung cho nhân vật và kẻ trộm (thieves.js)
+const KIT = (() => {
   const INK = '#3a281f';
   // Hình khối: tô rồi viền; lw = 0 thì không viền
   const shape = (c, fill, build, lw = 3) => {
@@ -26,6 +27,11 @@ const CREW = (() => {
     c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.stroke();
   };
   const inside = (c, build, draw) => { c.save(); c.beginPath(); build(c); c.clip(); draw(); c.restore(); };
+  return { INK, shape, oval, line, inside };
+})();
+
+const CREW = (() => {
+  const { INK, shape, oval, line, inside } = KIT;
   const arm = (c, col, x, y, r) => shape(c, col, oval(x, y, 7.5, 5, r));
   const feet = (c, col, s, dx = 10, r = 6.5) => { shape(c, col, oval(-dx + s, -2, r, 5)); shape(c, col, oval(dx - s, -2, r, 5)); };
 

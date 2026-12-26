@@ -42,7 +42,4 @@ Việc xếp cấp N5/N4 tham khảo **JLPT Resources** của **Jonathan Waller*
 
 ## Nhân vật và hình ảnh
 
-Các nhân vật Poko, Hari, Kitsu, Kamo, bác Guma và モジバケ là hình gốc của dự án, vẽ bằng code và nằm trong giấy phép MIT.
-
-Kẻ trộm hình nấm và một số chướng ngại vật mô phỏng phong cách Super Mario. Hình tượng này thuộc về chủ sở hữu tương ứng, **không** nằm trong giấy phép MIT của dự án.
-Muốn phát hành rộng hoặc thương mại cần thay bằng hình gốc.
+Các nhân vật Poko, Hari, Kitsu, Kamo, bác Guma, băng trộm rau (Uribo, Moguta, Kasuke), モジバケ, đồ vật trong cảnh và hiệu ứng âm thanh là bản gốc của dự án, vẽ bằng code và nằm trong giấy phép MIT.

@@ -37,3 +37,29 @@ test('trang chủ trên điện thoại: không thẻ nào tràn mép', async ()
     } finally { await g.close(); }
   }));
 });
+
+test('băng trộm và dấu vết: mỗi loại một hình, đổi hình theo diễn biến, đủ âm thanh, không còn tên cũ', async () => {
+  const g = await openGame();
+  try {
+    const r = await g.page.evaluate(async () => {
+      const snap = fn => { const c = document.createElement('canvas'); c.width = c.height = 200; T = 1; fn(c.getContext('2d')); return c.toDataURL(); };
+      const thieves = THIEF_TYPES.flatMap(t => [snap(x => drawVeggieThief(x, 100, 150, t)), snap(x => drawVeggieThief(x, 100, 150, t, 0, 1)), snap(x => drawVeggieThief(x, 80, 180, t, .05))]);
+      const clues = CLUE_TYPES.flatMap(t => [snap(x => drawClue(x, 100, 150, t)), snap(x => drawClue(x, 100, 150, t, true))]);
+      const real = ensureAudio, peaks = {}; ensureAudio = () => {};
+      for (const k of ['coin', 'kick', 'jump', 'bad', 'win', 'select']) {
+        audioCtx = new OfflineAudioContext(1, 44100, 44100); playSfx(k);
+        peaks[k] = (await audioCtx.startRendering()).getChannelData(0).reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+      }
+      audioCtx = null; ensureAudio = real;
+      CFG.stageMode = 1; REVIEW = null; start();
+      const used = new Set(ev.map(e => e.clue)); $('homeBtn').click();
+      return { shapes: new Set([...thieves, ...clues]).size, total: thieves.length + clues.length, peaks: Object.values(peaks), used: [...used].every(c => CLUE_TYPES.includes(c)) && used.size === CLUE_TYPES.length,
+        src: [drawVeggieThief, drawClue, start, playSfx].map(String).join('') };
+    });
+    assert.equal(r.shapes, r.total);
+    assert.ok(r.peaks.every(v => v > .05 && v < .9), 'âm lượng: ' + r.peaks);
+    assert.ok(r.used);
+    assert.doesNotMatch(r.src, /goomba|koopa|mario/i);
+    assert.deepEqual(g.errors, []);
+  } finally { await g.close(); }
+});

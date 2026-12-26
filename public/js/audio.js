@@ -1,5 +1,5 @@
 /* ============================================================================================
-   2. BỘ TỔNG HỢP ÂM THANH 8-BIT KIỂU SUPER MARIO (WEB AUDIO API)
+   2. HIỆU ỨNG ÂM THANH: GÕ GỖ & CHUÔNG NHỎ (tự soạn, tổng hợp bằng WEB AUDIO API)
    ============================================================================================ */
 let audioCtx = null;
 function ensureAudio() {
@@ -12,91 +12,33 @@ function ensureAudio() {
   }
 }
 
-function playMarioSfx(type) {
+// Một nốt: tần số f (trượt tới f2 nếu có), bắt đầu sau at giây, tắt dần trong dur giây
+function sfxTone(f, at, dur, vol, type = 'sine', f2 = 0) {
+  const t = audioCtx.currentTime + at, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * .6);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + .004);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + .01);
+}
+// Chuông: âm gốc cùng một họa âm lệch cho ra tiếng kim loại; gõ gỗ: âm rất ngắn, tụt cao độ
+const sfxBell = (f, at, vol = .14, dur = .5) => { sfxTone(f, at, dur, vol); sfxTone(f * 2.76, at, dur * .45, vol * .3); };
+const sfxWood = (f, at, vol = .24) => { sfxTone(f, at, .07, vol, 'triangle', f * .7); sfxTone(f * 2.4, at, .025, vol * .35); };
+const SFX = {
+  coin: () => sfxBell(1174.66, 0),
+  kick: () => { sfxWood(520, 0); sfxWood(780, .07); },
+  jump: () => sfxTone(294, 0, .14, .13, 'triangle', 392),
+  bad: () => { sfxWood(233, 0, .3); sfxWood(175, .16, .32); },
+  win: () => { [587.33, 659.25, 880, 987.77].forEach((f, k) => { sfxWood(f / 2, k * .13, .16); sfxBell(f, k * .13, .1, .4); }); sfxBell(1174.66, .56, .12, .9); sfxBell(880, .56, .08, .9); },
+  select: () => sfxWood(880, 0, .16),
+};
+function playSfx(type) {
   if (!CFG.sfx) return;
   try {
     ensureAudio();
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-
-    if (type === 'coin') {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = 'square';
-      o.frequency.setValueAtTime(987.77, now);
-      o.frequency.setValueAtTime(1318.51, now + 0.075);
-      g.gain.setValueAtTime(0.11, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-      o.connect(g);
-      g.connect(audioCtx.destination);
-      o.start(now);
-      o.stop(now + 0.35);
-    } else if (type === 'kick') {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = 'square';
-      o.frequency.setValueAtTime(140, now);
-      o.frequency.exponentialRampToValueAtTime(880, now + 0.14);
-      g.gain.setValueAtTime(0.13, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-      o.connect(g);
-      g.connect(audioCtx.destination);
-      o.start(now);
-      o.stop(now + 0.22);
-    } else if (type === 'jump') {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = 'square';
-      o.frequency.setValueAtTime(180, now);
-      o.frequency.exponentialRampToValueAtTime(620, now + 0.18);
-      g.gain.setValueAtTime(0.09, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
-      o.connect(g);
-      g.connect(audioCtx.destination);
-      o.start(now);
-      o.stop(now + 0.19);
-    } else if (type === 'bad') {
-      const notes = [493.88, 698.46, 659.25, 587.33, 523.25];
-      notes.forEach((f, idx) => {
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(f, now + idx * 0.065);
-        g.gain.setValueAtTime(0.12, now + idx * 0.065);
-        g.gain.exponentialRampToValueAtTime(0.001, now + (idx + 1) * 0.065);
-        o.connect(g);
-        g.connect(audioCtx.destination);
-        o.start(now + idx * 0.065);
-        o.stop(now + (idx + 1) * 0.065);
-      });
-    } else if (type === 'win') {
-      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
-      const durs = [0.1, 0.1, 0.1, 0.18, 0.12, 0.35];
-      let t = now;
-      notes.forEach((f, idx) => {
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = 'square';
-        o.frequency.setValueAtTime(f, t);
-        g.gain.setValueAtTime(0.1, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + durs[idx]);
-        o.connect(g);
-        g.connect(audioCtx.destination);
-        o.start(t);
-        o.stop(t + durs[idx]);
-        t += durs[idx];
-      });
-    } else if (type === 'select') {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = 'square';
-      o.frequency.setValueAtTime(660, now);
-      g.gain.setValueAtTime(0.07, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-      o.connect(g);
-      g.connect(audioCtx.destination);
-      o.start(now);
-      o.stop(now + 0.07);
-    }
+    if (audioCtx && SFX[type]) SFX[type]();
   } catch (e) {}
 }
