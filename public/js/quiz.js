@@ -277,6 +277,60 @@ function voicePlaylist(t) {
   return fs.every(Boolean) ? fs : null;
 }
 
+/* Nạp sẵn giọng đọc để phát được ngay, không phải chờ tải và giải mã lúc cần:
+   - tốc độ thường: giải mã sẵn thành AudioBuffer, phát bằng Web Audio (trễ ít nhất)
+   - tốc độ khác: giữ sẵn thẻ Audio, vì Web Audio đổi tốc độ thì méo cao độ
+   - iPhone/iPad đời cũ (không có navigator.audioSession): Web Audio bị tắt theo nút gạt im lặng nên cũng dùng thẻ Audio */
+const VOICE_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const VOICE_WARM_MAX = 60;
+const voiceWarm = new Map(); // file → { buf, at } hoặc { el }
+const voiceRate = () => Math.min(1.5, Math.max(0.6, (+CFG.rate || 0.75) / 0.75));
+const voiceUseWeb = () => Math.abs(voiceRate() - 1) < 0.01 && (!VOICE_IOS || !!navigator.audioSession);
+
+// Vị trí bắt đầu có tiếng (bỏ khoảng lặng đầu file, chừa 8ms cho khỏi cụt âm)
+function voiceOnset(buf) {
+  const d = buf.getChannelData(0);
+  let peak = 0;
+  for (let k = 0; k < d.length; k++) peak = Math.max(peak, Math.abs(d[k]));
+  let k = 0;
+  while (k < d.length && Math.abs(d[k]) < peak * 0.02) k++;
+  return Math.max(0, k / buf.sampleRate - 0.008);
+}
+
+function voicePreload(...texts) {
+  try {
+    const web = voiceUseWeb();
+    texts.forEach(t => (t && voicePlaylist(t) || []).forEach(f => {
+      const old = voiceWarm.get(f);
+      if (old && (web ? 'buf' in old : old.el)) return;
+      if (web && !audioCtx) ensureAudio();
+      if (web && !audioCtx) return;
+      const item = web ? { buf: null, at: 0 } : { el: new Audio(VOICE_BASE + f) };
+      voiceWarm.set(f, item);
+      if (voiceWarm.size > VOICE_WARM_MAX) voiceWarm.delete(voiceWarm.keys().next().value);
+      if (!web) { item.el.preload = 'auto'; return; }
+      fetch(VOICE_BASE + f).then(r => r.arrayBuffer())
+        .then(b => new Promise((ok, no) => audioCtx.decodeAudioData(b, ok, no)))
+        .then(buf => { item.at = voiceOnset(buf); item.buf = buf; })
+        .catch(() => { voiceWarm.delete(f); });
+    }));
+  } catch (e) { /* không nạp sẵn được thì lúc đọc sẽ tải như thường */ }
+}
+
+// Phát ngay bản đã giải mã; trả về false nếu chưa sẵn sàng
+function playWarmBuffer(f, onended) {
+  const w = voiceWarm.get(f);
+  if (!w || !w.buf || !voiceUseWeb() || !audioCtx || audioCtx.state !== 'running') return false;
+  if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch (e) { /* bỏ qua */ } }
+  const src = audioCtx.createBufferSource();
+  src.buffer = w.buf;
+  src.connect(audioCtx.destination);
+  src.onended = onended;
+  VOICE.cur = { pause: () => src.stop() };
+  src.start(0, w.at);
+  return true;
+}
+
 function stopVoice() {
   VOICE.token++;
   if (VOICE.cur) { try { VOICE.cur.pause(); } catch (e) { /* bỏ qua */ } VOICE.cur = null; }
@@ -284,11 +338,14 @@ function stopVoice() {
 
 function playPlaylist(list) {
   const my = ++VOICE.token;
-  const rate = Math.min(1.5, Math.max(0.6, (+CFG.rate || 0.75) / 0.75));
+  const rate = voiceRate();
   let i = 0;
   const next = () => {
     if (my !== VOICE.token || i >= list.length) return;
-    const a = new Audio(VOICE_BASE + list[i++]);
+    const f = list[i++];
+    if (playWarmBuffer(f, () => setTimeout(next, 60))) return;
+    const warm = voiceWarm.get(f), a = (warm && warm.el) || new Audio(VOICE_BASE + f);
+    if (warm && warm.el) a.currentTime = 0;
     a.preservesPitch = true; a.playbackRate = rate;
     VOICE.cur = a;
     a.onended = () => setTimeout(next, 60);
@@ -532,6 +589,7 @@ function ask() {
   forced = e.unit ? questionOfUnit(e.unit) : null;
   cur = mk(e.ask || (forced ? forced.kind : e.kind));
   forced = null;
+  voicePreload(cur.say);
 
   $('p').classList.remove('hidden');
   $('quizBody').classList.remove('hidden');
