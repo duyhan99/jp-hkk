@@ -160,7 +160,7 @@ Vẫn có thể giữ Google Sites: Insert → Embed → **By URL** → dán lin
 
 ## Lưu ý
 
-Nhân vật (Poko, Hari, Kitsu, Kamo, bác Guma, モジバケ) là hình gốc của dự án, vẽ bằng code. Kẻ trộm hình nấm và vài chướng ngại vật vẫn còn kiểu Mario, thuộc bên khác; nên thay nếu chia sẻ rộng hoặc thương mại hóa.
+Nhân vật (Poko, Hari, Kitsu, Kamo, bác Guma), băng trộm rau (Uribo, Moguta, Kasuke), trùm モジバケ, đồ vật và hiệu ứng âm thanh đều là bản gốc của dự án, tạo bằng code.
 
 ## Giấy phép
 

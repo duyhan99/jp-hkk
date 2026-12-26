@@ -165,10 +165,10 @@ function shopTap(id) {
   if (!DAILY.own.includes(id)) {
     if (DAILY.coins < h.price) return;
     DAILY.coins -= h.price; DAILY.own.push(id); DAILY.hat = id;
-    playMarioSfx('coin'); msg = `Đã mua ${h.name} và đội luôn!`;
+    playSfx('coin'); msg = `Đã mua ${h.name} và đội luôn!`;
   } else {
     DAILY.hat = DAILY.hat === id ? '' : id;
-    playMarioSfx('select'); msg = DAILY.hat ? `Đang đội ${h.name}.` : `Đã cất ${h.name}.`;
+    playSfx('select'); msg = DAILY.hat ? `Đang đội ${h.name}.` : `Đã cất ${h.name}.`;
   }
   dailySave();
   renderShop(msg);

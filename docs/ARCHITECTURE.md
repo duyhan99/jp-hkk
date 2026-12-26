@@ -45,8 +45,9 @@ jp-hkk/
 | 6c | `data/kanji-all.js` | Gộp `KANJI_ALL = KANJI_N5 + KANJI_N4`, mở rộng `KANJI_SIMILAR`, dựng `KANJI_WORDS` (từ ví dụ không trùng, kèm `lv`) |
 | 6d | `data/vocab.js` | `VOCAB_TOPICS` (55 chủ đề, mỗi chủ đề có cấp `lv` 5 hoặc 4) và `VOCAB_ALL` (1025 từ: chữ viết, cách đọc, nghĩa, `lv`) |
 | 7 | `core.js` | Canvas, biến trạng thái game, `load()` / `savec()` cài đặt, mức chất lượng `QUALITY`, màu viền `SOFT_EDGE` |
-| 8 | `audio.js` | Âm thanh 8-bit tự tạo bằng Web Audio (không dùng file mp3) |
+| 8 | `audio.js` | Hiệu ứng gõ gỗ và chuông tự tạo bằng Web Audio (`SFX`, `playSfx()`), cùng phần phát giọng đọc |
 | 9–11 | `draw/veggies.js`, `draw/scenery.js`, `draw/characters.js` | Vẽ rau củ, phong cảnh, nhân vật bằng canvas |
+| 11b | `draw/thieves.js` | Băng trộm rau (`THIEVES`, `THIEF_TYPES`) và dấu vết hiện trường ở Màn 1 (`CLUES`, `CLUE_TYPES`). Dùng bộ cọ `KIT` nên nạp sau `draw/characters.js` |
 | 12 | `ui.js` | Chọn nhân vật / màn / bảng chữ, cập nhật tiêu đề và nút Chơi |
 | 12b | `progress.js` | Theo dõi tiến độ từng chữ, chọn câu ưu tiên chữ hay sai, ván ôn tập (mục 5b). Nạp **trước** `quiz.js` |
 | 13 | `quiz.js` | Tạo câu hỏi, hiện đáp án, chấm đúng/sai (có ghi tiến độ), màn kết thúc, phát âm `say()` (mục 6c) |
@@ -181,6 +182,12 @@ Trang chủ ──[Chơi]──► start(): tạo danh sách câu hỏi ev[] the
 - Thêm nhân vật: hàm vẽ trong `CREW`, mục trong `CHAR_INFO` (`config.js`), `HAT_FIT`, `CREW_NET_COLOR`, thẻ `data-char` và `data-char-quick` trong `index.html`, danh sách trong `ui.js`.
 - Người chơi cũ được đổi tự động trong `load()` (`core.js`): chiikawa → poko, hachiware → hari, usagi → kitsu, calcifer → kamo.
 
+### 5b-9b. Băng trộm rau và dấu vết (`draw/thieves.js`)
+
+- `uribo` (heo rừng con), `moguta` (chuột chũi), `kasuke` (quạ) lần lượt xuất hiện theo `thiefType`. Nét mặt: `sneak` lúc rình, `caught` khi bị hất bay, `gloat` khi người chơi trả lời sai.
+- `kakashi`, `tracks`, `basket`, `crate` là dấu vết ở phần 2 và 3 của Màn 1 (`ev[].clue`). Mỗi hàm vẽ hai trạng thái theo `done`.
+- Thêm loại mới: viết hàm trong `THIEVES` hoặc `CLUES` rồi thêm tên vào `THIEF_TYPES` hoặc `CLUE_TYPES`.
+
 ### 5b-10. Từ vựng theo chủ đề (`vocab.js`, `data/vocab.js`)
 
 - **Màn hình `#vocab`** có nút chọn cấp N5/N4 (`CFG.vocabLv`) và 3 lớp: chủ đề → danh sách từ → thẻ ghi nhớ. Xem và lật thẻ **không** ghi tiến độ, giống bảng chữ.
@@ -289,7 +296,7 @@ Cảnh nền (núi và bụi Màn 1, nền và tiền cảnh vườn Màn 2/3) �
 5. **Code vẽ rất dài** (khoảng 3.200 dòng canvas, lớn nhất `draw/scenery.js`): ít khi cần sửa nhưng khó đọc.
 6. **Tiến độ học chỉ nằm trong trình duyệt:** xóa dữ liệu trình duyệt hoặc đổi máy là mất nếu chưa **Xuất file** sao lưu; không có tài khoản hay đồng bộ tự động.
 7. **Hiệu năng trên máy rất yếu** mới đo bằng giả lập. Màn 1 vẫn nặng nhất (hàng củ cải đung đưa vẫn vẽ trực tiếp).
-8. **Bản quyền:** nhân vật chính đã là hình gốc, nhưng kẻ trộm hình nấm và chướng ngại vật kiểu Mario vẫn thuộc bên khác. Repo đang **public**, nên nếu chia sẻ rộng hoặc thương mại thì nên thay bằng nhân vật tự thiết kế.
+8. **Bản quyền:** nhân vật, kẻ trộm, đồ vật và hiệu ứng âm thanh đều là bản gốc. Ảnh nhân vật cũ vẫn còn trong lịch sử git. Hình mới thêm vào cũng nên tự thiết kế.
 
 ## 10. Hướng mở rộng (theo thứ tự nên làm)
 

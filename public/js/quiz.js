@@ -367,7 +367,7 @@ const later = (fn, ms) => { const r = roundId; setTimeout(() => { if (r === roun
 function start() {
   roundId++;
   ensureAudio();
-  playMarioSfx('jump');
+  playSfx('jump');
   ev = [];
   let k = 0;
   m2Decks = { w1: [], w2: [], w3: [] };
@@ -388,7 +388,7 @@ function start() {
     m2Decks = { w1: [], w2: [], w3: [] };
     rainStartGame();
   } else if (CFG.stageMode >= 2) {
-    const thiefTypes = ['goomba_thief', 'mole_thief', 'crow_thief'];
+    const thiefTypes = THIEF_TYPES;
     if (REVIEW && REVIEW.type === 'daily') {
       REVIEW.queue.forEach((unit, j) => ev.push({ x: 520, s: 1, kind: 'daily', unit, thiefType: thiefTypes[j % thiefTypes.length], done: false }));
     } else if (REVIEW && REVIEW.type === 'vocab') {
@@ -422,7 +422,6 @@ function start() {
     m2StolenAnim = 0;
     m2Projectile = null;
   } else {
-    const obsTypes = ['pipe', 'goomba', 'koopa', 'pipe', 'goomba', 'brick'];
     // Ôn tập: ván ngắn ~20 câu, nhiều câu 1 chữ để luyện đúng chữ hay sai
     const counts = REVIEW ? [8, 4, 6, 2] : [+CFG.c1 || 10, +CFG.c2a || 8, +CFG.c2b || 8, +CFG.c3 || 6];
     for (const [s, kind, n] of [
@@ -436,7 +435,7 @@ function start() {
           x: 420 + k * 460,
           s,
           kind,
-          obsType: obsTypes[k % obsTypes.length],
+          clue: CLUE_TYPES[k % CLUE_TYPES.length],
           done: false
         });
         k++;
@@ -502,7 +501,7 @@ $('sfxBtn').onclick = () => {
   CFG.sfx = !CFG.sfx;
   savec();
   $('sfxIcon').innerHTML = icon(CFG.sfx ? 'volume-on' : 'volume-off');
-  if (CFG.sfx) playMarioSfx('select');
+  if (CFG.sfx) playSfx('select');
 };
 
 if ($('fsBtn')) {
@@ -622,8 +621,8 @@ function choose(op, btn) {
     if (cur.unit && !cur._wrong) progRecord(cur.unit, true); // đúng ngay lần đầu
     btn.classList.add('ok');
     document.querySelectorAll('#opts button').forEach(b => (b.disabled = true));
-    playMarioSfx('coin');
-    playMarioSfx('kick');
+    playSfx('coin');
+    playSfx('kick');
     if (cur.say) say(cur.say);
     readingReveal(cur);
 
@@ -667,7 +666,7 @@ function choose(op, btn) {
     }
     btn.classList.add('bad');
     btn.disabled = true;
-    playMarioSfx('bad');
+    playSfx('bad');
     lives--;
     hit = 0.7;
     heartPulse = 0.7;
@@ -729,7 +728,7 @@ function end(win) {
 
   const charName = (CHAR_INFO[CFG.char] || CHAR_INFO.poko).name;
   if (win) {
-    playMarioSfx('win');
+    playSfx('win');
     fireConfetti();
     earnCoins(10, false);
     score += 1000;

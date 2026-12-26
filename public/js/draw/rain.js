@@ -62,7 +62,7 @@ function rainMiss() {
   btns.forEach(b => (b.disabled = true));
   const good = btns.find(b => b.querySelector('.jp-text').textContent.trim() === cur.ans);
   if (good) good.classList.add('ok');
-  playMarioSfx('bad');
+  playSfx('bad');
   lives--; hit = 0.7; heartPulse = 0.7; RAIN.combo = 0;
   spawnSparkles(RAIN.x, RAIN_LAND, '#93c5fd', 14);
   addFloatingText(`ざんねん! ${cur.big} = ${cur.ans}`, RAIN.x - 60, GY - 70, '#f87171');
@@ -75,7 +75,7 @@ function rainChoose(op, btn) {
     if (cur.unit && !cur._wrong) progRecord(cur.unit, true);
     btn.classList.add('ok');
     document.querySelectorAll('#opts button').forEach(b => (b.disabled = true));
-    playMarioSfx('coin'); playMarioSfx('kick');
+    playSfx('coin'); playSfx('kick');
     if (cur.say) say(cur.say);
     const pts = 100 + Math.min(RAIN.combo, 10) * 10;
     RAIN.combo++; RAIN.best = Math.max(RAIN.best, RAIN.combo); RAIN.caught++;
@@ -88,7 +88,7 @@ function rainChoose(op, btn) {
   } else {
     if (cur.unit && !cur._wrong) { cur._wrong = true; missFromQuestion(cur, op); progRecord(cur.unit, false); }
     btn.classList.add('bad'); btn.disabled = true;
-    playMarioSfx('bad');
+    playSfx('bad');
     lives--; hit = 0.7; heartPulse = 0.7; RAIN.combo = 0;
     sayBubble(info.badQuotes[Math.floor(Math.random() * info.badQuotes.length)], 1.4);
     addFloatingText('-1 ❤️ ざんねん!', rainCharX, GY - 75, '#f87171');

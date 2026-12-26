@@ -70,7 +70,7 @@ function typeHandleInput() {
   if (!TYPE.cur.acc.some(a => a.startsWith(v))) { // phím sai: từ chối, giữ nguyên phần đã gõ
     if (grew) {
       TYPE.miss++; TYPE.cur.wrong = true; TYPE.shake = 0.3;
-      playMarioSfx('bad'); hit = 0.25;
+      playSfx('bad'); hit = 0.25;
       $('typeAcc').textContent = `${TYPE.cur.jp} đọc là: ${TYPE.cur.rom}`;
     }
     inp.value = TYPE.buf; typeStat();
@@ -86,7 +86,7 @@ function typeCorrect() {
   const c = TYPE.cur;
   if (!c.wrong) { progRecord(c.unit, true); TYPE.firstTry++; } else { progRecord(c.unit, false); missAdd({ jp: c.jp, sub: c.rom, say: c.jp }); }
   TYPE.glyphs++; TYPE.pop = 0.18;
-  playMarioSfx('coin');
+  playSfx('coin');
   score += c.wrong ? 50 : 100; earnCoins(1); coinPulse = 0.4;
   spawnSparkles(440, 120, '#fde047', 8);
   i = TYPE.glyphs;

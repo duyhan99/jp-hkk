@@ -72,7 +72,7 @@ function matchSelect(it) {
   if (mode !== 'quiz' || it.done) return;
   MATCH.sel = MATCH.sel === it ? null : it;
   document.querySelectorAll('#matchTiles .match-tile').forEach(b => b.classList.toggle('sel', b._it === MATCH.sel));
-  if (MATCH.sel) playMarioSfx('select');
+  if (MATCH.sel) playSfx('select');
 }
 
 function matchAttempt(tile, slotIt) {
@@ -90,7 +90,7 @@ function matchAttempt(tile, slotIt) {
     s.disabled = true;
     MATCH.sel = null;
     MATCH.matched++; MATCH.total++;
-    playMarioSfx('coin');
+    playSfx('coin');
     say(tile.jp);
     score += 100; earnCoins(1); coinPulse = 0.55; MATCH.jump = 0.5;
     addFloatingText('+100', 262, GY - 70, '#fde047');
@@ -102,7 +102,7 @@ function matchAttempt(tile, slotIt) {
   } else {
     if (!tile.wrong) { tile.wrong = true; progRecord(tile.unit, false); missAdd({ jp: tile.jp, sub: tile.rom, say: tile.jp, picked: slotIt.rom }); }
     MATCH.miss++; hit = 0.4;
-    playMarioSfx('bad');
+    playSfx('bad');
     const t = tile.tileEl;
     t.classList.remove('sel');
     t.classList.add('shake', 'peek');
