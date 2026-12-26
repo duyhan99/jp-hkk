@@ -97,6 +97,7 @@ function vocabCards() {
   VOCAB.view = 'card'; VOCAB.flipped = false;
   renderVocab('.vocab-card');
   say(VOCAB.deck[0].jp);
+  if (VOCAB.deck[1]) voicePreload(VOCAB.deck[1].jp);
 }
 function vocabAct(act) {
   if (act === 'cards') return vocabCards();
@@ -108,6 +109,7 @@ function vocabAct(act) {
   VOCAB.flipped = false;
   renderVocab(VOCAB.deck.length ? '.vocab-card' : '.v-main');
   if (VOCAB.deck.length) say(VOCAB.deck[0].jp);
+  if (VOCAB.deck[1]) voicePreload(VOCAB.deck[1].jp);
 }
 function openVocab() {
   Object.assign(VOCAB, { topic: null, view: 'topics', ret: document.activeElement });

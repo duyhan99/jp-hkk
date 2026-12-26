@@ -73,3 +73,29 @@ test('âm thanh được lưu sẵn để chơi offline (có trong danh sách pr
   assert.ok(sw.includes('audio/manifest.json'));
   for (const f of new Set(Object.values(m.files))) assert.ok(sw.includes('audio/' + f), 'sw.js thiếu ' + f);
 });
+
+test('màn kéo thả: giọng các chữ trong vòng được nạp sẵn, thả đúng là phát ngay; đổi tốc độ vẫn đọc được', async () => {
+  const g = await openGame();
+  try {
+    const p = g.page;
+    await p.waitForFunction(() => VOICE.ready);
+    await p.evaluate(() => { selectStageMode(5, true); });
+    await p.click('body', { position: { x: 5, y: 5 } }); // thao tác thật để trình duyệt cho phát tiếng
+    await p.evaluate(() => { window.__made = 0; const A = window.Audio; window.Audio = function (s) { window.__made++; return new A(s); }; start(); });
+    await p.waitForFunction(() => mode === 'quiz' && MATCH.pairs.every(it => voicePlaylist(it.jp).every(f => (voiceWarm.get(f) || {}).buf)) && audioCtx.state === 'running');
+    const r = await p.evaluate(() => {
+      let at = -1; const s0 = AudioBufferSourceNode.prototype.start;
+      const t0 = performance.now();
+      AudioBufferSourceNode.prototype.start = function (...a) { at = performance.now() - t0; return s0.apply(this, a); };
+      const it = MATCH.pairs[0]; matchAttempt(it, it);
+      AudioBufferSourceNode.prototype.start = s0;
+      const web = { started: at >= 0, made: window.__made, size: voiceWarm.size };
+      CFG.rate = 1; const n = MATCH.pairs[1]; voicePreload(n.jp); const el = voiceWarm.get(voicePlaylist(n.jp)[0]).el; say(n.jp);
+      return { web, reused: VOICE.cur === el, rate: el.playbackRate };
+    });
+    assert.deepEqual([r.web.started, r.web.made], [true, 0]); // phát trong cùng lượt xử lý, không tạo thẻ Audio mới
+    assert.ok(r.web.size <= 60);
+    assert.equal(r.reused, true); assert.ok(r.rate > 1.3);
+    assert.deepEqual(g.errors, []);
+  } finally { await g.close(); }
+});

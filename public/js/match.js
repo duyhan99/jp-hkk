@@ -40,6 +40,7 @@ function matchBegin() {
     items.push({ jp: inScript(it[0], sc), rom: it[1], unit: `${sc}:${it[1]}`, wrong: false, hinted: false, done: false });
   }
   MATCH.pairs = items;
+  voicePreload(...items.map(it => it.jp)); // thả đúng là đọc ngay
   const tiles = $('matchTiles'), slots = $('matchSlots');
   tiles.innerHTML = ''; slots.innerHTML = '';
   sh(items).forEach(it => {
